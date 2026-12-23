@@ -24,7 +24,9 @@ begin
   perform net.http_post(
     url := 'https://ecxnhbtaqhaxxvgztxse.supabase.co/functions/v1/' || function_name,
     headers := jsonb_build_object('Content-Type', 'application/json', 'apikey', function_key),
-    body := body
+    body := body,
+    -- Ten languages take a while. This runs in the background, so saving never waits for it.
+    timeout_milliseconds := 120000
   );
 end;
 $$;
