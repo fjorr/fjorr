@@ -1,8 +1,8 @@
 /**
  * Supabase Edge Function: translate-film
  *
- * Deploy:  supabase functions deploy translate-film
- * Secrets: OPENAI_API_KEY (or DEEPL_API_KEY), SUPABASE_SERVICE_ROLE_KEY (auto)
+ * Deploy:  supabase functions deploy translate-film --no-verify-jwt
+ * Secrets: OPENAI_API_KEY (or DEEPL_API_KEY), SUPABASE_SECRET_KEYS (auto)
  *
  * Triggers (pick one):
  *  1. Database Webhook on public.film UPDATE/INSERT → this function
@@ -17,6 +17,7 @@
  */
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { adminKey, isTrusted } from '../_shared/keys.ts';
 
 const LOCALES = ['es', 'fr', 'it', 'de', 'pt', 'sv', 'hi', 'ko', 'ja', 'zh-tw'] as const;
 type AppLocale = (typeof LOCALES)[number];
@@ -70,6 +71,8 @@ const COPY_KEYS: (keyof FilmCopy)[] = [
 
 Deno.serve(async (req) => {
   try {
+    if (!isTrusted(req)) return json({ error: 'not allowed' }, 401);
+
     const body = await req.json().catch(() => ({}));
     // Database webhooks often send { type, table, record, old_record }
     const filmId: string | undefined =
@@ -81,7 +84,7 @@ Deno.serve(async (req) => {
 
     const supabase = createClient(
       Deno.env.get('SUPABASE_URL')!,
-      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
+      adminKey()
     );
 
     const { data: film, error: filmError } = await supabase

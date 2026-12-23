@@ -4,6 +4,27 @@ import createNextIntlPlugin from "next-intl/plugin";
 
 const withNextIntl = createNextIntlPlugin("./i18n/request.ts");
 
+/**
+ * Anything named NEXT_PUBLIC_ is sent to every visitor. Staging once shipped the Supabase
+ * master key that way, so a build with a secret in one of them stops here.
+ */
+function refusePublicSecrets() {
+  for (const [name, value] of Object.entries(process.env)) {
+    if (!name.startsWith("NEXT_PUBLIC_") || !value) continue;
+    let secret = /^(sb_secret_|sk_live_|sk_test_|rk_live_|whsec_)/.test(value);
+    const payload = value.startsWith("eyJ") ? value.split(".")[1] : undefined;
+    if (payload) {
+      try {
+        secret ||= JSON.parse(Buffer.from(payload, "base64url").toString()).role === "service_role";
+      } catch {
+        // Not a key we know.
+      }
+    }
+    if (secret) throw new Error(`${name} holds a secret key, and it would be sent to every visitor. Use the public key.`);
+  }
+}
+refusePublicSecrets();
+
 const nextConfig: NextConfig = {
   // Pin Turbopack to this app — a stray ~/package-lock.json otherwise wins the root.
   turbopack: {

@@ -1,8 +1,8 @@
 /**
  * Supabase Edge Function: translate-artifact
  *
- * Deploy:  supabase functions deploy translate-artifact
- * Secrets: OPENAI_API_KEY (shared with translate-film), SUPABASE_SERVICE_ROLE_KEY (auto)
+ * Deploy:  supabase functions deploy translate-artifact --no-verify-jwt
+ * Secrets: OPENAI_API_KEY (shared with translate-film), SUPABASE_SECRET_KEYS (auto)
  *
  * Triggers:
  *  1. Database Webhook on public.artifact INSERT/UPDATE → this function
@@ -22,6 +22,7 @@
  */
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { adminKey, isTrusted } from '../_shared/keys.ts';
 
 const LOCALES = ['es', 'fr', 'it', 'de', 'pt', 'sv', 'hi', 'ko', 'ja', 'zh-tw'] as const;
 type AppLocale = (typeof LOCALES)[number];
@@ -76,6 +77,8 @@ Deno.serve(async (req) => {
       return new Response(null, { status: 204 });
     }
 
+    if (!isTrusted(req)) return json({ error: 'not allowed' }, 401);
+
     const body = await req.json().catch(() => ({}));
 
     // Ignore webhook deletes — nothing to translate.
@@ -97,7 +100,7 @@ Deno.serve(async (req) => {
 
     const supabase = createClient(
       Deno.env.get('SUPABASE_URL')!,
-      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
+      adminKey()
     );
 
     const { data: artifact, error: artifactError } = await supabase
