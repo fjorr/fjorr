@@ -23,10 +23,10 @@ type SlugRow = {
   updated_at: string | null;
 };
 
-function lastMod(value: string | null | undefined): Date {
-  if (!value) return new Date();
+function lastMod(value: string | null | undefined): Date | undefined {
+  if (!value) return undefined;
   const parsed = new Date(value);
-  return Number.isNaN(parsed.getTime()) ? new Date() : parsed;
+  return Number.isNaN(parsed.getTime()) ? undefined : parsed;
 }
 
 function localizedPath(locale: AppLocale, path: string): string {
@@ -37,7 +37,7 @@ function localizedPath(locale: AppLocale, path: string): string {
 
 function entry(
   path: string,
-  lastModified: Date,
+  lastModified: Date | undefined,
   changeFrequency: MetadataRoute.Sitemap[number]['changeFrequency'],
   priority: number,
   videos?: MetadataRoute.Sitemap[number]['videos']
@@ -50,7 +50,7 @@ function entry(
 
   return {
     url: `${SITE_ORIGIN}${path === '/' ? '' : path}`,
-    lastModified,
+    ...(lastModified ? { lastModified } : {}),
     changeFrequency,
     priority,
     alternates: { languages },
@@ -76,7 +76,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticRoutes: MetadataRoute.Sitemap = staticPaths.map((path) =>
     entry(
       path,
-      new Date(),
+      undefined, // we don't record when these change
       path === '/' ? 'daily' : 'monthly',
       path === '/' ? 1 : 0.6
     )

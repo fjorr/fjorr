@@ -41,8 +41,11 @@ export default async function SearchPage({ searchParams }: Props) {
   const raw = params.q;
   const initialQuery = (Array.isArray(raw) ? raw[0] : raw)?.trim() || '';
 
+  const t = await getTranslations('Meta');
+
   return (
     <div className="relative flex min-h-[calc(100dvh-56px)] w-full flex-col bg-white text-[#0B0B0C]">
+      <h1 className="sr-only">{t('searchTitle')}</h1>
       <div className="flex min-h-0 w-full flex-1 flex-col">
         <SearchPageClient initialQuery={initialQuery} />
       </div>

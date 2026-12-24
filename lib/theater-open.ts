@@ -1,6 +1,6 @@
 'use client';
 
-import { createClient } from '@/lib/supabase/client';
+import { loadClient } from '@/lib/supabase/lazy-client';
 import {
   getWatchProgress,
   isWatchableProgress,
@@ -47,7 +47,7 @@ async function fetchSubtitleTracks(
 ): Promise<TheaterSubtitleTrack[]> {
   if (hasSubtitles === false) return [];
   try {
-    const supabase = createClient();
+    const supabase = await loadClient();
     const { data } = await supabase
       .from('language_subtitle')
       .select(
@@ -73,7 +73,7 @@ async function fetchSubtitleTracks(
 
 async function fetchFilmPlayback(slug: string): Promise<TheaterFilmPayload | null> {
   try {
-    const supabase = createClient();
+    const supabase = await loadClient();
     const { data } = await supabase
       .from('film')
       .select(

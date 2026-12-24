@@ -1,11 +1,10 @@
-import React, { Suspense } from 'react';
+import React from 'react';
 import { notFound } from 'next/navigation';
 import Navbar from '@/components/Navbar';
 import ArtifactHouseFooter from '@/components/ArtifactHouseFooter';
 import ArtifactExhibit from '@/components/ArtifactExhibit';
-import ServerSafeSkeleton from '@/components/ServerSafeSkeleton';
 import type { Metadata } from 'next';
-import { absoluteUrl } from '@/lib/site';
+import { absoluteLocalizedUrl, buildAlternates } from '@/lib/seo/alternates';
 import { resolveSocialOgImage } from '@/lib/og';
 import {
   artifactDateLabel,
@@ -19,7 +18,6 @@ import {
 import { getTranslations } from 'next-intl/server';
 import type { AppLocale } from '@/i18n/config';
 import { pageLocale } from '@/i18n/page-locale';
-import { NAV_BAND_PX } from '@/lib/house-chrome';
 
 /** Must be a literal — Next.js cannot analyze imported revalidate values. */
 export const revalidate = 300;
@@ -46,12 +44,13 @@ export async function generateMetadata({ params }: ArtifactPageProps): Promise<M
   if (!artifact) return { title: t('notFound') };
   const titleText = artifact.name;
   const descriptionText = artifact.teaser || t('exploreMeta');
-  const canonical = absoluteUrl(`/artifact/${artifact.slug}`);
+  const path = `/artifact/${artifact.slug}`;
+  const canonical = absoluteLocalizedUrl(locale, path);
   const ogImageUrl = await resolveSocialOgImage(artifact.blok_ogrf);
   return {
     title: titleText,
     description: descriptionText,
-    alternates: { canonical },
+    alternates: buildAlternates(path, locale),
     openGraph: {
       title: `${titleText} | Fjorr`,
       description: descriptionText,
@@ -78,7 +77,6 @@ export default async function DynamicArtifactPage({ params }: ArtifactPageProps)
   const isDarkBg = colorTokens?.is_dark_bg ?? true;
 
   const textClass = isDarkBg ? 'text-white' : 'text-black';
-  const targetedDotOpacity = isDarkBg ? 0.3 : 0.65;
 
   return (
     <div
@@ -90,43 +88,17 @@ export default async function DynamicArtifactPage({ params }: ArtifactPageProps)
     >
       <Navbar variant={isDarkBg ? 'light' : 'dark'} />
 
-      <Suspense
-        fallback={
-          <>
-            <main className="relative z-0 w-full flex-1">
-              <div
-                className="flex w-full flex-col"
-                style={{ height: `calc(100dvh - ${NAV_BAND_PX}px)` }}
-              >
-                <div className="relative min-h-0 flex-1">
-                  <div className="absolute inset-0 mx-auto w-full max-w-4xl px-6 md:px-10 lg:px-12">
-                    <ServerSafeSkeleton
-                      variant="feature"
-                      backgroundColor={customBg}
-                      isDarkBg={isDarkBg}
-                      dotOpacity={targetedDotOpacity}
-                      className="h-full"
-                    />
-                  </div>
-                </div>
-              </div>
-            </main>
-            <ArtifactHouseFooter isDarkBg={isDarkBg} pageBg={customBg} />
-          </>
-        }
-      >
-        <DeferredArtifactContent
-          urlSlug={slug}
-          locale={locale}
-          customBg={customBg}
-          isDarkBg={isDarkBg}
-        />
-      </Suspense>
+      <ArtifactContent
+        urlSlug={slug}
+        locale={locale}
+        customBg={customBg}
+        isDarkBg={isDarkBg}
+      />
     </div>
   );
 }
 
-async function DeferredArtifactContent({
+async function ArtifactContent({
   urlSlug,
   locale,
   customBg,
@@ -144,6 +116,7 @@ async function DeferredArtifactContent({
   if (!pageData) notFound();
 
   const { artifact, creatorName } = pageData;
+  const shareImage = await resolveSocialOgImage(artifact.blok_ogrf);
   const dateLabel = artifactDateLabel(artifact);
   const filmConnections = artifact.film || [];
   const quoteAttribution =
@@ -161,7 +134,7 @@ async function DeferredArtifactContent({
             '@type': 'CreativeWork',
             name: artifact.name,
             description: artifact.description || artifact.teaser,
-            image: artifact.blok_ogrf || artifact.hero_tall || 'https://www.fjorr.com/opengraph-image.png',
+            image: shareImage,
             dateCreated: artifact.release_date,
             creator: { '@type': 'Person', name: creatorName || 'Fjorr Contributor' },
             publisher: { '@type': 'Organization', name: 'Fjorr' },

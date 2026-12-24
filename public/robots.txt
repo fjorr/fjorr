@@ -4,10 +4,8 @@
 User-agent: *
 Allow: /
 Disallow: /api/
-Disallow: /_next/
 Disallow: /debug-db
 Disallow: /auth/
-Disallow: /embed/
 Disallow: /account/
 Disallow: /signin
 

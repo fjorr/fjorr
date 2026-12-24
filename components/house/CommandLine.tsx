@@ -6,7 +6,7 @@ import { useSearchParams } from 'next/navigation';
 import { X } from 'lucide-react';
 import { parseLocale } from '@/i18n/config';
 import { usePathname, useRouter } from '@/i18n/navigation';
-import { createClient } from '@/lib/supabase/client';
+import { publicRows, publicRpc } from '@/lib/supabase/public-rest';
 import { storySettingDisplay } from '@/lib/story-year';
 import { setSearchReturn } from '@/lib/house-search-return';
 import { pathWithSearchQuery } from '@/lib/house-search-query';
@@ -34,6 +34,13 @@ type SeedFilm = {
   mux_playback_id?: string | null;
   playbackId?: string | null;
 };
+
+const SEARCH_COLUMNS =
+  'internal_id,slug,name,teaser,creator,theme,label,runtime,release_date,item_type,locale';
+const FILM_COLUMNS =
+  'id,slug,story_date,blok_tall,hero_clsx,hero_tall,hero_wide,mux_playback_id';
+const ARTIFACT_COLUMNS =
+  'id,slug,label,release_label,primary_color,is_dark_bg,blok_tall,hero_clsx,hero_tall,blok_ogrf,release_date';
 
 export type CommandFilm = {
   id: string;
@@ -470,16 +477,10 @@ export default function CommandLine({
       return;
     }
 
-    const supabase = createClient();
     void (async () => {
-      const { data, error } = await supabase
-        .from('search')
-        .select(
-          'internal_id, slug, name, teaser, creator, theme, label, runtime, release_date, item_type, locale'
-        )
-        .eq('locale', locale);
+      const data = await publicRows('search', SEARCH_COLUMNS, { locale: `eq.${locale}` });
       if (cancelled) return;
-      if (error || !data?.length) {
+      if (!data.length) {
         setCatalog(seedFilms);
         setCatalogReady(true);
         return;
@@ -518,29 +519,19 @@ export default function CommandLine({
         .map((row) => String(row.internal_id || ''))
         .filter(Boolean);
 
-      const [storyResult, artResult] = await Promise.all([
+      const [storyRows, artRows] = await Promise.all([
         filmIds.length
-          ? supabase
-              .from('film')
-              .select(
-                'id, slug, story_date, blok_tall, hero_clsx, hero_tall, hero_wide, mux_playback_id'
-              )
-              .in('id', filmIds)
-          : Promise.resolve({ data: null }),
+          ? publicRows('film', FILM_COLUMNS, { id: `in.(${filmIds.join(',')})` })
+          : [],
         artifactIds.length
-          ? supabase
-              .from('artifact')
-              .select(
-                'id, slug, label, release_label, primary_color, is_dark_bg, blok_tall, hero_clsx, hero_tall, blok_ogrf, release_date'
-              )
-              .in('id', artifactIds)
-          : Promise.resolve({ data: null }),
+          ? publicRows('artifact', ARTIFACT_COLUMNS, { id: `in.(${artifactIds.join(',')})` })
+          : [],
       ]);
 
       if (cancelled) return;
 
-      if (storyResult.data?.length) {
-        for (const row of storyResult.data as Array<{
+      if (storyRows.length) {
+        for (const row of storyRows as Array<{
           id?: string;
           slug?: string;
           story_date?: string | null;
@@ -642,7 +633,7 @@ export default function CommandLine({
 
       const artById = new Map(
         (
-          (artResult.data || []) as Array<{
+          artRows as Array<{
             id?: string;
             slug?: string;
             label?: string | null;
@@ -693,16 +684,13 @@ export default function CommandLine({
       );
 
       if (!artifactsEnriched.length && locale !== 'en') {
-        const fallback = await supabase
-          .from('search')
-          .select(
-            'internal_id, slug, name, teaser, creator, theme, label, runtime, release_date, item_type, locale'
-          )
-          .eq('item_type', 'artifact')
-          .eq('locale', 'en');
-        if (!cancelled && fallback.data?.length) {
+        const fallback = await publicRows('search', SEARCH_COLUMNS, {
+          item_type: 'eq.artifact',
+          locale: 'eq.en',
+        });
+        if (!cancelled && fallback.length) {
           const fallbackList = (
-            fallback.data as Array<{
+            fallback as Array<{
               internal_id?: string;
               slug?: string;
               name?: string | null;
@@ -719,13 +707,10 @@ export default function CommandLine({
             .filter((item): item is CommandFilm => Boolean(item));
           const fallbackIds = fallbackList.map((row) => row.id).filter(Boolean);
           if (fallbackIds.length) {
-            const { data: fallbackArt } = await supabase
-              .from('artifact')
-              .select(
-                'id, slug, label, release_label, primary_color, is_dark_bg, blok_tall, hero_clsx, hero_tall, blok_ogrf, release_date'
-              )
-              .in('id', fallbackIds);
-            for (const row of (fallbackArt || []) as Array<{
+            const fallbackArt = await publicRows('artifact', ARTIFACT_COLUMNS, {
+              id: `in.(${fallbackIds.join(',')})`,
+            });
+            for (const row of fallbackArt as Array<{
               id?: string;
               slug?: string;
               label?: string | null;
@@ -789,16 +774,11 @@ export default function CommandLine({
     const delay = cached ? 0 : 120;
     const timer = window.setTimeout(async () => {
       try {
-        const supabase = createClient();
-        const { data, error } = await supabase.rpc('search_items', {
+        const data = await publicRpc<{ item_type?: string; slug?: string }>('search_items', {
           search_term: intent.text,
           p_locale: locale,
         });
         if (cancelled) return;
-
-        if (error) {
-          console.error('search_items failed:', error.message);
-        }
 
         const known = new Map(
           [...catalog, ...artifacts].map((item) => [
@@ -806,7 +786,7 @@ export default function CommandLine({
             item,
           ])
         );
-        const filmsFromSearch = (error ? [] : data || [])
+        const filmsFromSearch = data
           .map((row: { item_type?: string; slug?: string }) => {
             const kind = row.item_type === 'artifact' ? 'artifact' : 'film';
             return known.get(`${kind}:${String(row.slug || '')}`) || toFilm(row);

@@ -2,19 +2,29 @@
 
 import React, { useEffect } from 'react';
 import dynamic from 'next/dynamic';
+import { useTranslations } from 'next-intl';
 import { loadStripe } from '@stripe/stripe-js';
 
 const publishableKey = process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY || '';
 
 const BureauxCheckout = dynamic(() => import('@/components/BureauxCheckout'), {
   ssr: false,
-  loading: () => (
-    <div
-      className="mx-auto h-12 w-40 rounded-full bg-page-chip animate-pulse"
-      aria-hidden
-    />
-  ),
+  loading: Loading,
 });
+
+/** Carries the page's heading until the form, which has its own, arrives. */
+function Loading() {
+  const t = useTranslations('Bureaux');
+  return (
+    <>
+      <h1 className="sr-only">{t('joinHeadline')}</h1>
+      <div
+        className="mx-auto h-12 w-40 rounded-full bg-page-chip animate-pulse"
+        aria-hidden
+      />
+    </>
+  );
+}
 
 type Props = {
   signedIn: boolean;

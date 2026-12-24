@@ -9,6 +9,7 @@ import HouseFrameNav from '@/components/house/HouseFrameNav';
 import { useSwipeNav } from '@/lib/use-swipe-nav';
 import HousePosterDots from '@/components/house/HousePosterDots';
 import HouseHeroPreview from '@/components/house/HouseHeroPreview';
+import { useAfterLoad } from '@/lib/use-after-load';
 import HouseHeroCopy from '@/components/house/HouseHeroCopy';
 import HomeBrowse from '@/components/house/HomeBrowse';
 import { useHeroCopyFade } from '@/components/house/useHeroCopyFade';
@@ -145,6 +146,7 @@ export default function HouseHome({
   const [selectedFilm, setSelectedFilm] = useState<TheaterFilmPayload | null>(null);
   const [startAt, setStartAt] = useState<number | undefined>(undefined);
   const leavingRef = useRef<number | null>(null);
+  const loadHiddenPosters = useAfterLoad();
   const posterScrollCleanup = useRef<(() => void) | null>(null);
   const posterFooterRef = useRef<HTMLDivElement>(null);
   const [posterOff, setPosterOff] = useState(false);
@@ -441,7 +443,7 @@ export default function HouseHome({
                 : -shift;
           // Keep posters opaque — only slide. Extended bleed so a 72px nudge never gaps.
           const visible = active || leaving;
-          const poster = heroSrc(item, frame);
+          const poster = active || leaving || loadHiddenPosters ? heroSrc(item, frame) : null;
           const isIntro = item.kind === 'intro';
 
           return (

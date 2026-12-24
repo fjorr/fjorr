@@ -1,4 +1,4 @@
-import { createClient } from '@/lib/supabase/client';
+import { loadClient } from '@/lib/supabase/lazy-client';
 import { isBureauxActive } from '@/lib/bureaux-status';
 
 export type OwnBureauxNav = {
@@ -14,7 +14,7 @@ export async function fetchOwnBureauxNav(): Promise<OwnBureauxNav> {
     bureauxNumber: null,
     displayName: null,
   };
-  const supabase = createClient();
+  const supabase = await loadClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();

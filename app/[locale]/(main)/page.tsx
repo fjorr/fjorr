@@ -6,15 +6,24 @@ import { defaultLocale } from '@/i18n/config';
 import { SITE_ORIGIN, absoluteUrl } from '@/lib/site';
 import { buildAlternates } from '@/lib/seo/alternates';
 import { pageLocale, type LocaleParams } from '@/i18n/page-locale';
+import { getTranslations } from 'next-intl/server';
 
 /** ISR — carousel data is also tagged (`film` / `home`) for on-demand bust. */
 export const revalidate = 60;
 
 export async function generateMetadata({ params }: LocaleParams): Promise<Metadata> {
   const locale = await pageLocale(params);
+  const t = await getTranslations({ locale });
   return {
+    title: { absolute: homeTitle(t('Home.srTitle')) },
+    description: t('Footer.blurb'),
     alternates: buildAlternates('/', locale),
   };
+}
+
+/** The site's one-line description, without its full stop. */
+function homeTitle(text: string) {
+  return text.replace(/[.。।]\s*$/, '');
 }
 
 function asText(value: unknown): string | null {
@@ -39,6 +48,7 @@ function formatLocation(raw: unknown): string | null {
 
 export default async function Home({ params }: LocaleParams) {
   const locale = await pageLocale(params);
+  const t = await getTranslations({ locale, namespace: 'Home' });
   const carousel = await getHouseCarouselFilms(locale);
   const films: HouseFilm[] = carousel.map((film) => ({
     id: String(film.id),
@@ -118,7 +128,7 @@ export default async function Home({ params }: LocaleParams) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(siteJsonLd) }}
       />
-      <h1 className="sr-only">Fjorr — short films of the world&apos;s greatest stories</h1>
+      <h1 className="sr-only">{homeTitle(t('srTitle'))}</h1>
       <HomeFilmCrawlLinks films={crawlFilms} />
       <HouseHome films={films} browse />
     </>

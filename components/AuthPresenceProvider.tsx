@@ -8,7 +8,7 @@ import React, {
   type ReactNode,
 } from 'react';
 import type { Session } from '@supabase/supabase-js';
-import { createClient } from '@/lib/supabase/client';
+import { loadClient, maySignIn } from '@/lib/supabase/lazy-client';
 import { fetchOwnBureauxNav } from '@/lib/bureaux-client';
 
 type AuthPresence = {
@@ -54,24 +54,43 @@ export function AuthPresenceProvider({ children }: { children: ReactNode }) {
   );
 
   useEffect(() => {
-    const supabase = createClient();
     let mounted = true;
+    let started = false;
+    let unsubscribe = () => {};
 
-    supabase.auth.getSession().then(({ data }: { data: { session: Session | null } }) => {
-      if (!mounted) return;
-      setSignedIn(!!data.session);
-    });
+    const start = async () => {
+      if (started) return;
+      if (!maySignIn(document.cookie, window.location.href)) {
+        setSignedIn(false);
+        return;
+      }
+      started = true;
+      try {
+        const supabase = await loadClient();
+        if (!mounted) return;
+        const { data } = supabase.auth.onAuthStateChange((_event: string, session: Session | null) => {
+          if (mounted) setSignedIn(!!session);
+        });
+        unsubscribe = () => data.subscription.unsubscribe();
+        const { data: current } = await supabase.auth.getSession();
+        if (mounted) setSignedIn(!!current.session);
+      } catch {
+        // The library didn't load (offline, say). Try again when they come back to the tab.
+        started = false;
+      }
+    };
 
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event: string, session: Session | null) => {
-      if (!mounted) return;
-      setSignedIn(!!session);
-    });
+    // They may have signed in from a link in another tab.
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') void start();
+    };
+    void start();
+    document.addEventListener('visibilitychange', onVisible);
 
     return () => {
       mounted = false;
-      subscription.unsubscribe();
+      unsubscribe();
+      document.removeEventListener('visibilitychange', onVisible);
     };
   }, []);
 

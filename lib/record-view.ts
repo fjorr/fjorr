@@ -3,7 +3,7 @@
  * Posts to /api/film-view with the browser access token so auth.uid() sticks.
  */
 
-import { createClient } from '@/lib/supabase/client';
+import { loadClient } from '@/lib/supabase/lazy-client';
 import { clearViaCookie, readViaCookie } from '@/lib/voyage-via';
 
 /** Fraction of runtime before a view counts toward Voyageur No. */
@@ -104,7 +104,7 @@ export function maybeRecordFilmView(
 
   void (async () => {
     try {
-      const supabase = createClient();
+      const supabase = await loadClient();
       const {
         data: { session },
       } = await supabase.auth.getSession();

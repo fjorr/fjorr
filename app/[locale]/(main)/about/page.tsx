@@ -59,6 +59,7 @@ function buildManifestoBeats(manifesto: string): { text: string }[] {
 export default async function AboutPage({ params }: LocaleParams) {
   await pageLocale(params);
   const t = await getTranslations('About');
+  const meta = await getTranslations('Meta');
   const copy: AboutCopy = {
     manifestoBeats: buildManifestoBeats(t('manifesto')),
     scrollLabel: t('scrollCue'),
@@ -94,6 +95,7 @@ export default async function AboutPage({ params }: LocaleParams) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
+      <h1 className="sr-only">{meta('aboutTitle')}</h1>
       <AboutClient copy={copy} />
     </>
   );

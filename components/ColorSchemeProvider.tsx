@@ -37,6 +37,17 @@ type ColorSchemeContextValue = {
 
 const ColorSchemeContext = createContext<ColorSchemeContextValue | null>(null);
 
+function pageColors(effective: ColorScheme, pathname: string, house: boolean) {
+  const bg = isAboutBlackPath(pathname)
+    ? ABOUT_PAGE_BG
+    : house
+      ? HOUSE_PAGE_BG
+      : effective === 'light'
+        ? LIGHT_PAGE_BG
+        : DARK_PAGE_BG;
+  return { bg, fg: effective === 'light' ? LIGHT_PAGE_FG : DARK_PAGE_FG };
+}
+
 function applyDomScheme(
   scheme: ColorScheme,
   locked: boolean,
@@ -51,14 +62,7 @@ function applyDomScheme(
   root.dataset.colorScheme = effective;
   root.style.colorScheme = effective;
 
-  const bg = isAboutBlackPath(pathname)
-    ? ABOUT_PAGE_BG
-    : house
-      ? HOUSE_PAGE_BG
-      : effective === 'light'
-        ? LIGHT_PAGE_BG
-        : DARK_PAGE_BG;
-  const fg = effective === 'light' ? LIGHT_PAGE_FG : DARK_PAGE_FG;
+  const { bg, fg } = pageColors(effective, pathname, house);
   // Always set (don’t leave prior light inline vars stuck on locked pages).
   root.style.setProperty('--page-bg', bg);
   root.style.setProperty('--page-fg', fg);
@@ -87,6 +91,8 @@ export function ColorSchemeProvider({
     applyDomScheme(preference, locked, pathname, house);
   }, [preference, locked, pathname, house]);
 
+  const colors = pageColors(applied, pathname, house);
+
   const setScheme = useCallback((next: ColorScheme) => {
     setPreference(next);
     writeColorSchemeCookie(next);
@@ -107,6 +113,9 @@ export function ColorSchemeProvider({
         toggleScheme,
       }}
     >
+      {/* The right colors from the first paint. applyDomScheme takes over once the code runs.
+          `html:root` matches the weight of `html.dark` in globals.css, and comes later. */}
+      <style>{`html:root{--page-bg:${colors.bg};--page-fg:${colors.fg};--page-bg-color:${colors.bg}}`}</style>
       {children}
     </ColorSchemeContext.Provider>
   );

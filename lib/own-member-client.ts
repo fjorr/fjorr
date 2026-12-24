@@ -2,7 +2,7 @@
  * Browser helper — signed-in identity for share/lineage links.
  */
 
-import { createClient } from '@/lib/supabase/client';
+import { loadClient } from '@/lib/supabase/lazy-client';
 
 export type OwnShareIdentity = {
   memberNumber: number;
@@ -10,7 +10,7 @@ export type OwnShareIdentity = {
 
 export async function fetchOwnShareIdentity(): Promise<OwnShareIdentity | null> {
   try {
-    const supabase = createClient();
+    const supabase = await loadClient();
     const {
       data: { user },
     } = await supabase.auth.getUser();

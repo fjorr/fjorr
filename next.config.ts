@@ -75,6 +75,15 @@ const nextConfig: NextConfig = {
         headers: [{ key: "Cache-Control", value: year }],
       },
       {
+        source: "/:path*.mp4",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=604800, stale-while-revalidate=2592000",
+          },
+        ],
+      },
+      {
         source: "/:path*.(avif|webp|png|jpg|jpeg|svg|ico)",
         headers: [
           {

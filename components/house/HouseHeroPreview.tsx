@@ -2,6 +2,7 @@
 
 import Image from 'next/image';
 import React, { useEffect, useRef, useState } from 'react';
+import { previewLevelCap } from '@/lib/preview-level';
 
 const POSTER_HOLD_MS = 2800;
 const PREVIEW_MS = 8000;
@@ -212,16 +213,23 @@ export default function HouseHeroPreview({
             if (Hls.isSupported()) {
               const hls = new Hls({
                 enableWorker: true,
-                maxBufferLength: 12,
-                maxMaxBufferLength: 20,
+                // The clip is 8 seconds. Fetching further ahead is wasted.
+                maxBufferLength: 4,
+                maxMaxBufferLength: 8,
                 // Auto ABR — startLevel: 0 forced potato then upswitch (blurry tease).
                 startLevel: -1,
-                startPosition: startAt,
+                autoStartLoad: false,
               });
               hlsRef.current = hls;
               hls.loadSource(hlsUrl);
               hls.attachMedia(video);
               hls.on(Hls.Events.MANIFEST_PARSED, () => {
+                hls.autoLevelCapping = previewLevelCap(
+                  hls.levels.map((level) => level.height),
+                  video.clientWidth,
+                  video.clientHeight
+                );
+                hls.startLoad(startAt);
                 if (!cancelled) whenMeta(() => playClip());
               });
               hls.on(Hls.Events.ERROR, (_event, data) => {

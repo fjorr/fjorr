@@ -1,0 +1,21 @@
+# After the site updates, open every page once so the first visitor doesn't wait while it's built.
+# GitHub runs this from the main branch only.
+name: Warm pages
+on: deployment_status
+permissions: {}
+jobs:
+  warm:
+    if: github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'Production'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Open every page in every language
+        env:
+          SITE: https://www.fjorr.com
+          # The site lets link-preview bots past its password.
+          AGENT: Twitterbot/1.0 (Fjorr warm-up)
+        run: |
+          sleep 10
+          curl -sf -A "$AGENT" "$SITE/sitemap.xml" | grep -oE "$SITE[^\"<]*" | sort -u > pages.txt
+          wc -l < pages.txt
+          xargs -P 6 -I{} curl -s -m 30 -A "$AGENT" -o /dev/null -w "%{http_code}\n" {} < pages.txt | sort | uniq -c || true

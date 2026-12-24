@@ -19,6 +19,7 @@ import HouseFrameNav from '@/components/house/HouseFrameNav';
 import { useSwipeNav } from '@/lib/use-swipe-nav';
 import HousePosterDots from '@/components/house/HousePosterDots';
 import HouseHeroPreview from '@/components/house/HouseHeroPreview';
+import { useAfterLoad } from '@/lib/use-after-load';
 import HouseHeroCopy from '@/components/house/HouseHeroCopy';
 import { useHeroCopyFade } from '@/components/house/useHeroCopyFade';
 import ExhibitionSheet, {
@@ -303,6 +304,7 @@ export default function FilmStage({ id, slug, exhibition, rail: railProp }: Film
   const stageBleed = useHouseStageBleed();
   const [phase, setPhase] = useState<'idle' | 'from' | 'to'>('idle');
   const leavingRef = useRef<number | null>(null);
+  const loadHiddenPosters = useAfterLoad();
   const softNavRef = useRef(false);
 
   const [showTheater, setShowTheater] = useState(false);
@@ -734,7 +736,7 @@ export default function FilmStage({ id, slug, exhibition, rail: railProp }: Film
                   : -shift;
           // Keep posters opaque — only slide. Extended bleed so a 72px nudge never gaps.
           const visible = active || leaving;
-          const poster = heroSrc(item, frame);
+          const poster = active || leaving || loadHiddenPosters ? heroSrc(item, frame) : null;
 
           return (
             <article

@@ -107,7 +107,7 @@ export function filmVideoSitemapFields(input: {
     description:
       input.description?.trim() ||
       `Watch ${input.name} — a short film on Fjorr.`,
-    player_loc: absoluteUrl(`/film/${input.slug}`),
+    player_loc: absoluteUrl(`/embed/film/${input.slug}`),
     ...(duration ? { duration } : {}),
     ...(input.publicationDate
       ? { publication_date: input.publicationDate }

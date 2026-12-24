@@ -1,7 +1,6 @@
-import React, { Suspense } from 'react';
+import React from 'react';
 import { notFound } from 'next/navigation';
 import FilmStage, { type FilmStageRailItem } from '@/components/house/FilmStage';
-import FilmStageLoading from '@/components/house/FilmStageLoading';
 import FilmSeoCopy from '@/components/house/FilmSeoCopy';
 import type { Metadata } from 'next';
 import { buildAlternates, absoluteLocalizedUrl } from '@/lib/seo/alternates';
@@ -15,7 +14,6 @@ import {
 import { getHouseCarouselFilms } from '@/lib/content/home';
 import { buildFilmVideoObject, muxThumbnailUrl } from '@/lib/seo/video';
 import { vttToPlainText } from '@/lib/vtt';
-import type { AppLocale } from '@/i18n/config';
 import { pageLocale } from '@/i18n/page-locale';
 import { buildExhibitionFilm } from '@/lib/content/exhibition-film';
 
@@ -138,17 +136,10 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   };
 }
 
+/** No loading placeholder: it would put the page in the file twice and answer "OK" for a missing film. */
 export default async function FilmDetailPage({ params }: PageProps) {
   const { slug: urlSlug } = await params;
   const locale = await pageLocale(params);
-  return (
-    <Suspense fallback={<FilmStageLoading />}>
-      <DeferredPageContent urlSlug={urlSlug} locale={locale} />
-    </Suspense>
-  );
-}
-
-async function DeferredPageContent({ urlSlug, locale }: { urlSlug: string; locale: AppLocale }) {
   const [pageData, carousel] = await Promise.all([
     getFilmPageData(urlSlug, locale),
     getHouseCarouselFilms(locale),
@@ -199,23 +190,25 @@ async function DeferredPageContent({ urlSlug, locale }: { urlSlug: string; local
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(
-            buildFilmVideoObject({
-              name: filmData.name || 'Untitled',
-              description: filmData.teaser || filmData.description,
-              slug: currentSlug,
-              thumbnailUrl,
-              uploadDate: filmData.release_date || null,
-              runtimeSeconds: filmData.runtime ?? null,
-              muxPlaybackId: filmData.mux_playback_id || null,
-              credits,
-            })
-          ),
-        }}
-      />
+      {!isComingSoon && filmData.mux_playback_id ? (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(
+              buildFilmVideoObject({
+                name: filmData.name || 'Untitled',
+                description: filmData.teaser || filmData.description,
+                slug: currentSlug,
+                thumbnailUrl,
+                uploadDate: filmData.release_date || null,
+                runtimeSeconds: filmData.runtime ?? null,
+                muxPlaybackId: filmData.mux_playback_id,
+                credits,
+              })
+            ),
+          }}
+        />
+      ) : null}
 
       <FilmSeoCopy
         name={filmData.name || 'Untitled'}
@@ -225,9 +218,7 @@ async function DeferredPageContent({ urlSlug, locale }: { urlSlug: string; local
         directorName={directorName}
       />
 
-      <Suspense fallback={null}>
-        <FilmTranscriptSeo filmId={String(filmData.id)} name={filmData.name || 'Untitled'} />
-      </Suspense>
+      <FilmTranscriptSeo filmId={String(filmData.id)} name={filmData.name || 'Untitled'} />
 
       <FilmStage
         id={String(filmData.id)}
@@ -239,7 +230,7 @@ async function DeferredPageContent({ urlSlug, locale }: { urlSlug: string; local
   );
 }
 
-/** Search-engine transcript. Streams after the poster and essay. */
+/** Search-engine transcript. */
 async function FilmTranscriptSeo({ filmId, name }: { filmId: string; name: string }) {
   const transcripts = await getFilmTranscripts(filmId);
   const preferred =

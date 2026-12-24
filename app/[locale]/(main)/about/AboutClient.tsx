@@ -242,7 +242,7 @@ function PosterFace({
           muted
           playsInline
           loop
-          preload="auto"
+          preload="none"
           aria-hidden
         >
           <source src={poster.video} type="video/mp4" />
@@ -287,8 +287,7 @@ function MakeEmFeelPoster({
     video.muted = true;
     video.playsInline = true;
     if (!video.getAttribute('src')) {
-      video.src = SCOUT_SRC;
-      video.load();
+      video.src = SCOUT_SRC; // loads when play() is first called
     }
 
     const play = () => {
