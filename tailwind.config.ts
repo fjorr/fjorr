@@ -14,7 +14,7 @@ export default {
         // Core Google Fonts routed through root variables
         sans: ["var(--font-sans)", "sans-serif"],
         mono: ["var(--font-mono)", "monospace"],
-        // Fjorr Pro Tight — opt-in for tighter UI / headlines: font-interTight
+        // Inter Tight — opt-in for tighter UI: font-interTight
         interTight: ["var(--font-inter-tight)", "sans-serif"],
 
         // Older headline utility. The face is Circular Black.
