@@ -16,8 +16,9 @@ import {
   getMoreArtifacts,
   normalizeArtifactSources,
 } from '@/lib/content/artifact';
-import { getLocale, getTranslations } from 'next-intl/server';
-import { parseLocale } from '@/i18n/config';
+import { getTranslations } from 'next-intl/server';
+import type { AppLocale } from '@/i18n/config';
+import { pageLocale } from '@/i18n/page-locale';
 import { NAV_BAND_PX } from '@/lib/house-chrome';
 
 /** Must be a literal — Next.js cannot analyze imported revalidate values. */
@@ -25,7 +26,7 @@ export const revalidate = 300;
 export const dynamicParams = true;
 
 interface ArtifactPageProps {
-  params: Promise<{ slug: string }>;
+  params: Promise<{ locale: string; slug: string }>;
 }
 
 export async function generateStaticParams() {
@@ -39,7 +40,7 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: ArtifactPageProps): Promise<Metadata> {
   const { slug: urlSlug } = await params;
-  const locale = parseLocale(await getLocale());
+  const locale = await pageLocale(params);
   const t = await getTranslations({ locale, namespace: 'Artifact' });
   const artifact = await getArtifactMetadata(urlSlug, locale);
   if (!artifact) return { title: t('notFound') };
@@ -70,6 +71,7 @@ export async function generateMetadata({ params }: ArtifactPageProps): Promise<M
 
 export default async function DynamicArtifactPage({ params }: ArtifactPageProps) {
   const { slug } = await params;
+  const locale = await pageLocale(params);
   const colorTokens = await getArtifactColorTokens(slug);
 
   const customBg = colorTokens?.primary_color || '#0B0B0C';
@@ -115,6 +117,7 @@ export default async function DynamicArtifactPage({ params }: ArtifactPageProps)
       >
         <DeferredArtifactContent
           urlSlug={slug}
+          locale={locale}
           customBg={customBg}
           isDarkBg={isDarkBg}
         />
@@ -125,14 +128,15 @@ export default async function DynamicArtifactPage({ params }: ArtifactPageProps)
 
 async function DeferredArtifactContent({
   urlSlug,
+  locale,
   customBg,
   isDarkBg,
 }: {
   urlSlug: string;
+  locale: AppLocale;
   customBg: string;
   isDarkBg: boolean;
 }) {
-  const locale = parseLocale(await getLocale());
   const [pageData, moreArtifacts] = await Promise.all([
     getArtifactPageData(urlSlug, locale),
     getMoreArtifacts(urlSlug, locale),

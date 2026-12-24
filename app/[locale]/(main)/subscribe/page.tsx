@@ -1,15 +1,15 @@
 import type { Metadata } from 'next';
-import { getLocale, getTranslations } from 'next-intl/server';
-import type { AppLocale } from '@/i18n/config';
+import { getTranslations } from 'next-intl/server';
 import { buildAlternates } from '@/lib/seo/alternates';
 import { marketingShareImages } from '@/lib/seo/og';
 import HouseScrollFooter from '@/components/HouseScrollFooter';
 import { absoluteUrl } from '@/lib/site';
 import { RSS_FEED_PATH } from '@/lib/rss/build-feed';
 import SubscribeClient from './SubscribeClient';
+import { pageLocale, type LocaleParams } from '@/i18n/page-locale';
 
-export async function generateMetadata(): Promise<Metadata> {
-  const locale = (await getLocale()) as AppLocale;
+export async function generateMetadata({ params }: LocaleParams): Promise<Metadata> {
+  const locale = await pageLocale(params);
   const t = await getTranslations('Meta');
   const title = t('subscribeTitle');
   const description = t('subscribeDescription');
@@ -34,7 +34,8 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default async function SubscribePage() {
+export default async function SubscribePage({ params }: LocaleParams) {
+  await pageLocale(params);
   return (
     <div className="relative flex min-h-[calc(100dvh-56px)] w-full flex-col bg-white text-[#0B0B0C]">
       <div className="flex w-full flex-1 flex-col items-center justify-center py-16 md:py-20">

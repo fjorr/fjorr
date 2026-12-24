@@ -1,4 +1,3 @@
-import { cookies } from 'next/headers';
 import { hasLocale, NextIntlClientProvider } from 'next-intl';
 import { getMessages, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
@@ -6,7 +5,6 @@ import { ColorSchemeProvider } from '@/components/ColorSchemeProvider';
 import { AuthPresenceProvider } from '@/components/AuthPresenceProvider';
 import { HouseOverlayProvider } from '@/components/HouseOverlayProvider';
 import { fontVariables } from '@/lib/fonts';
-import { COLOR_SCHEME_COOKIE, parseColorScheme } from '@/lib/color-scheme';
 import { routing } from '@/i18n/routing';
 import type { Viewport } from 'next';
 
@@ -52,17 +50,14 @@ export default async function LocaleLayout({
       ([ns]) => !CLIENT_SKIP_NAMESPACES.has(ns),
     ),
   );
-  const cookieStore = await cookies();
-  const initialScheme = parseColorScheme(
-    cookieStore.get(COLOR_SCHEME_COOKIE)?.value
-  );
-  const schemeClass = initialScheme === 'light' ? 'light' : 'dark';
 
+  // No cookies here: reading one makes every page rebuild on every visit. ColorSchemeProvider
+  // sets the scheme in the browser.
   return (
-    <html lang={locale} className={`${fontVariables} ${schemeClass}`}>
+    <html lang={locale} className={`${fontVariables} dark`}>
       <body className="font-sans antialiased text-base min-h-screen bg-[var(--page-bg)] text-[var(--page-fg)]">
         <NextIntlClientProvider locale={locale} messages={messages}>
-          <ColorSchemeProvider initialScheme={initialScheme}>
+          <ColorSchemeProvider>
             <AuthPresenceProvider>
               <HouseOverlayProvider>{children}</HouseOverlayProvider>
             </AuthPresenceProvider>

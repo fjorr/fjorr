@@ -1,13 +1,13 @@
 import type { Metadata } from 'next';
-import { getLocale, getTranslations } from 'next-intl/server';
-import type { AppLocale } from '@/i18n/config';
+import { getTranslations } from 'next-intl/server';
 import { buildAlternates } from '@/lib/seo/alternates';
 import { marketingShareImages } from '@/lib/seo/og';
 import LegalDoc, { type LegalSection } from '@/components/LegalDoc';
 import HouseScrollFooter from '@/components/HouseScrollFooter';
+import { pageLocale, type LocaleParams } from '@/i18n/page-locale';
 
-export async function generateMetadata(): Promise<Metadata> {
-  const locale = (await getLocale()) as AppLocale;
+export async function generateMetadata({ params }: LocaleParams): Promise<Metadata> {
+  const locale = await pageLocale(params);
   const t = await getTranslations('Meta');
   const title = t('privacyTitle');
   const description = t('privacyDescription');
@@ -32,7 +32,8 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default async function PrivacyPage() {
+export default async function PrivacyPage({ params }: LocaleParams) {
+  await pageLocale(params);
   const t = await getTranslations('Privacy');
   const tFooter = await getTranslations('Footer');
 

@@ -30,7 +30,7 @@ const nextConfig: NextConfig = {
   turbopack: {
     root: path.join(__dirname),
   },
-  cacheComponents: false, // keep off until locale layout is cookie-free (color scheme)
+  cacheComponents: false,
   images: {
     loader: "custom",
     loaderFile: "./lib/image-loader.ts",

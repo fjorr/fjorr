@@ -13,6 +13,7 @@ Moved out of the live App Router for the house launch. Restore by moving trees b
 - `components/BureauxGiftSeat.tsx`
 - `components/CabinetOfferForm.tsx`
 - `components/CabinetOffersLedger.tsx`
+- `support/` — code only these features use; move it back to the same paths with them
 
 Redirects for public URLs live in `next.config.ts`:
 - `/contact` → `/about`

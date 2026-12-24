@@ -1,17 +1,17 @@
 import type { Metadata } from 'next';
-import { getLocale } from 'next-intl/server';
 import HouseHome, { type HouseFilm } from '@/components/house/HouseHome';
 import HomeFilmCrawlLinks from '@/components/HomeFilmCrawlLinks';
 import { getHouseCarouselFilms } from '@/lib/content/home';
-import { defaultLocale, type AppLocale } from '@/i18n/config';
+import { defaultLocale } from '@/i18n/config';
 import { SITE_ORIGIN, absoluteUrl } from '@/lib/site';
 import { buildAlternates } from '@/lib/seo/alternates';
+import { pageLocale, type LocaleParams } from '@/i18n/page-locale';
 
 /** ISR — carousel data is also tagged (`film` / `home`) for on-demand bust. */
 export const revalidate = 60;
 
-export async function generateMetadata(): Promise<Metadata> {
-  const locale = (await getLocale()) as AppLocale;
+export async function generateMetadata({ params }: LocaleParams): Promise<Metadata> {
+  const locale = await pageLocale(params);
   return {
     alternates: buildAlternates('/', locale),
   };
@@ -37,8 +37,8 @@ function formatLocation(raw: unknown): string | null {
   return null;
 }
 
-export default async function Home() {
-  const locale = (await getLocale()) as AppLocale;
+export default async function Home({ params }: LocaleParams) {
+  const locale = await pageLocale(params);
   const carousel = await getHouseCarouselFilms(locale);
   const films: HouseFilm[] = carousel.map((film) => ({
     id: String(film.id),

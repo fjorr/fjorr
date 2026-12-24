@@ -1,12 +1,12 @@
 import type { Metadata } from 'next';
-import { getLocale, getTranslations } from 'next-intl/server';
-import type { AppLocale } from '@/i18n/config';
+import { getTranslations } from 'next-intl/server';
 import { buildAlternates } from '@/lib/seo/alternates';
 import { marketingShareImages } from '@/lib/seo/og';
 import MarkClient from './MarkClient';
+import { pageLocale, type LocaleParams } from '@/i18n/page-locale';
 
-export async function generateMetadata(): Promise<Metadata> {
-  const locale = (await getLocale()) as AppLocale;
+export async function generateMetadata({ params }: LocaleParams): Promise<Metadata> {
+  const locale = await pageLocale(params);
   const t = await getTranslations('AboutMark');
   const title = t('title');
   const description = t('description');
@@ -31,7 +31,8 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default async function AboutMarkPage() {
+export default async function AboutMarkPage({ params }: LocaleParams) {
+  await pageLocale(params);
   const t = await getTranslations('AboutMark');
   const about = await getTranslations('About');
   return (

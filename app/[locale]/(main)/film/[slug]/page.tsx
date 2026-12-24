@@ -15,8 +15,8 @@ import {
 import { getHouseCarouselFilms } from '@/lib/content/home';
 import { buildFilmVideoObject, muxThumbnailUrl } from '@/lib/seo/video';
 import { vttToPlainText } from '@/lib/vtt';
-import { getLocale } from 'next-intl/server';
-import { parseLocale } from '@/i18n/config';
+import type { AppLocale } from '@/i18n/config';
+import { pageLocale } from '@/i18n/page-locale';
 import { buildExhibitionFilm } from '@/lib/content/exhibition-film';
 
 /** Must be a literal — Next.js cannot analyze imported revalidate values. */
@@ -88,7 +88,7 @@ function toRailItem(film: any, comingSoonHint?: boolean): FilmStageRailItem | nu
 }
 
 interface PageProps {
-  params: Promise<{ slug: string }>;
+  params: Promise<{ locale: string; slug: string }>;
 }
 
 export async function generateStaticParams() {
@@ -102,7 +102,7 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug: urlSlug } = await params;
-  const locale = parseLocale(await getLocale());
+  const locale = await pageLocale(params);
   const film = await getFilmMetadata(urlSlug, locale);
   if (!film) return { title: 'Film Not Found' };
   const titleText = film.name;
@@ -140,15 +140,15 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function FilmDetailPage({ params }: PageProps) {
   const { slug: urlSlug } = await params;
+  const locale = await pageLocale(params);
   return (
     <Suspense fallback={<FilmStageLoading />}>
-      <DeferredPageContent urlSlug={urlSlug} />
+      <DeferredPageContent urlSlug={urlSlug} locale={locale} />
     </Suspense>
   );
 }
 
-async function DeferredPageContent({ urlSlug }: { urlSlug: string }) {
-  const locale = parseLocale(await getLocale());
+async function DeferredPageContent({ urlSlug, locale }: { urlSlug: string; locale: AppLocale }) {
   const [pageData, carousel] = await Promise.all([
     getFilmPageData(urlSlug, locale),
     getHouseCarouselFilms(locale),

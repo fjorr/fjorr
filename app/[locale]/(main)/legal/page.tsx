@@ -1,13 +1,13 @@
 import type { Metadata } from 'next';
 import { File, Lock } from 'lucide-react';
-import { getLocale, getTranslations } from 'next-intl/server';
-import type { AppLocale } from '@/i18n/config';
+import { getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
 import { buildAlternates } from '@/lib/seo/alternates';
 import HouseScrollFooter from '@/components/HouseScrollFooter';
+import { pageLocale, type LocaleParams } from '@/i18n/page-locale';
 
-export async function generateMetadata(): Promise<Metadata> {
-  const locale = (await getLocale()) as AppLocale;
+export async function generateMetadata({ params }: LocaleParams): Promise<Metadata> {
+  const locale = await pageLocale(params);
   const t = await getTranslations('Footer');
   const title = t('legalAria');
   return {
@@ -21,7 +21,8 @@ const LINKS = [
   { href: '/terms' as const, labelKey: 'termsShort' as const, icon: File },
 ];
 
-export default async function LegalPage() {
+export default async function LegalPage({ params }: LocaleParams) {
+  await pageLocale(params);
   const t = await getTranslations('Footer');
 
   return (

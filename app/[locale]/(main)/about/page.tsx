@@ -1,12 +1,12 @@
 import { Metadata } from 'next';
-import { getLocale, getTranslations } from 'next-intl/server';
-import type { AppLocale } from '@/i18n/config';
+import { getTranslations } from 'next-intl/server';
 import { buildAlternates } from '@/lib/seo/alternates';
 import { marketingShareImages } from '@/lib/seo/og';
 import AboutClient, { type AboutCopy } from './AboutClient';
+import { pageLocale, type LocaleParams } from '@/i18n/page-locale';
 
-export async function generateMetadata(): Promise<Metadata> {
-  const locale = (await getLocale()) as AppLocale;
+export async function generateMetadata({ params }: LocaleParams): Promise<Metadata> {
+  const locale = await pageLocale(params);
   const t = await getTranslations('Meta');
   const title = t('aboutTitle');
   const description = t('aboutDescription');
@@ -56,7 +56,8 @@ function buildManifestoBeats(manifesto: string): { text: string }[] {
     .map((text) => ({ text }));
 }
 
-export default async function AboutPage() {
+export default async function AboutPage({ params }: LocaleParams) {
+  await pageLocale(params);
   const t = await getTranslations('About');
   const copy: AboutCopy = {
     manifestoBeats: buildManifestoBeats(t('manifesto')),
