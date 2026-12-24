@@ -61,8 +61,8 @@ async function route(request: NextRequest) {
     return response;
   }
 
-  // Partner embeds: no i18n prefix, no site-password gate.
-  if (pathname.startsWith("/embed")) {
+  // Partner embeds + client mocks: no i18n prefix, no site-password gate.
+  if (pathname.startsWith("/embed") || pathname.startsWith("/preview")) {
     return await updateSession(request);
   }
 

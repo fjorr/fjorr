@@ -8,6 +8,7 @@ Disallow: /debug-db
 Disallow: /auth/
 Disallow: /account/
 Disallow: /signin
+Disallow: /preview/
 
 User-agent: GPTBot
 Disallow: /
