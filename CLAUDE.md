@@ -21,7 +21,7 @@ When adding a `*.test.ts`, add it to the `test` script — it is not globbed. (`
 ## Layout
 
 - `app/[locale]/` — all localized pages. Route groups: `(main)` (standard chrome: home, film, search, account, bureaux, slate, nominate, legal…) and `(exhibition)` (artifact pages with their own themed chrome).
-- `app/(gate)` site password, `app/(embed)` embeddable player, `app/(mock)` mockups, `app/api/*` route handlers (gate, stripe, bureaux, feed, film-view…).
+- `app/(gate)` site password, `app/(embed)` embeddable player, `app/api/*` route handlers (gate, stripe, bureaux, feed, film-view…).
 - `proxy.ts` (root) — Next 16's middleware: apex→www redirect, site password gate, next-intl routing, Supabase session refresh, security headers.
 - `components/` — flat list of feature components; `components/house/` is the current home/film/sheet "house" design; `components/ui/` shadcn primitives.
 - `lib/` — server actions (`*-actions.ts`), domain logic, Supabase clients (`lib/supabase/`, plus legacy `utils/supabase/`).
