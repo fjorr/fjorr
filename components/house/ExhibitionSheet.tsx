@@ -5,7 +5,6 @@ import { useLocale, useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { parseLocale } from '@/i18n/config';
 import { parseVttCues, type VttCue } from '@/lib/vtt';
-import type { ProcessImage } from '@/components/house/ProcessLightbox';
 import { storySettingDisplay } from '@/lib/story-year';
 import RatingBadge from '@/components/house/RatingBadge';
 import FilmCopy from '@/components/house/FilmCopy';
@@ -24,6 +23,12 @@ export type SheetArtifact = {
   name: string;
   image: string | null;
   meta: string | null;
+};
+export type ProcessImage = {
+  id: string;
+  url: string;
+  thumbUrl: string | null;
+  caption: string | null;
 };
 export type SheetTranscript = { language_code: string; content: string };
 export type SheetTrack = { code: string; name: string; vtt_url?: string };
@@ -161,12 +166,8 @@ function roleRank(role: string) {
   return i === -1 ? 100 : i;
 }
 
-/** Demo portraits until creator.image is filled in CMS. Thor omitted to try text-only. */
-const LOCAL_CREDIT_PORTRAITS = new Set(['ted-sorensen', 'john-f-kennedy']);
-
 /**
  * One card per person. Multiple roles collapse to `Director · Writer`.
- * Temporary local portraits under /credits/{slug}.jpg until CMS images fill in.
  */
 function buildCreditCards(credits: SheetCredit[]) {
   const byPerson = new Map<
@@ -196,14 +197,10 @@ function buildCreditCards(credits: SheetCredit[]) {
 
   const cards = [...byPerson.values()].map((person) => {
     const roles = [...person.roles].sort((a, b) => roleRank(a) - roleRank(b));
-    const localPortrait =
-      person.slug && LOCAL_CREDIT_PORTRAITS.has(person.slug)
-        ? `/credits/${person.slug}.jpg`
-        : null;
     return {
       name: person.name,
       roleLabel: roles.join(' · ') || 'Credit',
-      image: person.image || localPortrait,
+      image: person.image,
       sort: roles.length ? roleRank(roles[0]!) : 100,
     };
   });

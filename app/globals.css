@@ -120,11 +120,6 @@ body {
   text-transform: none !important;
 }
 
-/* 📟 System Terminal Cursor Blink Engine */
-.cursor-system {
-  animation: blinkCursor 0.6s step-end infinite;
-}
-
 @keyframes blinkCursor {
   from, to { opacity: 0; }
   50% { opacity: 1; }
@@ -139,11 +134,6 @@ body {
     opacity: 1;
     transform: translateY(0);
   }
-}
-
-.animate-fade-up {
-  opacity: 0;
-  animation: fadeUpReveal 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 /* Centered marketing pages — Nominate-style staggered entrance */
@@ -179,18 +169,6 @@ body {
   animation: houseSheetIn 0.85s cubic-bezier(0.25, 0.1, 0.25, 1) both;
 }
 
-.style-delay-headline {
-  animation-delay: 500ms !important;
-}
-
-.style-delay-body {
-  animation-delay: 750ms !important;
-}
-
-.style-delay-form {
-  animation-delay: 1000ms !important;
-}
-
 /* Manual folio — one entrance gesture */
 @keyframes manualFolioIn {
   0% {
@@ -201,10 +179,6 @@ body {
     opacity: 1;
     transform: translateY(0);
   }
-}
-
-.manual-folio-in {
-  animation: manualFolioIn 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 /* Manual /manual — first-load technical document settle */
@@ -340,11 +314,6 @@ body {
   animation: manualCardIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-/* Principles — ease height between myth cards. */
-.principles-card-height {
-  transition: height 0.38s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
 /* Principles — soft settle on first slide load. */
 @keyframes principlesHeroIn {
   0% {
@@ -357,10 +326,6 @@ body {
   }
 }
 
-.principles-hero-in {
-  animation: principlesHeroIn 0.65s cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
 /* Principles — soft settle between slides */
 @keyframes principlesSlideIn {
   0% {
@@ -371,10 +336,6 @@ body {
     opacity: 1;
     transform: translateY(0);
   }
-}
-
-.principles-slide-in {
-  animation: principlesSlideIn 0.32s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 /* Manual card — hide native scrollbar; chrome divider becomes a scrub when needed. */
@@ -437,7 +398,6 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .manual-folio-in,
   .manual-card-in,
   .manual-doc-in,
   .manual-doc-in .manual-doc-chrome,
@@ -446,20 +406,12 @@ body {
   .manual-doc-in .manual-doc-line,
   .manual-modal-scrim-in,
   .manual-modal-card-in,
-  .principles-hero-in,
-  .principles-slide-in,
   .animate-slide-up,
-  .animate-fade-up,
-  .animate-sweep-right,
   .house-sheet-in {
     animation: none !important;
     opacity: 1 !important;
     transform: none !important;
     filter: none;
-  }
-
-  .principles-card-height {
-    transition: none;
   }
 }
 

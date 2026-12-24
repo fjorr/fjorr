@@ -1,6 +1,5 @@
 'use client';
 
-import React from 'react';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import SheetEnter from '@/components/house/SheetEnter';

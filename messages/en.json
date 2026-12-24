@@ -1221,16 +1221,6 @@
     "ctaReady": "Join the Bureaux",
     "priceSlideTitle": "Claim your Bureaux ID."
   },
-  "Feed": {
-    "eyebrow": "RSS",
-    "headline": "Subscribe without social media.",
-    "lead": "Get new films and archive updates in any RSS reader — Feedly, NetNewsWire, and the rest.",
-    "copy": "Copy link",
-    "copied": "Copied",
-    "how": "Paste the link into your reader. After that, you never need this page again.",
-    "preferEmail": "Prefer email?",
-    "intelCue": "Open Intel from the footer."
-  },
   "Subscribe": {
     "eyebrow": "Subscribe",
     "headline": "We don’t feed algorithms.",

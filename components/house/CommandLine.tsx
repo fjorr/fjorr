@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useSearchParams } from 'next/navigation';
 import { X } from 'lucide-react';
@@ -325,7 +325,6 @@ export default function CommandLine({
   embedded?: boolean;
 }) {
   const locale = parseLocale(useLocale());
-  const t = useTranslations('Search');
   const tFilm = useTranslations('Film');
   const pathname = usePathname() || '/';
   const router = useRouter();

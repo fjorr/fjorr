@@ -1,6 +1,5 @@
 'use client';
 
-import React from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { localeLabels, locales, type AppLocale } from '@/i18n/config';
 import SheetEnter from '@/components/house/SheetEnter';

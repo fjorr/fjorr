@@ -1,6 +1,6 @@
 'use client';
 
-import React, { Suspense } from 'react';
+import { Suspense } from 'react';
 import CommandLine from '@/components/house/CommandLine';
 import { useRouter } from '@/i18n/navigation';
 

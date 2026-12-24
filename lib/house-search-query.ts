@@ -2,19 +2,6 @@
 
 export const SEARCH_QUERY_PARAM = 'q';
 
-export function readSearchQueryParam(
-  search: string | URLSearchParams | null | undefined
-): string {
-  if (search == null) return '';
-  const params =
-    typeof search === 'string'
-      ? new URLSearchParams(
-          search.startsWith('?') ? search.slice(1) : search
-        )
-      : search;
-  return (params.get(SEARCH_QUERY_PARAM) || '').trim();
-}
-
 /** Merge `q` into the current search string; omit when empty. */
 export function pathWithSearchQuery(
   pathname: string,

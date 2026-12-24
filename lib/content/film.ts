@@ -1,7 +1,7 @@
 import { unstable_cache } from 'next/cache';
 import { createPublicClient } from '@/lib/supabase/public';
 import type { AppLocale } from '@/i18n/config';
-import { defaultLocale } from '@/i18n/config';
+import { defaultLocale, locales } from '@/i18n/config';
 import {
   fetchCreditRoleNameMap,
   fetchFilmTranslations,
@@ -233,6 +233,12 @@ export const getFilmPageData = unstable_cache(
       name: track.language?.name || 'English',
       vtt_url: track.vtt_url || '',
     }));
+    // The database returns these in any order. List them the way the language menu does.
+    const place = (code: string) => {
+      const i = locales.findIndex((locale) => locale === code.toLowerCase());
+      return i < 0 ? locales.length : i;
+    };
+    subtitleTracks.sort((a, b) => place(a.code) - place(b.code));
 
     return {
       filmData: localizedFilm,

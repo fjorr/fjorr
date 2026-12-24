@@ -1,5 +1,3 @@
-import React from 'react';
-
 type RatingBadgeProps = {
   rating: string;
   /** `onDark` = white stroke on cinema; `onLight` = black stroke on paper. */

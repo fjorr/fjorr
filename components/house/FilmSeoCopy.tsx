@@ -1,4 +1,3 @@
-import React from 'react';
 import FilmCopy from '@/components/house/FilmCopy';
 
 type FilmSeoCopyProps = {

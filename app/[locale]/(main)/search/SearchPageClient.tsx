@@ -1,6 +1,5 @@
 'use client';
 
-import React from 'react';
 import CommandLine from '@/components/house/CommandLine';
 import { useRouter } from '@/i18n/navigation';
 

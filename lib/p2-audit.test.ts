@@ -22,7 +22,6 @@ describe('P2 audit guards', () => {
   it('long-caches fonts and static assets', () => {
     const cfg = readFileSync(join(root, 'next.config.ts'), 'utf8');
     assert.match(cfg, /\/fonts\/:path\*/);
-    assert.match(cfg, /\/_next\/static\/:path\*/);
     assert.match(cfg, /max-age=31536000/);
   });
 

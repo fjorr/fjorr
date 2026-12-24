@@ -1219,16 +1219,6 @@
     "indexBrandAria": "Fjorr Manual — home",
     "homeLink": "About this Manual"
   },
-  "Feed": {
-    "eyebrow": "RSS",
-    "headline": "Suscríbete sin redes sociales.",
-    "lead": "Nuevos cortos y actualizaciones del archivo en cualquier lector RSS — Feedly, NetNewsWire y más.",
-    "copy": "Copiar enlace",
-    "copied": "Copiado",
-    "how": "Pega el enlace en tu lector. Después no volverás a necesitar esta página.",
-    "preferEmail": "¿Prefieres correo?",
-    "intelCue": "Abre Intel desde el pie."
-  },
   "Subscribe": {
     "eyebrow": "Suscribirse",
     "headline": "No alimentamos algoritmos.",

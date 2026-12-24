@@ -1,5 +1,3 @@
-import React from 'react';
-
 /** "▶ 3m" — runtime for a film you can watch now. Inherits the caption color. */
 export default function RuntimeTag({ runtime }: { runtime: string }) {
   return (

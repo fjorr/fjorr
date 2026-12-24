@@ -1,6 +1,5 @@
 'use client';
 
-import React from 'react';
 import HouseFooter from '@/components/house/HouseFooter';
 import { useHouseOverlay } from '@/components/HouseOverlayProvider';
 

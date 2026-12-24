@@ -16,7 +16,7 @@ npx tsc --noEmit     # type-check
 npm test             # node test runner via tsx; files are listed explicitly in package.json
 ```
 
-When adding a `*.test.ts`, add it to the `test` script — it is not globbed. (`lib/p2-audit.test.ts` currently isn't listed.)
+When adding a `*.test.ts`, add it to the `test` script — it is not globbed.
 
 ## Layout
 
@@ -24,7 +24,7 @@ When adding a `*.test.ts`, add it to the `test` script — it is not globbed. (`
 - `app/(gate)` site password, `app/(embed)` embeddable player, `app/api/*` route handlers (gate, stripe, bureaux, feed, film-view…).
 - `proxy.ts` (root) — Next 16's middleware: apex→www redirect, site password gate, next-intl routing, Supabase session refresh, security headers.
 - `components/` — flat list of feature components; `components/house/` is the current home/film/sheet "house" design; `components/ui/` shadcn primitives.
-- `lib/` — server actions (`*-actions.ts`), domain logic, Supabase clients (`lib/supabase/`, plus legacy `utils/supabase/`).
+- `lib/` — server actions (`*-actions.ts`), domain logic, Supabase clients (`lib/supabase/`).
 - `messages/*.json` — UI strings for 11 locales (`i18n/config.ts`). English is the source; add new keys to every locale file.
 - `supabase/migrations/` — SQL migrations; `supabase/functions/translate-*` — Edge Functions that fill `*_translation` tables. See `supabase/README.md` (always pass `--workdir /Users/thor/code/fjorr` to the CLI).
 

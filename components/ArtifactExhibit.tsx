@@ -1,6 +1,5 @@
 'use client';
 
-import React from 'react';
 import Image from 'next/image';
 import ArtifactHouseFooter from '@/components/ArtifactHouseFooter';
 import ArtifactSheet, { ArtifactMasthead } from '@/components/house/ArtifactSheet';

@@ -1,9 +1,4 @@
-/**
- * Voyage lineage — share links use ?via={member_number}.
- * Cookie holds the hop until the first Voyage is stamped.
- */
-
-export const VIA_COOKIE_MAX_AGE_SEC = 60 * 60 * 24 * 7; // 7 days
+ // 7 days
 const VIA_COOKIE_PREFIX = 'fjorr_via_';
 
 /** Cookie name keyed by film id (uuid-safe). */
@@ -101,19 +96,6 @@ export function readViaCookie(filmId: string): number | null {
     }
   }
   return null;
-}
-
-/** Persist via for this film until first Voyage (browser). */
-export function writeViaCookie(filmId: string, memberNumber: number) {
-  if (typeof document === 'undefined') return;
-  const id = String(filmId || '').trim();
-  const n = parseViaMemberNumber(String(memberNumber));
-  if (!id || n == null) return;
-  const secure =
-    typeof location !== 'undefined' && location.protocol === 'https:'
-      ? '; Secure'
-      : '';
-  document.cookie = `${viaCookieName(id)}=${encodeURIComponent(String(n))}; Path=/; Max-Age=${VIA_COOKIE_MAX_AGE_SEC}; SameSite=Lax${secure}`;
 }
 
 /** Drop via cookie after a successful Voyage stamp (browser). */

@@ -37,9 +37,3 @@ export function shareViaMemberNumber(
 ): number | null {
   return identity?.memberNumber ?? null;
 }
-
-/** @deprecated use fetchOwnShareIdentity */
-export async function fetchOwnMemberNumber(): Promise<number | null> {
-  const identity = await fetchOwnShareIdentity();
-  return shareViaMemberNumber(identity);
-}

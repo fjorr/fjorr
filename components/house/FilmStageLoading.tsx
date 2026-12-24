@@ -1,6 +1,5 @@
 'use client';
 
-import React from 'react';
 import ServerSafeSkeleton from '@/components/ServerSafeSkeleton';
 import HouseFooter from '@/components/house/HouseFooter';
 import {

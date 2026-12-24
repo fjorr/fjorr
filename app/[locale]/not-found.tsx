@@ -1,6 +1,5 @@
 'use client';
 
-import React from 'react';
 import { useTranslations } from 'next-intl';
 import Navbar from '@/components/Navbar';
 import HouseScrollFooter from '@/components/HouseScrollFooter';

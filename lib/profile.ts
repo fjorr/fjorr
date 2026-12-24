@@ -78,16 +78,7 @@ export function normalizeSlug(raw: string): string | null {
   return slug;
 }
 
-export function isReservedSlug(slug: string): boolean {
-  return RESERVED_SLUGS.has(slug.toLowerCase());
-}
-
 /** Canonical public profile path. */
 export function profilePath(bureauxNumber: number, slug: string): string {
   return `/${bureauxNumber}/${slug}`;
-}
-
-/** Visible prefix before the editable slug (includes Bureaux number). */
-export function profileUrlPrefix(bureauxNumber: number): string {
-  return `fjorr.com/${bureauxNumber}/`;
 }

@@ -1,6 +1,6 @@
 'use client';
 
-import React, {
+import {
   createContext,
   useCallback,
   useContext,
@@ -14,7 +14,6 @@ import { createPortal } from 'react-dom';
 import { useLocale } from 'next-intl';
 import { usePathname, useRouter } from '@/i18n/navigation';
 import { hasHouseFooterChrome } from '@/lib/color-scheme';
-import { clearBrowseReturn } from '@/lib/house-browse';
 import { HOUSE_CHROME_PX, NAV_BAND_PX } from '@/lib/house-chrome';
 import dynamic from 'next/dynamic';
 import type { ShortcutAction } from '@/components/house/ShortcutsPanel';
@@ -27,7 +26,6 @@ import {
   showLanguageHello,
 } from '@/lib/language-hello-dom';
 import {
-  takeSearchReopen,
   peekSearchReturn,
   clearSearchReturn,
 } from '@/lib/house-search-return';
@@ -153,15 +151,11 @@ export function HouseOverlayProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const setBrowseOpen = useCallback((open: boolean) => {
-    if (!open) clearBrowseReturn();
     setBrowseOpenState(open);
   }, []);
 
   const toggleBrowse = useCallback(() => {
-    setBrowseOpenState((open) => {
-      if (open) clearBrowseReturn();
-      return !open;
-    });
+    setBrowseOpenState((open) => !open);
   }, []);
 
   const confirmLanguage = useCallback(
@@ -231,18 +225,10 @@ export function HouseOverlayProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     setActive(null);
     setBrowseOpenState(false);
-    const onHouse =
-      pathname === '/' ||
-      pathname === '/film' ||
-      pathname.startsWith('/film/');
-    if (!onHouse) clearBrowseReturn();
   }, [pathname]);
 
   useEffect(() => {
-    if (active != null) {
-      setBrowseOpenState(false);
-      clearBrowseReturn();
-    }
+    if (active != null) setBrowseOpenState(false);
   }, [active]);
 
   useEffect(() => {
@@ -294,27 +280,6 @@ export function HouseOverlayProvider({ children }: { children: ReactNode }) {
     window.addEventListener('fjorr_open_command', onOpenSearch);
     return () => window.removeEventListener('fjorr_open_command', onOpenSearch);
   }, [onSearchPage, router]);
-
-  /** Theater close (or same-page return) → reopen search with prior query. */
-  useEffect(() => {
-    const reopen = () => {
-      const query = takeSearchReopen();
-      if (query == null) return;
-      router.push(buildSearchHref('/search', '', query || null));
-    };
-    window.addEventListener('fjorr_search_reopen', reopen);
-    return () => window.removeEventListener('fjorr_search_reopen', reopen);
-  }, [router]);
-
-  useEffect(() => {
-    const query = takeSearchReopen();
-    if (query == null) return;
-    if (onSearchPage) {
-      window.dispatchEvent(new Event('fjorr_command_open'));
-      return;
-    }
-    router.push(buildSearchHref('/search', '', query || null));
-  }, [pathname, onSearchPage, router]);
 
   const value = useMemo(
     () => ({

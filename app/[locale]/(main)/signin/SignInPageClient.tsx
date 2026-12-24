@@ -1,6 +1,5 @@
 'use client';
 
-import React from 'react';
 import HouseScrollFooter from '@/components/HouseScrollFooter';
 import SignInForm from '@/components/SignInForm';
 

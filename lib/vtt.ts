@@ -60,37 +60,6 @@ export function parseVttCues(rawVtt: string | null | undefined): VttCue[] {
     .filter((cue) => cue.dialogue.length > 0);
 }
 
-/**
- * Binary search for the active cue at `timeSeconds`.
- * Cues must be sorted by startSeconds (parseVttCues order is fine).
- */
-export function findActiveCue(
-  cues: VttCue[],
-  timeSeconds: number
-): VttCue | null {
-  if (!cues.length) return null;
-  let lo = 0;
-  let hi = cues.length - 1;
-  let candidate: VttCue | null = null;
-
-  while (lo <= hi) {
-    const mid = (lo + hi) >> 1;
-    const cue = cues[mid];
-    if (timeSeconds < cue.startSeconds) {
-      hi = mid - 1;
-    } else {
-      candidate = cue;
-      lo = mid + 1;
-    }
-  }
-
-  if (!candidate) return null;
-  if (timeSeconds >= candidate.startSeconds && timeSeconds <= candidate.endSeconds) {
-    return candidate;
-  }
-  return null;
-}
-
 /** Plain dialogue for crawlable / indexable film pages. */
 export function vttToPlainText(rawVtt: string | null | undefined): string {
   return parseVttCues(rawVtt)

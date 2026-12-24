@@ -1,4 +1,3 @@
-import React from 'react';
 import { notFound } from 'next/navigation';
 import FilmStage, { type FilmStageRailItem } from '@/components/house/FilmStage';
 import FilmSeoCopy from '@/components/house/FilmSeoCopy';

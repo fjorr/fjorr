@@ -38,8 +38,3 @@ export async function loadVttCues(code: string, vttUrlOrBody: string): Promise<V
     inflight.delete(key);
   }
 }
-
-export function clearVttCueCache() {
-  cueCache.clear();
-  inflight.clear();
-}

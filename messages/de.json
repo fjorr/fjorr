@@ -1219,16 +1219,6 @@
     "indexBrandAria": "Fjorr Manual — home",
     "homeLink": "About this Manual"
   },
-  "Feed": {
-    "eyebrow": "RSS",
-    "headline": "Abonnieren ohne Social Media.",
-    "lead": "Neue Filme und Archiv-Updates in jedem RSS-Reader — Feedly, NetNewsWire und andere.",
-    "copy": "Link kopieren",
-    "copied": "Kopiert",
-    "how": "Link in deinen Reader einfügen. Danach brauchst du diese Seite nicht mehr.",
-    "preferEmail": "Lieber E-Mail?",
-    "intelCue": "Intel im Footer öffnen."
-  },
   "Subscribe": {
     "eyebrow": "Abonnieren",
     "headline": "Wir füttern keine Algorithmen.",

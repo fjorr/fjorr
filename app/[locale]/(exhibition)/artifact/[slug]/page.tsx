@@ -1,7 +1,5 @@
-import React from 'react';
 import { notFound } from 'next/navigation';
 import Navbar from '@/components/Navbar';
-import ArtifactHouseFooter from '@/components/ArtifactHouseFooter';
 import ArtifactExhibit from '@/components/ArtifactExhibit';
 import type { Metadata } from 'next';
 import { absoluteLocalizedUrl, buildAlternates } from '@/lib/seo/alternates';

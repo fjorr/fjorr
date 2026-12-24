@@ -197,12 +197,3 @@ export function maybeRecordFilmView(
     }
   })();
 }
-
-/** Mark a film already recorded this session. */
-export function rememberRecordedFilm(filmId: string) {
-  const id = String(filmId || '').trim();
-  if (id) {
-    loggedIds.add(id);
-    anonDoneIds.delete(id);
-  }
-}

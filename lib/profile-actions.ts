@@ -6,7 +6,6 @@ import { createServiceClient } from '@/lib/supabase/service';
 import { getOwnBureauxMembership } from '@/lib/bureaux';
 import {
   normalizeScoutProfile,
-  normalizeSlug,
   profilePath,
   type ScoutProfile,
 } from '@/lib/profile';
@@ -82,59 +81,6 @@ export async function saveOwnDisplayName(input: {
 
   if (error) {
     console.error('saveOwnDisplayName failed:', error.message);
-    return { ok: false, error: error.message };
-  }
-
-  await supabase.auth.updateUser({
-    data: { display_name },
-  });
-
-  const profile = normalizeScoutProfile(data as ScoutProfile);
-  revalidatePath('/account');
-  revalidatePath('/account/bureaux');
-  revalidatePath('/account/voyages');
-  await revalidatePublicProfilePath(user.id, profile.slug);
-  return { ok: true, profile };
-}
-
-/** @deprecated Prefer saveOwnDisplayName — slug editing is not productized. */
-export async function saveOwnProfile(input: {
-  displayName: string;
-  slug: string;
-}): Promise<ProfileSaveResult> {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) return { ok: false, error: 'Not signed in.' };
-
-  const display_name = input.displayName.trim().slice(0, 80);
-  if (!display_name) {
-    return { ok: false, error: 'Display name is required.' };
-  }
-
-  const slug = normalizeSlug(input.slug);
-  if (!slug) {
-    return {
-      ok: false,
-      error: 'Slug must be 3–32 characters: lowercase letters, numbers, hyphens.',
-    };
-  }
-
-  await ensureOwnProfile();
-
-  const { data, error } = await supabase
-    .from('profiles')
-    .update({
-      display_name,
-      slug,
-    })
-    .eq('id', user.id)
-    .select('*')
-    .single();
-
-  if (error) {
-    console.error('saveOwnProfile failed:', error.message);
     return { ok: false, error: error.message };
   }
 
@@ -312,12 +258,4 @@ export async function getPublicProfileByAccountNumber(
     profile: normalizeScoutProfile(data as ScoutProfile),
     bureauxNumber,
   };
-}
-
-/** @deprecated Prefer getPublicProfileByAccountNumber (Bureaux No.). */
-export async function getPublicProfileByMemberNumber(
-  memberNumber: number
-): Promise<ScoutProfile | null> {
-  const result = await getPublicProfileByAccountNumber(memberNumber);
-  return result?.profile ?? null;
 }

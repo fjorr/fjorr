@@ -1,6 +1,5 @@
 'use client';
 
-import React from 'react';
 import SkeletonLoader from '@/components/SkeletonLoader';
 
 interface ServerSafeSkeletonProps {

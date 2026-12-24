@@ -59,11 +59,6 @@ function mapMembershipRow(data: Record<string, unknown>): BureauxMembership {
   };
 }
 
-/** Daily / open caps for Bureaux members (participation is members-only). */
-export function bureauxNominationLimits() {
-  return { maxPerDay: 2, maxOpen: 8 };
-}
-
 /** Notes per film per day for Bureaux members. */
 export function bureauxPlusNoteLimit() {
   return 4;

@@ -61,16 +61,6 @@ function article(entry: Omit<ManualEntry, 'kind'>): ManualEntry {
   return { kind: 'article', ...entry };
 }
 
-/** Strip `[label](href)` markers for plain-text descriptions. */
-export function stripManualInline(text: string): string {
-  return text.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1');
-}
-
-export function manualEntryDescription(entry: ManualEntry): string {
-  const raw = entry.lead?.[0] || entry.headline;
-  return stripManualInline(raw);
-}
-
 /** `/manual/:slug` → slug, or null if not an in-Manual path. */
 export function parseManualEntryHref(href: string): string | null {
   const path = href.split('?')[0]?.split('#')[0] || '';
@@ -262,26 +252,6 @@ article({
   }),
 ];
 
-/** Old category/article slugs → new Manual entry. */
-export const MANUAL_LEGACY_REDIRECTS: Record<string, string> = {
-  'what-is-fjorr': 'watch',
-  'watching-films': 'watch',
-  'getting-started': 'join',
-  'what-is-the-bureaux': 'join',
-  'joining-and-billing': 'join',
-  'member-perks': 'join',
-  'nominating-stories': 'nominate',
-  'plus-machine': 'plus',
-  'living-films': 'plus',
-  'the-cabinet': 'cabinet',
-  desk: 'contact',
-  'sign-in': 'account',
-  'voyages-and-profile': 'voyages',
-  'privacy-and-data': 'privacy',
-  'terms-privacy': 'terms',
-  // Old standalone routes still resolve via redirects; keep slug aliases too.
-};
-
 /** Index menu — Understand / Participate / Membership / Fine print. */
 export const MANUAL_MENU_GROUPS: {
   id: 'understand' | 'participate' | 'membership' | 'finePrint';
@@ -303,10 +273,6 @@ export const MANUAL_MENU_GROUPS: {
   { id: 'membership', slugs: ['join', 'cancel', 'account'] },
   { id: 'finePrint', slugs: ['terms', 'privacy'] },
 ];
-
-export function listManualEntries(): ManualEntry[] {
-  return MANUAL_ENTRIES;
-}
 
 /** Flat slug order matching the grouped index (for prev / next). */
 export function listManualMenuOrder(): string[] {
