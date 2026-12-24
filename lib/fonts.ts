@@ -1,39 +1,6 @@
-import { Courier_Prime, Inter, Inter_Tight, JetBrains_Mono } from "next/font/google";
 import localFont from "next/font/local";
-
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-sans",
-  weight: ["500", "600", "700", "800"],
-  display: "swap",
-});
-
-/** Tighter Inter — headlines/UI via font-interTight. */
-const interTight = Inter_Tight({
-  subsets: ["latin"],
-  variable: "--font-inter-tight",
-  weight: ["600", "700", "800"],
-  display: "swap",
-  preload: false,
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ["latin"],
-  variable: "--font-mono",
-  weight: ["400", "500"],
-  display: "swap",
-  preload: false,
-});
-
-/** Courier Prime — screenplay cover type on the slate. */
-const courierPrime = Courier_Prime({
-  subsets: ["latin"],
-  weight: ["400", "700"],
-  variable: "--font-courier",
-  display: "swap",
-  preload: false,
-  fallback: ["Courier New", "Courier", "monospace"],
-});
+import { preload } from "react-dom";
+import "./fonts.css"; // Inter, Inter Tight, JetBrains Mono, Courier Prime
 
 /** CircularXX Web Bold — licensed for fjorr.com. About sentences. */
 const circularXXBold = localFont({
@@ -55,4 +22,13 @@ const circularXXBlack = localFont({
   preload: true,
 });
 
-export const fontVariables = `${inter.variable} ${interTight.variable} ${jetbrainsMono.variable} ${courierPrime.variable} ${circularXXBold.variable} ${circularXXBlack.variable}`;
+export const fontVariables = `${circularXXBold.variable} ${circularXXBlack.variable}`;
+
+/** Every page uses Inter: ask for it early. Call from each layout that renders <html>. */
+export function preloadFonts() {
+  preload("/fonts/google/inter-latin.woff2", {
+    as: "font",
+    type: "font/woff2",
+    crossOrigin: "anonymous",
+  });
+}

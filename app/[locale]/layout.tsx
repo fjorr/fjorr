@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import { ColorSchemeProvider } from '@/components/ColorSchemeProvider';
 import { AuthPresenceProvider } from '@/components/AuthPresenceProvider';
 import { HouseOverlayProvider } from '@/components/HouseOverlayProvider';
-import { fontVariables } from '@/lib/fonts';
+import { fontVariables, preloadFonts } from '@/lib/fonts';
 import { routing } from '@/i18n/routing';
 import type { Viewport } from 'next';
 
@@ -50,6 +50,8 @@ export default async function LocaleLayout({
       ([ns]) => !CLIENT_SKIP_NAMESPACES.has(ns),
     ),
   );
+
+  preloadFonts();
 
   // No cookies here: reading one makes every page rebuild on every visit. ColorSchemeProvider
   // sets the scheme in the browser.

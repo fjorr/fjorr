@@ -1,7 +1,7 @@
 import { NextIntlClientProvider } from 'next-intl';
 import { getMessages, setRequestLocale } from 'next-intl/server';
 import { defaultLocale } from '@/i18n/config';
-import { fontVariables } from '@/lib/fonts';
+import { fontVariables, preloadFonts } from '@/lib/fonts';
 
 /** Embed player only needs theater + film copy. */
 const EMBED_NAMESPACES = ['Film', 'Theater'] as const;
@@ -21,6 +21,7 @@ export default async function EmbedLayout({
     ]).filter(([, v]) => v != null)
   );
 
+  preloadFonts();
   return (
     <html lang={defaultLocale} className={`${fontVariables} dark`}>
       <body className="font-sans antialiased text-light-01 min-h-screen">
