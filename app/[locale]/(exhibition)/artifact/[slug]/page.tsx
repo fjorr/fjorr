@@ -1,28 +1,32 @@
 import React, { Suspense } from 'react';
 import { notFound } from 'next/navigation';
-import Image from 'next/image';
 import Navbar from '@/components/Navbar';
-import Footer from '@/components/Footer';
-import { ArtifactSidebar } from '@/components/ArtifactSidebar';
+import ArtifactHouseFooter from '@/components/ArtifactHouseFooter';
+import ArtifactExhibit from '@/components/ArtifactExhibit';
 import ServerSafeSkeleton from '@/components/ServerSafeSkeleton';
 import type { Metadata } from 'next';
 import { absoluteUrl } from '@/lib/site';
 import { resolveSocialOgImage } from '@/lib/og';
 import {
+  artifactDateLabel,
   getArtifactColorTokens,
   getArtifactMetadata,
   getArtifactPageData,
   getArtifactSlugs,
+  getMoreArtifacts,
+  normalizeArtifactSources,
 } from '@/lib/content/artifact';
-import { getLocale, getTranslations } from 'next-intl/server';
-import { parseLocale } from '@/i18n/config';
+import { getTranslations } from 'next-intl/server';
+import type { AppLocale } from '@/i18n/config';
+import { pageLocale } from '@/i18n/page-locale';
+import { NAV_BAND_PX } from '@/lib/house-chrome';
 
 /** Must be a literal — Next.js cannot analyze imported revalidate values. */
 export const revalidate = 300;
 export const dynamicParams = true;
 
 interface ArtifactPageProps {
-  params: Promise<{ slug: string }>;
+  params: Promise<{ locale: string; slug: string }>;
 }
 
 export async function generateStaticParams() {
@@ -36,7 +40,7 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: ArtifactPageProps): Promise<Metadata> {
   const { slug: urlSlug } = await params;
-  const locale = parseLocale(await getLocale());
+  const locale = await pageLocale(params);
   const t = await getTranslations({ locale, namespace: 'Artifact' });
   const artifact = await getArtifactMetadata(urlSlug, locale);
   if (!artifact) return { title: t('notFound') };
@@ -67,6 +71,7 @@ export async function generateMetadata({ params }: ArtifactPageProps): Promise<M
 
 export default async function DynamicArtifactPage({ params }: ArtifactPageProps) {
   const { slug } = await params;
+  const locale = await pageLocale(params);
   const colorTokens = await getArtifactColorTokens(slug);
 
   const customBg = colorTokens?.primary_color || '#0B0B0C';
@@ -81,84 +86,73 @@ export default async function DynamicArtifactPage({ params }: ArtifactPageProps)
         backgroundColor: customBg,
         ['--page-bg-color' as string]: customBg,
       }}
-      className={`w-full min-h-screen flex flex-col justify-between select-none transition-colors duration-500 ease-out ${textClass}`}
+      className={`flex min-h-dvh w-full flex-col transition-colors duration-500 ease-out ${textClass}`}
     >
       <Navbar variant={isDarkBg ? 'light' : 'dark'} />
 
       <Suspense
         fallback={
-          <main className="w-full lg:h-screen flex-grow flex flex-col lg:flex-row items-stretch lg:items-center relative z-0">
-            <div className="w-full lg:w-[calc(100%-360px)] xl:w-[calc(100%-400px)] h-auto lg:h-full flex items-center justify-center p-6 md:p-10 lg:p-12 relative z-0 flex-grow">
-              <div className="w-full max-w-[400px] md:max-w-4xl max-h-[min(100%,80vh)] overflow-hidden relative">
-                <div className="relative w-full aspect-[1/1.618] sm:aspect-[4/3] md:aspect-[16/10] z-10">
-                  <div className="absolute inset-0 w-full h-full z-0">
+          <>
+            <main className="relative z-0 w-full flex-1">
+              <div
+                className="flex w-full flex-col"
+                style={{ height: `calc(100dvh - ${NAV_BAND_PX}px)` }}
+              >
+                <div className="relative min-h-0 flex-1">
+                  <div className="absolute inset-0 mx-auto w-full max-w-4xl px-6 md:px-10 lg:px-12">
                     <ServerSafeSkeleton
                       variant="feature"
                       backgroundColor={customBg}
                       isDarkBg={isDarkBg}
                       dotOpacity={targetedDotOpacity}
+                      className="h-full"
                     />
                   </div>
                 </div>
               </div>
-            </div>
-
-            <ArtifactSidebar
-              name=""
-              label={null}
-              creatorName=""
-              releaseYear={null}
-              description={null}
-              quote={null}
-              filmConnections={[]}
-              linkCta={null}
-              link={null}
-              isDarkBg={isDarkBg}
-              customBg={customBg}
-              textClass={textClass}
-              subTextClass=""
-              mutedTextClass=""
-              isLoader={true}
-            />
-          </main>
+            </main>
+            <ArtifactHouseFooter isDarkBg={isDarkBg} pageBg={customBg} />
+          </>
         }
       >
         <DeferredArtifactContent
           urlSlug={slug}
+          locale={locale}
           customBg={customBg}
           isDarkBg={isDarkBg}
-          textClass={textClass}
         />
       </Suspense>
-
-      <Footer variant={isDarkBg ? 'light' : 'dark'} />
     </div>
   );
 }
 
 async function DeferredArtifactContent({
   urlSlug,
+  locale,
   customBg,
   isDarkBg,
-  textClass,
 }: {
   urlSlug: string;
+  locale: AppLocale;
   customBg: string;
   isDarkBg: boolean;
-  textClass: string;
 }) {
-  const locale = parseLocale(await getLocale());
-  const pageData = await getArtifactPageData(urlSlug, locale);
+  const [pageData, moreArtifacts] = await Promise.all([
+    getArtifactPageData(urlSlug, locale),
+    getMoreArtifacts(urlSlug, locale),
+  ]);
   if (!pageData) notFound();
 
   const { artifact, creatorName } = pageData;
-  const subTextClass = isDarkBg ? 'text-white/60' : 'text-black/60';
-  const mutedTextClass = isDarkBg ? 'text-white/40' : 'text-black/40';
-  const releaseYear = artifact.release_date ? new Date(artifact.release_date).getFullYear() : null;
+  const dateLabel = artifactDateLabel(artifact);
   const filmConnections = artifact.film || [];
+  const quoteAttribution =
+    typeof artifact.quote_attribution === 'string'
+      ? artifact.quote_attribution.trim() || null
+      : null;
 
   return (
-    <main className="w-full lg:h-screen flex-grow flex flex-col lg:flex-row items-stretch lg:items-center text-current relative z-0">
+    <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -174,42 +168,24 @@ async function DeferredArtifactContent({
           }),
         }}
       />
-
-      <div className="w-full lg:w-[calc(100%-360px)] xl:w-[calc(100%-400px)] h-auto lg:h-full flex items-center justify-center p-6 md:p-10 lg:p-12 relative z-0 flex-grow">
-        <picture className="w-full max-w-4xl h-auto max-h-[min(100%,80vh)] flex items-center justify-center">
-          {(artifact.hero_clsx || artifact.hero_tall) && (
-            <source media="(min-width: 768px)" srcSet={artifact.hero_clsx || artifact.hero_tall || ''} />
-          )}
-          {(artifact.hero_tall || artifact.hero_clsx) && (
-            <Image
-              src={artifact.hero_tall || artifact.hero_clsx || ''}
-              alt={artifact.name || 'Fjorr Artifact Screen'}
-              width={1600}
-              height={2400}
-              priority
-              sizes="(max-width: 1024px) 100vw, 55vw"
-              className="w-full h-auto max-h-[min(100%,80vh)] object-contain block mx-auto"
-            />
-          )}
-        </picture>
-      </div>
-
-      <ArtifactSidebar
+      <ArtifactExhibit
         name={artifact.name || urlSlug.replace(/-/g, ' ')}
         label={artifact.label}
         creatorName={creatorName}
-        releaseYear={releaseYear}
+        dateLabel={dateLabel}
         description={artifact.description || artifact.teaser}
         quote={artifact.quote}
+        quoteAttribution={quoteAttribution}
+        sources={normalizeArtifactSources(artifact.sources)}
         filmConnections={filmConnections}
         linkCta={artifact.link_cta}
         link={artifact.link}
+        heroTall={artifact.hero_tall || null}
+        heroClsx={artifact.hero_clsx || null}
         isDarkBg={isDarkBg}
         customBg={customBg}
-        textClass={textClass}
-        subTextClass={subTextClass}
-        mutedTextClass={mutedTextClass}
+        moreArtifacts={moreArtifacts}
       />
-    </main>
+    </>
   );
 }

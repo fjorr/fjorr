@@ -1,157 +1,151 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
-import { useLocale, useTranslations } from 'next-intl';
-import { Icon } from '@/components/ui/Icons';
-import { localeLabels, locales, stripLocalePrefix, type AppLocale } from '@/i18n/config';
+import React, { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { useTranslations } from 'next-intl';
+import { ArrowLeft } from 'lucide-react';
 import { Link, usePathname, useRouter } from '@/i18n/navigation';
-import ColorSchemeToggle from '@/components/ColorSchemeToggle';
-import AccountNavLink from '@/components/AccountNavLink';
-import NavbarBureauxCue from '@/components/NavbarBureauxCue';
-import { useColorScheme } from '@/components/ColorSchemeProvider';
-import { isColorSchemeLockedPath } from '@/lib/color-scheme';
+import { FjorrWordmark } from '@/components/brand/FjorrMarks';
+import NavbarAccountLink from '@/components/NavbarAccountLink';
+import NavbarJoinLink from '@/components/NavbarJoinLink';
+import { useHouseOverlay } from '@/components/HouseOverlayProvider';
+import { Icon } from '@/components/ui/Icons';
+import {
+  clearSearchReturn,
+  peekSearchReturn,
+} from '@/lib/house-search-return';
+import { pathWithSearchQuery } from '@/lib/house-search-query';
+import { NAV_BAND_PX } from '@/lib/house-chrome';
 
 interface NavbarProps {
   variant?: 'light' | 'dark';
+  /**
+   * Join / full-bleed heroes: chip floats over the surface — text + wordmark only.
+   * No white band, no glass.
+   */
+  overlay?: boolean;
+  /**
+   * Film info (ExhibitionSheet) is open — chip glasses over that sheet’s scroll
+   * instead of the window. Band stays transparent so white info shows through.
+   */
+  surfaceScroll?: boolean;
 }
 
-const EXPLORE_LINKS = [
-  { href: '/', labelKey: 'films' as const },
-  { href: '/bounties', labelKey: 'bounties' as const },
-  { href: '/nominate', labelKey: 'nominate' as const },
-  { href: '/cabinet', labelKey: 'cabinet' as const },
-  { href: '/about', labelKey: 'about' as const },
-  { href: '/dossier', labelKey: 'dossier' as const },
-  { href: '/principles', labelKey: 'principles' as const },
-  { href: '/manual', labelKey: 'manual' as const },
-];
+const SCROLL_GLASS_PX = 40;
 
-type PanelMode = 'closed' | 'nav' | 'lang';
+function pageNeedsScroll() {
+  if (typeof window === 'undefined') return false;
+  return (
+    document.documentElement.scrollHeight > window.innerHeight + SCROLL_GLASS_PX
+  );
+}
 
-const TAGLINE_SCROLL_PX = 40;
-
-function Navbar({ variant = 'light' }: NavbarProps) {
+/**
+ * Mobile chrome:
+ * 1. At rest — 54px white top margin with the compact pill centered in it.
+ * 2. On scroll — white margin scrolls away; sticky glass pill remains.
+ *
+ * Sheets portal the header above house z-40 shells.
+ */
+function Navbar({
+  variant = 'light',
+  overlay = false,
+  surfaceScroll = false,
+}: NavbarProps) {
   const t = useTranslations('Nav');
-  const locale = useLocale() as AppLocale;
-  const router = useRouter();
   const pathname = usePathname() || '';
-  const { isLocked } = useColorScheme();
-  const showAppearance = !isColorSchemeLockedPath(pathname) && !isLocked;
+  const router = useRouter();
+  const { active, close } = useHouseOverlay();
   const [isTheaterOpen, setIsTheaterOpen] = useState(false);
-  const [panel, setPanel] = useState<PanelMode>('closed');
   const [scrolledPast, setScrolledPast] = useState(false);
-  /** True when logo + slogan + icons would exceed the bar’s max width. */
-  const [taglineOverflows, setTaglineOverflows] = useState(false);
-  const panelRef = useRef<HTMLDivElement>(null);
-  const spacerRef = useRef<HTMLDivElement>(null);
-  const taglineMeasureRef = useRef<HTMLSpanElement>(null);
-  const iconsMeasureRef = useRef<HTMLDivElement>(null);
+  const [canScroll, setCanScroll] = useState(false);
+  const [portalReady, setPortalReady] = useState(false);
+  const [hasSearchReturn, setHasSearchReturn] = useState(false);
+  const sheetOpen = active != null;
+  const onSearchPage =
+    pathname === '/search' || pathname.startsWith('/search/');
+  const showBackToIndex = hasSearchReturn && !onSearchPage;
 
-  const isOpen = panel !== 'closed';
-  const showCloseIcon = panel === 'nav';
-  const textColor = variant === 'light' ? 'text-white' : 'text-black';
-  const subTextColor = variant === 'light' ? 'text-white/80' : 'text-black/80';
-  const iconColor = variant === 'light' ? 'text-white/55' : 'text-black/45';
-  const mutedLabel = variant === 'light' ? 'text-white/50' : 'text-black/50';
-  // Compact on scroll; expand again when a menu is open so the panel isn’t cramped.
-  // Also hide when the slogan would push the bar past the viewport.
-  const showTagline = (!scrolledPast || isOpen) && !taglineOverflows;
+  // Sheets + film info are white stages — dark (black) type.
+  const chromeVariant =
+    sheetOpen || surfaceScroll ? 'dark' : variant;
+  const textColor = chromeVariant === 'light' ? 'text-white' : 'text-black';
+  const iconColor = chromeVariant === 'light' ? 'text-white/55' : 'text-black/55';
+  const controlHover =
+    chromeVariant === 'light' ? 'hover:text-white' : 'hover:text-black';
 
-  const openGlassStyle = isOpen
-    ? {
-        backgroundColor:
-          variant === 'light'
-            ? 'color-mix(in srgb, var(--page-bg-color, #1F1F1F) 78%, transparent)'
-            : 'color-mix(in srgb, var(--page-bg-color, #EDE8DF) 82%, transparent)',
-        backdropFilter: 'blur(16px) saturate(1.3)',
-        WebkitBackdropFilter: 'blur(16px) saturate(1.3)',
-        transform: 'translateZ(0)',
-      }
-    : undefined;
-  const openGlassClass =
-    variant === 'light'
-      ? 'border-white/10 shadow-[0_12px_40px_rgba(0,0,0,0.35)]'
-      : 'border-black/5 menu-surface';
   const glassAnimClass =
-    variant === 'light' ? 'animate-nav-glass' : 'animate-nav-glass-light';
+    chromeVariant === 'light' ? 'animate-nav-glass' : 'animate-nav-glass-light';
 
-  const closePanel = () => setPanel('closed');
+  /** Glass after scroll — film info uses its own scroll; overlay heroes never. */
+  const showGlass = overlay
+    ? false
+    : sheetOpen
+      ? false
+      : canScroll && scrolledPast;
 
-  const toggleNav = () => {
-    setPanel((current) => (current === 'nav' ? 'closed' : 'nav'));
-  };
+  useEffect(() => {
+    setPortalReady(true);
+  }, []);
 
-  const toggleLang = () => {
-    setPanel((current) => (current === 'lang' ? 'closed' : 'lang'));
-  };
+  useEffect(() => {
+    const sync = () => setHasSearchReturn(Boolean(peekSearchReturn()));
+    sync();
+    window.addEventListener('fjorr_search_return', sync);
+    return () => window.removeEventListener('fjorr_search_return', sync);
+  }, [pathname, active]);
 
-  const setLocale = (next: AppLocale) => {
-    if (next === locale) {
-      setPanel('closed');
+  useEffect(() => {
+    if (overlay) {
+      setScrolledPast(false);
+      setCanScroll(false);
       return;
     }
-    setPanel('closed');
-    // Prefer the real URL, then strip any locale prefix. Hook pathname can
-    // still include a prefix if client locale briefly disagrees with the URL
-    // (which produced paths like /es/de).
-    const raw =
-      typeof window !== 'undefined' ? window.location.pathname : pathname;
-    const href = stripLocalePrefix(raw || '/') || '/';
-    router.replace(href, { locale: next });
-  };
 
-  // Slogan on every page load / route; hide only after scroll.
-  useEffect(() => {
-    setScrolledPast(false);
-    const onScroll = () => {
-      setScrolledPast(window.scrollY > TAGLINE_SCROLL_PX);
-    };
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, [pathname]);
+    if (sheetOpen) {
+      setScrolledPast(false);
+      setCanScroll(false);
+      return;
+    }
 
-  // Hide slogan when logo + tagline + icons would exceed the bar’s max width
-  // (longer translations + search icon on narrow phones).
-  useEffect(() => {
-    const panel = panelRef.current;
-    const taglineEl = taglineMeasureRef.current;
-    const iconsEl = iconsMeasureRef.current;
-    const spacer = spacerRef.current;
-    if (!panel || !taglineEl || !iconsEl) return;
+    if (surfaceScroll) {
+      setScrolledPast(false);
+      setCanScroll(false);
+      const onInfoScroll = (event: Event) => {
+        const detail = (
+          event as CustomEvent<{ scrollTop: number; canScroll: boolean }>
+        ).detail;
+        setCanScroll(Boolean(detail?.canScroll));
+        setScrolledPast(
+          Boolean(detail?.canScroll) &&
+            (detail?.scrollTop ?? 0) > SCROLL_GLASS_PX
+        );
+      };
+      window.addEventListener('fjorr_info_scroll', onInfoScroll);
+      return () => {
+        window.removeEventListener('fjorr_info_scroll', onInfoScroll);
+      };
+    }
 
     const measure = () => {
-      const available = panel.clientWidth;
-      const logoW = 50;
-      const gap = window.matchMedia('(min-width: 640px)').matches ? 16 : 12;
-      const taglineW = taglineEl.scrollWidth;
-      const iconsW = iconsEl.scrollWidth;
-      let padX = 28;
-      if (spacer) {
-        const cs = getComputedStyle(spacer);
-        padX =
-          (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
-      }
-      const needed = padX + logoW + gap + taglineW + gap + iconsW;
-      setTaglineOverflows(needed > available + 0.5);
+      const needs = pageNeedsScroll();
+      setCanScroll(needs);
+      setScrolledPast(needs && window.scrollY > SCROLL_GLASS_PX);
     };
 
     measure();
-    const ro = new ResizeObserver(measure);
-    ro.observe(panel);
-    ro.observe(taglineEl);
-    ro.observe(iconsEl);
+    window.addEventListener('scroll', measure, { passive: true });
     window.addEventListener('resize', measure);
     return () => {
-      ro.disconnect();
+      window.removeEventListener('scroll', measure);
       window.removeEventListener('resize', measure);
     };
-  }, [locale, isTheaterOpen]);
+  }, [pathname, sheetOpen, overlay, surfaceScroll]);
 
   useEffect(() => {
     const handleHide = () => {
       setIsTheaterOpen(true);
-      setPanel('closed');
+      close();
     };
     const handleShow = () => setIsTheaterOpen(false);
 
@@ -161,291 +155,92 @@ function Navbar({ variant = 'light' }: NavbarProps) {
       window.removeEventListener('fjorr_hide_main_navbar', handleHide);
       window.removeEventListener('fjorr_show_main_navbar', handleShow);
     };
-  }, []);
-
-  useEffect(() => {
-    if (!isOpen) return;
-
-    const onPointerDown = (event: MouseEvent) => {
-      if (panelRef.current && !panelRef.current.contains(event.target as Node)) {
-        setPanel('closed');
-      }
-    };
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setPanel('closed');
-    };
-
-    document.addEventListener('mousedown', onPointerDown);
-    document.addEventListener('keydown', onKeyDown);
-    return () => {
-      document.removeEventListener('mousedown', onPointerDown);
-      document.removeEventListener('keydown', onKeyDown);
-    };
-  }, [isOpen]);
+  }, [close]);
 
   if (isTheaterOpen) return null;
 
-  /** Scales down on narrow viewports — never ellipsize; the bar grows to fit. */
-  const taglineClass =
-    'font-sans font-medium tracking-normal whitespace-nowrap text-[clamp(10px,0.2rem+1.8vw,13px)] hidden min-[400px]:inline';
+  const openSearch = () => {
+    if (onSearchPage) {
+      window.dispatchEvent(new Event('fjorr_command_open'));
+      return;
+    }
+    const ret = peekSearchReturn();
+    if (ret) {
+      clearSearchReturn();
+      const href = ret.path.startsWith('/search')
+        ? ret.path
+        : pathWithSearchQuery('/search', '', ret.query);
+      router.push(href);
+      return;
+    }
+    router.push('/search');
+  };
 
-  return (
-    <header className="sticky top-0 z-50 w-full h-[56px] pt-[12px] px-4 flex justify-center pointer-events-none overflow-visible">
-      <div
-        ref={panelRef}
-        className="relative h-[44px] pointer-events-auto w-full max-w-[calc(100vw-2rem)] sm:w-max"
-      >
-        {/* Width probe: always includes tagline so we can detect overflow. */}
-        <div
-          ref={spacerRef}
-          className="flex h-[44px] w-full pl-3 pr-4 sm:pl-5 sm:pr-5 items-center gap-3 sm:gap-4 opacity-0 pointer-events-none select-none sm:w-max"
-          aria-hidden
-        >
-          <div className="w-[50px] shrink-0" />
-          <span
-            ref={taglineMeasureRef}
-            className={`${taglineClass} shrink-0`}
-          >
-            {t('tagline')}
-          </span>
-          <div ref={iconsMeasureRef} className="flex items-center gap-3.5 sm:gap-4 shrink-0 ml-auto">
-            <div className="w-[18px] h-[18px]" />
-            <div className="w-[18px] h-[18px]" />
-            <div className="flex items-center gap-1.5">
-              <div className="w-[18px] h-[18px]" />
-              <span className="font-mono text-[11px] font-medium uppercase tracking-[0.05em] leading-none">
-                {locale}
-              </span>
-            </div>
-          </div>
-        </div>
+  const searchBtn = (
+    <button
+      type="button"
+      onClick={openSearch}
+      aria-keyshortcuts="Meta+K"
+      aria-current={onSearchPage ? 'page' : undefined}
+      aria-label={showBackToIndex ? t('backToIndexAria') : t('openCommand')}
+      className={`inline-flex h-8 items-center gap-1.5 bg-transparent p-0 font-sans text-[12px] font-medium transition-colors ${iconColor} ${controlHover}`}
+    >
+      {showBackToIndex ? (
+        <ArrowLeft className="size-[14px]" strokeWidth={2.25} aria-hidden />
+      ) : (
+        <Icon name="search" className="h-3.5 w-3.5" aria-hidden />
+      )}
+      <span>{t('search')}</span>
+      <span className="opacity-70">⌘K</span>
+    </button>
+  );
 
-        <div
-          style={openGlassStyle}
-          className={`
-            absolute left-0 right-0 flex flex-col border
-            transition-[top,padding,border-radius,background-color,border-color,backdrop-filter] duration-300 ease-out
-            ${isOpen
-              ? `${openGlassClass} -top-3 pt-3 rounded-b-[10px] rounded-t-none overflow-visible`
-              : `top-0 rounded-[10px] overflow-visible ${glassAnimClass} ${
-                  scrolledPast ? 'nav-glass-scrolled' : 'nav-glass-top'
-                }`}
-          `}
-        >
-          <div className="flex h-[44px] w-full pl-3 pr-4 sm:pl-5 sm:pr-5 items-center gap-3 sm:gap-4">
-            <Link
-              href="/"
-              onClick={(event) => {
-                closePanel();
-                // Idle home: hide search chrome, show FeatureRail (no leftover ?q / ?search / mix).
-                window.dispatchEvent(new Event('fjorr_close_home_search'));
-                const isHome = pathname === '/' || pathname === '';
-                if (isHome) {
-                  event.preventDefault();
-                  router.push('/');
-                }
-              }}
-              className={`w-[50px] flex items-center cursor-pointer shrink-0 translate-y-[1.5px] ${textColor}`}
-            >
-              <svg viewBox="0 0 143 81" className="w-full h-auto" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M71.3559 13.2942C60.8993 13.2942 52.4273 21.7814 52.4273 32.2448C52.4273 42.7082 60.9046 51.1953 71.3559 51.1953C81.8073 51.1953 90.2846 42.7082 90.2846 32.2448C90.2846 21.7814 81.8073 13.2942 71.3559 13.2942ZM71.3559 39.7278C67.232 39.7278 63.8869 36.3789 63.8869 32.2501C63.8869 28.1214 67.232 24.7725 71.3559 24.7725C75.4799 24.7725 78.825 28.1214 78.825 32.2501C78.825 36.3789 75.4799 39.7278 71.3559 39.7278Z" fill="currentColor"/>
-                <path d="M35.9047 15.0355C35.4032 15.0355 34.9978 15.4414 34.9978 15.9435V60.9377C34.9978 65.4136 31.5887 69.0883 27.23 69.505C26.7605 69.5477 26.403 69.9322 26.403 70.4023V80.0912C26.403 80.6146 26.8405 81.0206 27.3633 80.9992C37.996 80.4971 46.4627 71.7109 46.4627 60.9377V15.9435C46.4627 15.4414 46.0573 15.0355 45.5558 15.0355H35.9047Z" fill="currentColor"/>
-                <path d="M0 0.908003V48.498C0 49.0001 0.405462 49.406 0.906954 49.406H11.9931C12.4946 49.406 12.9001 49.0001 12.9001 48.498V35.1397C12.9001 34.6376 13.3055 34.2317 13.807 34.2317H26.0616C26.5631 34.2317 26.9685 33.8258 26.9685 33.3237V23.6615C26.9685 23.1594 26.5631 22.7535 26.0616 22.7535H13.807C13.3055 22.7535 12.9001 22.3476 12.9001 21.8455V12.3755C12.9001 11.8735 13.3055 11.4675 13.807 11.4675H27.4967C27.9982 11.4675 28.4037 11.0616 28.4037 10.5595V0.908003C28.4037 0.405931 27.9982 0 27.4967 0H0.906954C0.405462 0 0 0.405931 0 0.908003Z" fill="currentColor"/>
-                <path d="M116.309 15.9435V22.7375C116.309 23.2395 115.402 23.6455 115.402 23.6455H108.509C108.066 23.6455 107.709 24.0033 107.709 24.4466V48.5568C107.709 49.0589 107.303 49.4648 106.802 49.4648H97.1508C96.6493 49.4648 96.2438 49.0589 96.2438 48.5568V15.9435C96.2438 15.4414 96.6493 15.0355 97.1508 15.0355H115.402C115.903 15.0355 116.309 15.4414 116.309 15.9435Z" fill="currentColor"/>
-                <path d="M143 15.9435V22.7375C143 23.2395 142.595 23.6455 142.093 23.6455H135.2C134.757 23.6455 134.4 24.0033 134.4 24.4466V48.5568C134.4 49.0589 133.994 49.4648 133.493 49.4648H123.842C123.34 49.4648 122.935 49.0589 122.935 48.5568V15.9435C122.935 15.4414 123.34 15.0355 123.842 15.0355H142.093C142.595 15.0355 143 15.4414 143 15.9435Z" fill="currentColor"/>
-              </svg>
-            </Link>
+  const wordmark = (
+    <Link
+      href="/"
+      onClick={() => {
+        if (pathname === '/') close();
+      }}
+      className={`flex shrink-0 items-center ${textColor}`}
+      aria-label="Fjorr home"
+    >
+      <FjorrWordmark className="h-[20px] w-[33px]" />
+    </Link>
+  );
 
-            <div
-              className={`shrink-0 overflow-hidden transition-[opacity,max-width] duration-300 ease-out ${
-                showTagline
-                  ? 'opacity-100 max-w-[40rem]'
-                  : 'opacity-0 max-w-0 pointer-events-none'
-              }`}
-            >
-              <Link
-                href="/about"
-                onClick={closePanel}
-                tabIndex={showTagline ? undefined : -1}
-                aria-hidden={!showTagline}
-                className="flex items-center cursor-pointer transition-opacity hover:opacity-80"
-              >
-                <span className={`${taglineClass} select-none ${subTextColor}`}>
-                  {t('tagline')}
-                </span>
-              </Link>
-            </div>
+  const accountSide = (
+    <div className="flex items-center gap-3 sm:gap-3.5">
+      <NavbarJoinLink
+        className={controlHover}
+        mutedClassName={iconColor}
+        activeClassName={textColor}
+      />
+      <NavbarAccountLink
+        className={controlHover}
+        mutedClassName={iconColor}
+        activeClassName={textColor}
+      />
+    </div>
+  );
 
-            <div className="flex items-center gap-3.5 sm:gap-4 shrink-0 ml-auto">
-              <button
-                type="button"
-                aria-label={t('search')}
-                onClick={() => {
-                  closePanel();
-                  const isHome = pathname === '/' || pathname === '';
-                  if (isHome) {
-                    window.dispatchEvent(new Event('fjorr_toggle_home_search'));
-                    return;
-                  }
-                  router.push('/?search=1');
-                }}
-                className={`flex items-center justify-center shrink-0 transition-opacity hover:opacity-80 ${iconColor}`}
-              >
-                <Icon name="search" className="w-[18px] h-[18px]" />
-              </button>
+  const pill = (
+    <div
+      className={`pointer-events-auto inline-flex h-[44px] w-max max-w-[calc(100vw-2rem)] shrink-0 items-center gap-3.5 rounded-[10px] border px-4 sm:gap-5 sm:px-5 ${
+        showGlass
+          ? `${glassAnimClass} nav-glass-scrolled`
+          : 'border-transparent bg-transparent'
+      }`}
+    >
+      {searchBtn}
+      {wordmark}
+      {accountSide}
+    </div>
+  );
 
-              <button
-                type="button"
-                aria-label={showCloseIcon ? t('closeMenu') : t('openMenu')}
-                aria-expanded={showCloseIcon}
-                onClick={toggleNav}
-                className={`relative w-[18px] h-[18px] cursor-pointer shrink-0 transition-opacity hover:opacity-80 ${iconColor}`}
-              >
-                <NavbarBureauxCue />
-                <span
-                  className={`absolute left-1/2 top-1/2 block w-[14px] h-[1.5px] rounded-full bg-current transition-transform duration-300 ease-out origin-center
-                    ${showCloseIcon ? '-translate-x-1/2 -translate-y-1/2 rotate-45' : '-translate-x-1/2 -translate-y-[3.5px]'}`}
-                />
-                <span
-                  className={`absolute left-1/2 top-1/2 block w-[14px] h-[1.5px] rounded-full bg-current transition-transform duration-300 ease-out origin-center
-                    ${showCloseIcon ? '-translate-x-1/2 -translate-y-1/2 -rotate-45' : '-translate-x-1/2 translate-y-[3.5px]'}`}
-                />
-              </button>
-
-              <button
-                type="button"
-                aria-label={t('language')}
-                aria-expanded={panel === 'lang'}
-                onClick={toggleLang}
-                className={`flex items-center gap-1.5 shrink-0 transition-opacity hover:opacity-80 ${iconColor}`}
-              >
-                <Icon name="globe" className="w-[18px] h-[18px]" />
-                <span className="font-mono text-[11px] font-medium uppercase tracking-[0.05em] leading-none">
-                  {locale}
-                </span>
-              </button>
-            </div>
-          </div>
-
-          <div
-            className={`grid transition-[grid-template-rows] duration-300 ease-out ${
-              isOpen ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'
-            }`}
-          >
-            <div className="overflow-hidden min-h-0">
-              {panel === 'lang' ? (
-                <div className="px-[30px] pb-11 pt-4 flex flex-col gap-3">
-                  <p
-                    className={`font-sans text-[15px] font-semibold tracking-tight ${textColor}`}
-                  >
-                    {t('languagesHeadline')}
-                  </p>
-                  <nav className="flex flex-col gap-1.5" aria-label={t('languages')}>
-                    {locales.map((code) => (
-                      <button
-                        key={code}
-                        type="button"
-                        onClick={() => setLocale(code)}
-                        className={`text-left font-sans text-[15px] font-semibold tracking-tight transition-opacity hover:opacity-70 ${
-                          locale === code
-                            ? variant === 'light'
-                              ? 'text-white/35 cursor-default'
-                              : 'text-black/35 cursor-default'
-                            : textColor
-                        }`}
-                      >
-                        {localeLabels[code]}
-                      </button>
-                    ))}
-                  </nav>
-                </div>
-              ) : (
-                <div className="px-[30px] pb-11 pt-4 flex flex-col gap-5">
-                  <div className="flex flex-col gap-2">
-                    <nav className="flex flex-col gap-1.5">
-                      {EXPLORE_LINKS.map((item) => {
-                        const isActive =
-                          item.href === '/'
-                            ? pathname === '/'
-                            : pathname === item.href || pathname.startsWith(`${item.href}/`);
-                        const activeMuted =
-                          variant === 'light' ? 'text-white/35' : 'text-black/35';
-                        const label = t(item.labelKey);
-
-                        if (isActive) {
-                          return (
-                            <span
-                              key={item.href}
-                              aria-current="page"
-                              className={`font-sans text-[15px] font-semibold tracking-tight cursor-default select-none ${activeMuted}`}
-                            >
-                              {label}
-                            </span>
-                          );
-                        }
-
-                        return (
-                          <Link
-                            key={item.href}
-                            href={item.href}
-                            onClick={closePanel}
-                            className={`font-sans text-[15px] font-semibold tracking-tight transition-opacity hover:opacity-70 ${textColor}`}
-                          >
-                            {label}
-                          </Link>
-                        );
-                      })}
-                    </nav>
-                  </div>
-
-                  <div
-                    className={`pt-5 border-t ${
-                      variant === 'light' ? 'border-white/10' : 'border-black/8'
-                    }`}
-                  >
-                    <AccountNavLink
-                      onNavigate={closePanel}
-                      className={`font-sans text-[15px] font-semibold tracking-tight transition-opacity hover:opacity-70 ${textColor}`}
-                      mutedClassName={`font-sans text-[13px] font-medium leading-snug ${mutedLabel}`}
-                    />
-                  </div>
-
-                  {showAppearance ? (
-                    <div
-                      className={`pt-5 flex flex-col items-start gap-2 border-t ${
-                        variant === 'light' ? 'border-white/10' : 'border-black/8'
-                      }`}
-                    >
-                      <p
-                        className={`font-sans text-[13px] font-medium leading-snug ${mutedLabel}`}
-                      >
-                        {t('appearance')}
-                      </p>
-                      <ColorSchemeToggle />
-                    </div>
-                  ) : null}
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <style
-        dangerouslySetInnerHTML={{
-          __html: `
-        /* Clear at top so page / artifact color shows through; glass only after scroll.
-           Blur is never keyframed (iOS Safari can’t interpolate backdrop-filter). */
-        .animate-nav-glass,
-        .animate-nav-glass-light {
-          background-color: transparent;
-          border-color: transparent;
-          -webkit-backdrop-filter: none;
-          backdrop-filter: none;
-          transform: translateZ(0);
-          -webkit-transform: translateZ(0);
-        }
-
+  const glassStyle = showGlass ? (
+    <style
+      dangerouslySetInnerHTML={{
+        __html: `
         .animate-nav-glass.nav-glass-scrolled {
           background-color: color-mix(in srgb, var(--page-bg-color, #1F1F1F) 72%, transparent);
           border-color: rgba(255, 255, 255, 0.1);
@@ -454,55 +249,89 @@ function Navbar({ variant = 'light' }: NavbarProps) {
         }
 
         .animate-nav-glass-light.nav-glass-scrolled {
-          background-color: color-mix(in srgb, var(--page-bg-color, #EDE8DF) 78%, transparent);
+          background-color: color-mix(in srgb, var(--page-bg-color, #ffffff) 78%, transparent);
           border-color: rgba(0, 0, 0, 0.06);
           -webkit-backdrop-filter: blur(24px) saturate(1.4);
           backdrop-filter: blur(24px) saturate(1.4);
         }
-
-        @keyframes revealGlassTint {
-          from {
-            background-color: transparent;
-            border-color: transparent;
-          }
-          to {
-            background-color: color-mix(in srgb, var(--page-bg-color, #1F1F1F) 72%, transparent);
-            border-color: rgba(255, 255, 255, 0.1);
-          }
-        }
-
-        @keyframes revealGlassTintLight {
-          from {
-            background-color: transparent;
-            border-color: transparent;
-          }
-          to {
-            background-color: color-mix(in srgb, var(--page-bg-color, #EDE8DF) 78%, transparent);
-            border-color: rgba(0, 0, 0, 0.06);
-          }
-        }
-
-        /* Desktop: ease tint in on scroll while still .nav-glass-top.
-           Blur snaps on when JS flips to .nav-glass-scrolled. */
-        @supports (animation-timeline: scroll()) {
-          @media (hover: hover) and (pointer: fine) {
-            .animate-nav-glass.nav-glass-top {
-              animation: revealGlassTint linear both;
-              animation-timeline: scroll(root);
-              animation-range: 40px 90px;
-            }
-
-            .animate-nav-glass-light.nav-glass-top {
-              animation: revealGlassTintLight linear both;
-              animation-timeline: scroll(root);
-              animation-range: 40px 90px;
-            }
-          }
-        }
       `,
-        }}
-      />
-    </header>
+      }}
+    />
+  ) : null;
+
+  // Overlay heroes (Join): transparent chip only — no band, no glass.
+  if (overlay && !sheetOpen) {
+    return (
+      <header
+        className="pointer-events-none flex w-full items-center justify-center bg-transparent px-4"
+        style={{ height: NAV_BAND_PX }}
+      >
+        {pill}
+      </header>
+    );
+  }
+
+  // Sheet: fixed white band + pill (search gains glass after its own scroll).
+  if (sheetOpen) {
+    const sheetHeader = (
+      <header className="pointer-events-none fixed inset-x-0 top-0 z-[60] w-full">
+        <div
+          className={`pointer-events-none flex w-full items-center justify-center px-4 ${
+            showGlass ? 'bg-transparent' : 'bg-white'
+          }`}
+          style={{ height: NAV_BAND_PX }}
+        >
+          {pill}
+        </div>
+        {glassStyle}
+      </header>
+    );
+    if (!portalReady) {
+      return (
+        <div
+          className="w-full shrink-0 bg-white"
+          style={{ height: NAV_BAND_PX }}
+          aria-hidden
+        />
+      );
+    }
+    return (
+      <>
+        <div
+          className="w-full shrink-0 bg-white"
+          style={{ height: NAV_BAND_PX }}
+          aria-hidden
+        />
+        {createPortal(sheetHeader, document.body)}
+      </>
+    );
+  }
+
+  // Page: in-flow top margin (scrolls away) + sticky pill pulled up into it.
+  // Band follows --page-bg-color; film info keeps white so it fuses with the sheet.
+  const bandStyle = {
+    height: NAV_BAND_PX,
+    backgroundColor: surfaceScroll
+      ? '#ffffff'
+      : 'var(--page-bg-color, #ffffff)',
+  } as React.CSSProperties;
+
+  return (
+    <>
+      <div className="w-full shrink-0" style={bandStyle} aria-hidden />
+      <header
+        className="pointer-events-none sticky top-0 z-[60] w-full"
+        style={{ marginTop: -NAV_BAND_PX }}
+      >
+        <div
+          className="pointer-events-none flex w-full items-center justify-center bg-transparent px-4"
+          style={{ height: NAV_BAND_PX }}
+        >
+          {pill}
+        </div>
+        {glassStyle}
+      </header>
+    </>
   );
 }
 

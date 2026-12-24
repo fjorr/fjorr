@@ -1,0 +1,17 @@
+"use client";
+
+import { createClient } from "@/lib/supabase/client";
+import { Button } from "@/components/ui/button";
+import { useRouter } from "@/i18n/navigation";
+
+export function LogoutButton() {
+  const router = useRouter();
+
+  const logout = async () => {
+    const supabase = createClient();
+    await supabase.auth.signOut();
+    router.push("/signin");
+  };
+
+  return <Button onClick={logout}>Logout</Button>;
+}

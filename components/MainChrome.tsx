@@ -1,33 +1,99 @@
 'use client';
 
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { usePathname } from '@/i18n/navigation';
 import Navbar from '@/components/Navbar';
-import Footer from '@/components/Footer';
 import { useColorScheme } from '@/components/ColorSchemeProvider';
-import { isAboutPath, isColorSchemeLockedPath } from '@/lib/color-scheme';
+import {
+  isAboutBlackPath,
+  isAboutRootPath,
+  isColorSchemeLockedPath,
+  isEssayFailurePath,
+} from '@/lib/color-scheme';
 
 /**
- * Client chrome only — pathname / scheme for nav+footer.
+ * Client chrome only — pathname / scheme for nav.
  * Kept out of the (main) layout so page trees stay RSC.
+ *
+ * Classic Footer retired — house/scroll pages use HouseFooter / HouseScrollFooter.
+ * House home/film mount Navbar themselves inside the fixed house shell.
  */
 export default function MainChrome({ children }: { children: React.ReactNode }) {
   const pathname = usePathname() || '';
   const isWatchPage = pathname.startsWith('/watch');
-  const isSignInPage =
-    pathname === '/signin' || pathname.startsWith('/signin/');
-  const aboutPage = isAboutPath(pathname);
-  const hideChrome = isWatchPage;
-  const hideFooter = hideChrome || isSignInPage;
+  const isHome = pathname === '/';
+  const isFilmPoster = pathname.startsWith('/film/');
+  const isLegalPage =
+    pathname === '/legal' ||
+    pathname === '/privacy' ||
+    pathname === '/terms' ||
+    pathname.startsWith('/legal/') ||
+    pathname.startsWith('/privacy/') ||
+    pathname.startsWith('/terms/');
+  const path =
+    pathname.replace(/^\/(en|es|fr|it|de|pt|sv|hi|ko|ja|zh-tw)(?=\/|$)/, '') ||
+    '/';
+  const isSubscribePage =
+    path === '/subscribe' || path.startsWith('/subscribe/');
+  const isSlatePage = path === '/slate' || path.startsWith('/slate/');
+  const isSlateIndex = path === '/slate';
+  const isNominatePage = path === '/nominate' || path.startsWith('/nominate/');
+  const isBureauxPage = path === '/bureaux' || path.startsWith('/bureaux/');
+  const isSearchPage = path === '/search' || path.startsWith('/search/');
+  const isPartnerPage =
+    path === '/partner' || path.startsWith('/partner/');
+  const isAccountPage =
+    path === '/account' || path.startsWith('/account/');
+  const isVoyagesPage =
+    path === '/account/voyages' || path.startsWith('/account/voyages/');
+  const isEarlyReleasePage =
+    path === '/account/early' || path.startsWith('/account/early/');
+  const isEssayPage = isEssayFailurePath(pathname);
+  const isAboutRoot = isAboutRootPath(pathname);
+  const aboutBlackPage = isAboutBlackPath(pathname);
+  const houseShell = isHome || isFilmPoster || isEarlyReleasePage;
+  const hideChrome = isWatchPage || houseShell;
   const isArtifactPage = pathname.startsWith('/artifact/');
   const isLocked = isColorSchemeLockedPath(pathname);
   const { isLight } = useColorScheme();
+  const [aboutOverHero, setAboutOverHero] = useState(true);
 
-  // Navbar: white text on dark surfaces, black text on light.
-  // Locked pages (about/partner) always use the dark-surface nav (white type),
-  // even when the user’s global preference is light.
-  const navVariant = isLocked || !isLight ? 'light' : 'dark';
-  const footerVariant = isLocked || !isLight ? 'light' : 'dark';
+  useEffect(() => {
+    if (!isAboutRoot) {
+      setAboutOverHero(false);
+      return;
+    }
+    setAboutOverHero(true);
+    const onAboutHero = (event: Event) => {
+      const detail = (event as CustomEvent<boolean>).detail;
+      setAboutOverHero(Boolean(detail));
+    };
+    window.addEventListener('fjorr:about-hero', onAboutHero);
+    return () => window.removeEventListener('fjorr:about-hero', onAboutHero);
+  }, [isAboutRoot]);
+
+  const paperPage =
+    isLegalPage ||
+    isBureauxPage ||
+    isSubscribePage ||
+    isSlatePage ||
+    isNominatePage ||
+    isSearchPage ||
+    isPartnerPage ||
+    (isAccountPage && !isEarlyReleasePage) ||
+    isEssayPage;
+  const greyPaper = isVoyagesPage || isSlateIndex;
+  const heroPaperPage = isAboutRoot;
+  const overHero = isAboutRoot ? aboutOverHero : false;
+  const navVariant = heroPaperPage
+    ? overHero
+      ? 'light'
+      : 'dark'
+    : paperPage
+        ? 'dark'
+        : isLocked || !isLight
+          ? 'light'
+          : 'dark';
 
   useEffect(() => {
     if (isArtifactPage) {
@@ -44,10 +110,23 @@ export default function MainChrome({ children }: { children: React.ReactNode }) 
           'important'
         );
       }
+    } else if (paperPage) {
+      document.body.style.setProperty(
+        'background-color',
+        greyPaper ? '#F5F5F7' : '#ffffff',
+        'important'
+      );
+    } else if (heroPaperPage) {
+      document.body.style.setProperty(
+        'background-color',
+        overHero ? '#000000' : '#ffffff',
+        'important'
+      );
     } else {
       document.body.style.removeProperty('background-color');
     }
-  }, [pathname, isArtifactPage]);
+    document.documentElement.style.removeProperty('background-color');
+  }, [pathname, isArtifactPage, paperPage, heroPaperPage, overHero, greyPaper]);
 
   return (
     <div
@@ -57,17 +136,35 @@ export default function MainChrome({ children }: { children: React.ReactNode }) 
               backgroundColor: 'var(--page-bg-color)',
               transition: 'background-color 500ms cubic-bezier(0.25, 1, 0.5, 1)',
             }
-          : undefined
+          : paperPage
+              ? ({
+                  ['--page-bg-color' as string]: greyPaper ? '#F5F5F7' : '#ffffff',
+                  ['--page-fg' as string]: '#0B0B0C',
+                } as React.CSSProperties)
+              : heroPaperPage
+              ? ({
+                  ['--page-bg-color' as string]: overHero
+                    ? '#000000'
+                    : '#ffffff',
+                  ['--page-fg' as string]: overHero ? '#F5F5F7' : '#0B0B0C',
+                } as React.CSSProperties)
+              : undefined
       }
-      className={`relative flex flex-col min-h-screen justify-between text-[var(--page-fg)] ${
-        aboutPage ? 'bg-black' : 'bg-[var(--page-bg)]'
+      className={`relative flex min-h-screen flex-col justify-between text-[var(--page-fg)] ${
+        aboutBlackPage || (heroPaperPage && overHero)
+          ? 'bg-black'
+          : paperPage
+              ? greyPaper
+                ? 'bg-[#F5F5F7] text-[#0B0B0C]'
+                : 'bg-white text-[#0B0B0C]'
+              : heroPaperPage
+              ? 'bg-white text-[#0B0B0C]'
+              : 'bg-[var(--page-bg)]'
       }`}
     >
       {!hideChrome && <Navbar variant={navVariant} />}
 
-      <main className="flex-grow w-full relative flex flex-col">{children}</main>
-
-      {!hideFooter && <Footer variant={footerVariant} />}
+      <main className="relative flex w-full flex-grow flex-col">{children}</main>
     </div>
   );
 }

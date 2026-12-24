@@ -1,20 +1,23 @@
 import type { Metadata } from 'next';
-import { getTranslations } from 'next-intl/server';
-import { Link, redirect } from '@/i18n/navigation';
+import { getLocale, getTranslations } from 'next-intl/server';
+import type { AppLocale } from '@/i18n/config';
+import { buildAlternates } from '@/lib/seo/alternates';
+import { marketingShareImages } from '@/lib/seo/og';
+import { redirect } from '@/i18n/navigation';
 import { createClient } from '@/lib/supabase/server';
 import BureauxCheckoutLazy from '@/components/BureauxCheckoutLazy';
-import BureauxIncludedList from '@/components/BureauxIncludedList';
 import BureauxJoinClaim from '@/components/BureauxJoinClaim';
 import BureauxJoinedRefresh from '@/components/BureauxJoinedRefresh';
-import ManualHelpButton from '@/components/help/ManualHelpButton';
+import HouseScrollFooter from '@/components/HouseScrollFooter';
 import {
-  getBureauxAnnualAmountCents,
+  getBureauxMonthlyAmountCents,
+  getBureauxNumberForEmail,
   getOwnBureauxMembership,
   isBureauxMembershipActive,
 } from '@/lib/bureaux';
 import { syncBureauxGiftFromCheckoutSession } from '@/lib/bureaux-gift';
 
-function formatAnnualPrice(cents: number, locale: string) {
+function formatPrice(cents: number, locale: string) {
   try {
     return new Intl.NumberFormat(locale, {
       style: 'currency',
@@ -27,25 +30,35 @@ function formatAnnualPrice(cents: number, locale: string) {
 }
 
 export async function generateMetadata(): Promise<Metadata> {
+  const locale = (await getLocale()) as AppLocale;
   const t = await getTranslations('Meta');
   const title = t('bureauxTitle');
   const description = t('bureauxDescription');
+  const { openGraphImages, twitterImages } = marketingShareImages(title);
   return {
     title,
     description,
-    alternates: { canonical: '/bureaux' },
+    alternates: buildAlternates('/bureaux', locale),
     openGraph: {
       title: `${title} | Fjorr`,
       description,
       url: 'https://www.fjorr.com/bureaux',
       type: 'website',
+      images: openGraphImages,
     },
     twitter: {
+      card: 'summary_large_image',
       title: `${title} | Fjorr`,
       description,
+      images: twitterImages,
     },
   };
 }
+
+const HEAD =
+  "m-0 text-balance font-[family-name:var(--font-circular-black)] text-[clamp(2.25rem,5.5vw,3rem)] font-[900] leading-[1.05] tracking-[-0.03em] text-[#0B0B0C]";
+const LEAD =
+  'm-0 mt-4 max-w-[26rem] text-center font-sans text-[16px] font-medium leading-relaxed text-black/55 md:text-[17px]';
 
 function safeNextPath(raw?: string) {
   if (typeof raw === 'string' && raw.startsWith('/') && !raw.startsWith('//')) {
@@ -65,6 +78,8 @@ export default async function BureauxPage({
     gift?: string;
     session_id?: string;
     next?: string;
+    /** Design preview — claim confirmation without sending OTP. */
+    preview?: string;
   }>;
 }) {
   const { locale } = await params;
@@ -74,15 +89,16 @@ export default async function BureauxPage({
     gift,
     session_id: giftSessionId,
     next: nextRaw,
+    preview,
   } = await searchParams;
   const nextPath = safeNextPath(nextRaw);
   const joinedEmail =
     typeof joinedEmailRaw === 'string' && joinedEmailRaw.includes('@')
       ? joinedEmailRaw.trim().toLowerCase()
       : null;
-  const t = await getTranslations('Bureaux');
   const ta = await getTranslations('Account');
-  const price = formatAnnualPrice(getBureauxAnnualAmountCents(), locale);
+  const tb = await getTranslations('Bureaux');
+  const price = formatPrice(getBureauxMonthlyAmountCents(), locale);
 
   const supabase = await createClient();
   const {
@@ -103,70 +119,62 @@ export default async function BureauxPage({
   const justJoined = joined === '1';
 
   // Members manage billing / gift seat under Account → The Bureaux.
-  if (user && active) {
+  if (user && active && preview !== 'claim') {
     redirect({
       href: justJoined ? '/account/bureaux?joined=1' : '/account/bureaux',
       locale,
     });
   }
 
+  const claimMode = Boolean(
+    preview === 'claim' || (justJoined && !user && joinedEmail)
+  );
+  const claimEmail =
+    preview === 'claim'
+      ? joinedEmail || 'you@fjorr.com'
+      : justJoined && !user && joinedEmail
+        ? joinedEmail
+        : null;
+  const claimNumber =
+    preview === 'claim'
+      ? 10482
+      : claimEmail
+        ? await getBureauxNumberForEmail(claimEmail)
+        : null;
+
+  const checkout = (
+    <BureauxCheckoutLazy
+      signedIn={Boolean(user)}
+      accountEmail={user?.email || null}
+      price={price}
+      nextPath={nextPath}
+      autoStart
+    />
+  );
+
+  const waitingOnWebhook = Boolean(justJoined && user && !active);
+
   return (
-    <div className="w-full min-h-screen bg-[var(--page-bg)] text-page pb-24">
-      <div className="w-full max-w-4xl mx-auto px-[10%] pt-14 sm:pt-20 flex flex-col items-stretch sm:items-center text-left sm:text-center">
-        <div className="w-full max-w-xl flex flex-col items-stretch sm:items-center">
-          <header className="flex flex-col items-stretch sm:items-center w-full">
-            <p className="font-sans text-lg sm:text-xl font-semibold normal-case tracking-normal text-page select-none opacity-0 animate-slide-up style-delay-headline">
-              {t('eyebrow')}
-            </p>
-            <h1 className="mt-2 sm:mt-2.5 mb-5 sm:mb-6 font-futura tracking-tighter text-page select-none text-5xl sm:text-6xl md:text-7xl !leading-[0.95] w-full max-w-md sm:max-w-xl whitespace-pre-line text-balance text-left sm:text-center opacity-0 animate-slide-up style-delay-headline">
-              {t('headline')}
-            </h1>
-            <div className="font-sans font-medium text-[16px] leading-[1.55] tracking-normal text-page max-w-xl text-left sm:text-center flex flex-col gap-4 opacity-0 animate-slide-up style-delay-body">
-              <p className="m-0">{t('lead')}</p>
-              <p className="m-0">{t('lead2')}</p>
-              <p className="m-0 flex flex-wrap items-center gap-x-3 gap-y-1 sm:justify-center">
-                <Link
-                  href="/dossier/the-internet-doesnt-have-to-be-this-way"
-                  className="font-sans text-[14px] font-semibold text-page-muted hover:text-page transition-colors underline underline-offset-2"
-                >
-                  {t('leadEssay')}
-                </Link>
-                <Link
-                  href="/dossier/why-short"
-                  className="font-sans text-[14px] font-semibold text-page-muted hover:text-page transition-colors underline underline-offset-2"
-                >
-                  {t('leadEssayWhyShort')}
-                </Link>
-              </p>
-            </div>
-          </header>
-
-          <section className="mt-7 w-full flex justify-start sm:justify-center opacity-0 animate-slide-up style-delay-body">
-            <BureauxIncludedList />
-          </section>
-
-          {justJoined && user ? (
-            <p className="mt-8 font-sans text-[14px] text-page-muted leading-relaxed opacity-0 animate-slide-up style-delay-form">
-              {ta('bureauxJoining')}
-            </p>
-          ) : null}
-          {justJoined && user && !active ? <BureauxJoinedRefresh /> : null}
-
-          <footer className="mt-8 flex flex-col items-stretch sm:items-center gap-5 w-full text-left sm:text-center opacity-0 animate-slide-up style-delay-form">
-            {justJoined && !user && joinedEmail ? (
-              <BureauxJoinClaim email={joinedEmail} nextPath={nextPath} />
-            ) : (
-              <BureauxCheckoutLazy
-                signedIn={Boolean(user)}
-                accountEmail={user?.email || null}
-                price={price}
-                nextPath={nextPath}
-              />
-            )}
-            <ManualHelpButton slug="join" audience="guest" />
-          </footer>
-        </div>
+    <div className="flex min-h-[calc(100dvh-56px)] w-full flex-col bg-white text-[#0B0B0C]">
+      <div className="flex w-full flex-1 items-center justify-center px-6 py-16">
+        {claimMode ? (
+          <BureauxJoinClaim
+            email={claimEmail || 'you@fjorr.com'}
+            nextPath={nextPath}
+            autoSend={preview !== 'claim'}
+            bureauxNumber={claimNumber}
+          />
+        ) : waitingOnWebhook ? (
+          <div className="flex w-full max-w-[22rem] flex-col items-center text-center">
+            <h1 className={HEAD}>{tb('alreadyIn')}</h1>
+            <p className={LEAD}>{ta('bureauxJoining')}</p>
+            <BureauxJoinedRefresh />
+          </div>
+        ) : (
+          checkout
+        )}
       </div>
+      <HouseScrollFooter />
     </div>
   );
 }

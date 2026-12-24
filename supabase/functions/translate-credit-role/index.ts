@@ -1,7 +1,7 @@
 /**
  * Supabase Edge Function: translate-credit-role
  *
- * Deploy:  supabase functions deploy translate-credit-role
+ * Deploy:  supabase functions deploy translate-credit-role --no-verify-jwt
  *
  * Note: table is credit_role / credit_role_translation (not creator_role).
  * Primary key is text `code` (e.g. "director"), not a UUID.
@@ -14,6 +14,7 @@
  */
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { adminKey, isTrusted } from '../_shared/keys.ts';
 import {
   LOCALES,
   asId,
@@ -38,6 +39,8 @@ Deno.serve(async (req) => {
   try {
     if (req.method === 'OPTIONS') return new Response(null, { status: 204 });
 
+    if (!isTrusted(req)) return json({ error: 'not allowed' }, 401);
+
     const body = await req.json().catch(() => ({}));
     const webhookType = typeof body.type === 'string' ? body.type.toUpperCase() : '';
     if (webhookType === 'DELETE') return json({ skipped: 'delete' });
@@ -55,7 +58,7 @@ Deno.serve(async (req) => {
 
     const supabase = createClient(
       Deno.env.get('SUPABASE_URL')!,
-      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
+      adminKey()
     );
 
     const { data: role, error: roleError } = await supabase

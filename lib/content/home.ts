@@ -28,15 +28,20 @@ export const getFeaturedFilms = unstable_cache(
         mux_playback_id,
         teaser,
         story_date,
+        location,
         hero_wide,
         hero_clsx,
         hero_tall,
+        blok_tall,
+        blok_wide,
+        blok_ogrf,
         title_art_code,
         title_art_hex,
         title_art_scale,
         runtime,
         rating ( name ),
         theme ( id, name, slug ),
+        sponsor_id,
         creator:sponsor_id ( name )
       )
     `)
@@ -53,21 +58,117 @@ export const getFeaturedFilms = unstable_cache(
         const f = row.film;
         if (!f) return null;
 
-        const sponsorObj = f.creator || f.sponsor;
-
         return {
           ...f,
-          sponsor:
-            typeof sponsorObj === 'object' && sponsorObj !== null
-              ? sponsorObj.name
-              : sponsorObj,
+          sponsor: resolveSponsorName(f),
         };
       })
       .filter(Boolean);
 
     return localizeFilmsWithThemes(supabase, films, locale);
   },
-  ['home-featured-i18n-v2'],
+  ['home-featured-i18n-v6'],
+  { revalidate: HOME_FILM_REVALIDATE_SECONDS, tags: ['film', 'home'] }
+);
+
+const HOUSE_FILM_SELECT = `
+  id,
+  name,
+  slug,
+  mux_playback_id,
+  teaser,
+  story_date,
+  location,
+  hero_wide,
+  hero_clsx,
+  hero_tall,
+  blok_tall,
+  blok_wide,
+  blok_ogrf,
+  title_art_code,
+  title_art_hex,
+  title_art_scale,
+  runtime,
+  release_date,
+  sponsor_id,
+  rating ( name ),
+  theme ( id, name, slug ),
+  creator:sponsor_id ( name )
+`;
+
+const MERCEDES_SPONSOR_ID = '0afb5b63-1e90-4a37-824d-33cc41afde3d';
+
+function resolveSponsorName(row: any) {
+  const sponsorObj = row?.creator || row?.sponsor;
+  const fromJoin =
+    typeof sponsorObj === 'object' && sponsorObj !== null
+      ? sponsorObj.name
+      : typeof sponsorObj === 'string'
+        ? sponsorObj
+        : null;
+  if (fromJoin) return fromJoin;
+  if (row?.sponsor_id === MERCEDES_SPONSOR_ID) return 'Mercedes-Benz';
+  return null;
+}
+
+function mapHouseFilmRow(row: any) {
+  if (!row) return null;
+  return {
+    ...row,
+    sponsor: resolveSponsorName(row),
+  };
+}
+
+const CAROUSEL_SIZE = 10;
+
+/** Ten films: featured first, then every coming-soon title, then released to fill. */
+export const getHouseCarouselFilms = unstable_cache(
+  async (locale: AppLocale = defaultLocale) => {
+    const supabase = createPublicClient();
+    const now = new Date().toISOString();
+
+    const [featured, catalog] = await Promise.all([
+      getFeaturedFilms(locale),
+      supabase
+        .from('film')
+        .select(HOUSE_FILM_SELECT)
+        .order('release_date', { ascending: true })
+        .limit(40),
+    ]);
+
+    if (catalog.error) {
+      console.error('House catalog failed:', catalog.error.message);
+    }
+
+    const rows = (catalog.data || []).map(mapHouseFilmRow).filter(Boolean);
+    const localized = await localizeFilmsWithThemes(supabase, rows, locale);
+    const isFuture = (film: any) =>
+      Boolean(film?.release_date) &&
+      new Date(film.release_date).getTime() > Date.parse(now);
+
+    const coming = localized
+      .filter(isFuture)
+      .map((film) => ({ ...film, comingSoon: true }));
+    const released = localized.filter((film) => !isFuture(film));
+
+    const seen = new Set<string>();
+    const take = (list: any[], into: any[]) => {
+      for (const film of list) {
+        if (into.length >= CAROUSEL_SIZE) break;
+        const id = film?.id ? String(film.id) : '';
+        if (!id || seen.has(id)) continue;
+        seen.add(id);
+        into.push(film);
+      }
+    };
+
+    const films: any[] = [];
+    take(featured, films);
+    take(coming, films);
+    take(released, films);
+    return films.slice(0, CAROUSEL_SIZE);
+  },
+  ['house-carousel-i18n-v2'],
   { revalidate: HOME_FILM_REVALIDATE_SECONDS, tags: ['film', 'home'] }
 );
 

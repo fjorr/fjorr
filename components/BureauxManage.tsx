@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Elements,
   PaymentElement,
@@ -31,12 +31,10 @@ function UpdateCardForm({
   email,
   returnPath,
   onDone,
-  onCancel,
 }: {
   email: string | null;
   returnPath: string;
   onDone: () => void;
-  onCancel: () => void;
 }) {
   const t = useTranslations('Account');
   const locale = useLocale();
@@ -106,23 +104,13 @@ function UpdateCardForm({
           {message}
         </p>
       ) : null}
-      <div className="flex flex-wrap gap-3">
-        <button
-          type="submit"
-          disabled={!stripe || !elements || !ready || pending}
-          className="h-11 px-5 rounded-full bg-[var(--page-fg)] text-[var(--page-bg)] font-sans text-[13px] font-bold hover:opacity-90 disabled:opacity-40 transition-opacity"
-        >
-          {pending ? t('bureauxPending') : t('bureauxCardSave')}
-        </button>
-        <button
-          type="button"
-          onClick={onCancel}
-          disabled={pending}
-          className="h-11 px-5 rounded-full border border-page-faint font-sans text-[13px] font-semibold text-page-muted hover:text-page disabled:opacity-40 transition-colors"
-        >
-          {t('bureauxCardCancel')}
-        </button>
-      </div>
+      <button
+        type="submit"
+        disabled={!stripe || !elements || !ready || pending}
+        className="h-11 w-fit px-5 rounded-full bg-[var(--page-fg)] text-[var(--page-bg)] font-sans text-[13px] font-bold hover:opacity-90 disabled:opacity-40 transition-opacity"
+      >
+        {pending ? t('bureauxPending') : t('bureauxCardSave')}
+      </button>
     </form>
   );
 }
@@ -130,12 +118,14 @@ function UpdateCardForm({
 export default function BureauxManage({
   returnPath = '/account/bureaux',
   onOpen,
-  onClose,
+  embedded = false,
 }: {
   /** Stripe SetupIntent return path (locale prefix added by the browser origin). */
   returnPath?: string;
   onOpen?: () => void;
   onClose?: () => void;
+  /** Parent owns the trigger (e.g. segmented control) — start card flow on mount. */
+  embedded?: boolean;
 }) {
   const t = useTranslations('Account');
   const router = useRouter();
@@ -145,6 +135,7 @@ export default function BureauxManage({
   const [setupSecret, setSetupSecret] = useState<string | null>(null);
   const [email, setEmail] = useState<string | null>(null);
   const [cardLoading, setCardLoading] = useState(false);
+  const startedRef = useRef(false);
 
   const stripePromise = useMemo(() => {
     if (!publishableKey) return null;
@@ -153,13 +144,7 @@ export default function BureauxManage({
 
   const refresh = () => router.refresh();
 
-  const closeCard = () => {
-    setUpdatingCard(false);
-    setSetupSecret(null);
-    onClose?.();
-  };
-
-  const startCardUpdate = async () => {
+  const startCardUpdate = useCallback(async () => {
     setMessage(null);
     setCardLoading(true);
     onOpen?.();
@@ -167,23 +152,28 @@ export default function BureauxManage({
     setCardLoading(false);
     if (!result.ok) {
       setMessage(result.error);
-      onClose?.();
       return;
     }
     setEmail(result.email);
     setSetupSecret(result.clientSecret);
     setUpdatingCard(true);
-  };
+  }, [onOpen]);
+
+  useEffect(() => {
+    if (!embedded || startedRef.current) return;
+    startedRef.current = true;
+    void startCardUpdate();
+  }, [embedded, startCardUpdate]);
 
   return (
     <div
-      className={`flex flex-col gap-4 items-start${
-        updatingCard ? ' basis-full w-full max-w-md' : ''
+      className={`flex flex-col items-center gap-4 text-center${
+        updatingCard || embedded ? ' mx-auto w-full max-w-md' : ''
       }`}
     >
       {updatingCard && setupSecret && stripePromise ? (
-        <div className="w-full flex flex-col gap-3">
-          <p className="font-sans text-[13px] text-page-muted leading-snug">
+        <div className="flex w-full flex-col gap-3 text-left">
+          <p className="font-sans text-[13px] leading-snug text-page-muted">
             {t('bureauxCardBody')}
           </p>
           <Elements
@@ -198,27 +188,31 @@ export default function BureauxManage({
               email={email}
               returnPath={returnPath}
               onDone={() => {
-                closeCard();
+                setUpdatingCard(false);
+                setSetupSecret(null);
                 setMessage(t('bureauxCardDone'));
                 refresh();
               }}
-              onCancel={closeCard}
             />
           </Elements>
         </div>
+      ) : embedded ? (
+        <p className="font-sans text-[13px] text-page-muted">
+          {cardLoading ? t('bureauxPending') : message}
+        </p>
       ) : (
         <button
           type="button"
           disabled={cardLoading}
           onClick={() => void startCardUpdate()}
-          className="self-start h-11 px-5 rounded-full bg-white text-black font-sans text-[13px] font-semibold hover:bg-white/90 disabled:opacity-40 transition-colors"
+          className="font-sans text-[13px] font-medium text-page-muted underline underline-offset-2 decoration-[color-mix(in_srgb,var(--page-fg)_25%,transparent)] transition-colors hover:text-page hover:decoration-[color-mix(in_srgb,var(--page-fg)_45%,transparent)] disabled:opacity-40"
         >
           {cardLoading ? t('bureauxPending') : t('bureauxUpdateCard')}
         </button>
       )}
 
-      {message ? (
-        <p className="font-sans text-[13px] text-page-muted leading-snug">
+      {message && !updatingCard && !embedded ? (
+        <p className="font-sans text-[13px] leading-snug text-page-muted">
           {message}
         </p>
       ) : null}

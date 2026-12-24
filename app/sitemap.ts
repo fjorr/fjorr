@@ -2,9 +2,21 @@ import type { MetadataRoute } from 'next';
 import { createClient } from '@supabase/supabase-js';
 import { defaultLocale, locales, type AppLocale } from '@/i18n/config';
 import { SITE_ORIGIN } from '@/lib/site';
+import { filmVideoSitemapFields } from '@/lib/seo/video';
 
 /** Next.js App Router — served at /sitemap.xml */
 export const revalidate = 3600;
+
+type FilmRow = {
+  slug: string | null;
+  name: string | null;
+  teaser: string | null;
+  runtime: number | null;
+  release_date: string | null;
+  mux_playback_id: string | null;
+  blok_ogrf: string | null;
+  updated_at: string | null;
+};
 
 type SlugRow = {
   slug: string | null;
@@ -27,7 +39,8 @@ function entry(
   path: string,
   lastModified: Date,
   changeFrequency: MetadataRoute.Sitemap[number]['changeFrequency'],
-  priority: number
+  priority: number,
+  videos?: MetadataRoute.Sitemap[number]['videos']
 ): MetadataRoute.Sitemap[number] {
   const languages: Record<string, string> = {};
   for (const locale of locales) {
@@ -41,21 +54,22 @@ function entry(
     changeFrequency,
     priority,
     alternates: { languages },
+    ...(videos?.length ? { videos } : {}),
   };
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  // Live public surfaces only — no account, auth, preview, or deferred cuts.
   const staticPaths = [
     '/',
     '/about',
-    '/principles',
-    '/bounties',
-    '/cabinet',
+    '/about/the-mark',
+    '/about/100-years-of-failure',
     '/bureaux',
+    '/search',
+    '/subscribe',
     '/nominate',
-    '/manual/plus',
-    '/partner',
-    '/manual',
+    '/legal',
     '/terms',
     '/privacy',
   ];
@@ -80,14 +94,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     auth: { persistSession: false, autoRefreshToken: false },
   });
 
-  const [filmsResponse, artifactsResponse, bountiesResponse] = await Promise.all([
-    supabase.from('film').select('slug, updated_at').not('slug', 'is', null),
-    supabase.from('artifact').select('slug, updated_at').not('slug', 'is', null),
+  const [filmsResponse, artifactsResponse] = await Promise.all([
     supabase
-      .from('bounties')
-      .select('slug, updated_at')
-      .in('status', ['open', 'claimed', 'in_production'])
+      .from('film')
+      .select(
+        'slug, name, teaser, runtime, release_date, mux_playback_id, blok_ogrf, updated_at'
+      )
       .not('slug', 'is', null),
+    supabase.from('artifact').select('slug, updated_at').not('slug', 'is', null),
   ]);
 
   if (filmsResponse.error) {
@@ -96,20 +110,40 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   if (artifactsResponse.error) {
     console.error('sitemap: artifact query failed', artifactsResponse.error.message);
   }
-  if (bountiesResponse.error) {
-    console.error('sitemap: bounties query failed', bountiesResponse.error.message);
-  }
 
-  const filmRoutes: MetadataRoute.Sitemap = ((filmsResponse.data || []) as SlugRow[])
+  const now = Date.now();
+  const filmRoutes: MetadataRoute.Sitemap = ((filmsResponse.data || []) as FilmRow[])
     .filter((film) => Boolean(film.slug))
-    .map((film) =>
-      entry(
-        `/film/${film.slug}`,
-        lastMod(film.updated_at),
+    .filter((film) => {
+      // Only released titles — coming-soon URLs stay out of the crawl graph.
+      if (film.release_date == null) return false;
+      const t = new Date(film.release_date).getTime();
+      return !Number.isNaN(t) && t <= now;
+    })
+    .map((film) => {
+      const slug = String(film.slug);
+      const videos = film.name
+        ? [
+            filmVideoSitemapFields({
+              name: film.name,
+              description: film.teaser,
+              slug,
+              blokOgrf: film.blok_ogrf,
+              muxPlaybackId: film.mux_playback_id,
+              runtimeSeconds: film.runtime,
+              publicationDate: film.release_date,
+            }),
+          ]
+        : undefined;
+
+      return entry(
+        `/film/${slug}`,
+        lastMod(film.updated_at || film.release_date),
         'weekly',
-        0.8
-      )
-    );
+        0.8,
+        videos
+      );
+    });
 
   const artifactRoutes: MetadataRoute.Sitemap = ((artifactsResponse.data || []) as SlugRow[])
     .filter((art) => Boolean(art.slug))
@@ -122,11 +156,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       )
     );
 
-  const bountyRoutes: MetadataRoute.Sitemap = ((bountiesResponse.data || []) as SlugRow[])
-    .filter((b) => Boolean(b.slug))
-    .map((b) =>
-      entry(`/bounties/${b.slug}`, lastMod(b.updated_at), 'weekly', 0.65)
-    );
-
-  return [...staticRoutes, ...filmRoutes, ...artifactRoutes, ...bountyRoutes];
+  return [...staticRoutes, ...filmRoutes, ...artifactRoutes];
 }

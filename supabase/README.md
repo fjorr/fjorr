@@ -25,62 +25,58 @@ All translators skip `status = 'reviewed'` and accept both manual JSON and Datab
 ```bash
 supabase secrets set OPENAI_API_KEY=sk-...
 
-supabase functions deploy translate-film
-supabase functions deploy translate-artifact
-supabase functions deploy translate-theme
-supabase functions deploy translate-tag
-supabase functions deploy translate-collection
-supabase functions deploy translate-credit-role
+for f in translate-film translate-artifact translate-theme translate-tag \
+  translate-collection translate-credit-role outstand-pipeline; do
+  supabase functions deploy $f --no-verify-jwt --use-api \
+    --workdir /Users/thor/code/fjorr --project-ref ecxnhbtaqhaxxvgztxse
+done
 ```
 
-## Webhooks (auto on new / updated rows)
+The functions check the caller themselves: only a project secret key on the `apikey` header gets in (`functions/_shared/keys.ts`). `--no-verify-jwt` is needed because the new keys aren't JWTs.
 
-Dashboard → Database → Webhooks — one per source table:
+## Automatic runs on new / updated rows
 
-| Table | Events | Function URL |
-|---|---|---|
-| `film` | INSERT, UPDATE | `.../functions/v1/translate-film` |
-| `artifact` | INSERT, UPDATE | `.../functions/v1/translate-artifact` |
-| `theme` | INSERT, UPDATE | `.../functions/v1/translate-theme` |
-| `tag` | INSERT, UPDATE | `.../functions/v1/translate-tag` |
-| `collection` | INSERT, UPDATE | `.../functions/v1/translate-collection` |
-| `credit_role` | INSERT, UPDATE | `.../functions/v1/translate-credit-role` |
+Database triggers call the matching function when a `film`, `artifact`, `theme`, `tag`, `collection` or `credit_role` is saved, and `outstand-pipeline` when a `social` row is added (`migrations/20261224_function_key_from_vault.sql`).
 
-Use the service role (or anon + function JWT verify settings) as Authorization on the webhook.
+They read the key from Vault (`fjorr_function_key`). When the secret key changes, store the new one:
+
+```bash
+node ~/code/fjorr-studio/scripts/store-function-key.mjs
+```
 
 ## Manual backfill examples
 
 ```bash
 # Film / artifact (longer copy)
 curl -X POST "$SUPABASE_URL/functions/v1/translate-film" \
-  -H "Authorization: Bearer $SUPABASE_SERVICE_ROLE_KEY" \
+  -H "apikey: $SUPABASE_SERVICE_ROLE_KEY" \
   -H "Content-Type: application/json" \
   -d '{"film_id":"<uuid>"}'
 
 curl -X POST "$SUPABASE_URL/functions/v1/translate-artifact" \
-  -H "Authorization: Bearer $SUPABASE_SERVICE_ROLE_KEY" \
+  -H "apikey: $SUPABASE_SERVICE_ROLE_KEY" \
   -H "Content-Type: application/json" \
   -d '{"artifact_id":"<uuid>"}'
 
 # Labels (name only)
 curl -X POST "$SUPABASE_URL/functions/v1/translate-theme" \
-  -H "Authorization: Bearer $SUPABASE_SERVICE_ROLE_KEY" \
+  -H "apikey: $SUPABASE_SERVICE_ROLE_KEY" \
   -H "Content-Type: application/json" \
   -d '{"theme_id":"<uuid>"}'
 
 curl -X POST "$SUPABASE_URL/functions/v1/translate-tag" \
-  -H "Authorization: Bearer $SUPABASE_SERVICE_ROLE_KEY" \
+  -H "apikey: $SUPABASE_SERVICE_ROLE_KEY" \
   -H "Content-Type: application/json" \
   -d '{"tag_id":"<uuid>"}'
 
 curl -X POST "$SUPABASE_URL/functions/v1/translate-collection" \
-  -H "Authorization: Bearer $SUPABASE_SERVICE_ROLE_KEY" \
+  -H "apikey: $SUPABASE_SERVICE_ROLE_KEY" \
   -H "Content-Type: application/json" \
   -d '{"collection_id":"<uuid>"}'
 
 # Note: credit_role uses text code, not UUID
 curl -X POST "$SUPABASE_URL/functions/v1/translate-credit-role" \
-  -H "Authorization: Bearer $SUPABASE_SERVICE_ROLE_KEY" \
+  -H "apikey: $SUPABASE_SERVICE_ROLE_KEY" \
   -H "Content-Type: application/json" \
   -d '{"role_code":"director"}'
 ```

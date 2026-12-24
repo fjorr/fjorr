@@ -1,8 +1,8 @@
 /**
  * Supabase Edge Function: translate-artifact
  *
- * Deploy:  supabase functions deploy translate-artifact
- * Secrets: OPENAI_API_KEY (shared with translate-film), SUPABASE_SERVICE_ROLE_KEY (auto)
+ * Deploy:  supabase functions deploy translate-artifact --no-verify-jwt
+ * Secrets: OPENAI_API_KEY (shared with translate-film), SUPABASE_SECRET_KEYS (auto)
  *
  * Triggers:
  *  1. Database Webhook on public.artifact INSERT/UPDATE → this function
@@ -22,6 +22,7 @@
  */
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { adminKey, isTrusted } from '../_shared/keys.ts';
 
 const LOCALES = ['es', 'fr', 'it', 'de', 'pt', 'sv', 'hi', 'ko', 'ja', 'zh-tw'] as const;
 type AppLocale = (typeof LOCALES)[number];
@@ -46,6 +47,7 @@ type ArtifactRow = {
   description: string | null;
   label: string | null;
   quote: string | null;
+  quote_attribution: string | null;
   link_cta: string | null;
 };
 
@@ -55,6 +57,7 @@ type ArtifactCopy = {
   description: string;
   label: string;
   quote: string;
+  quote_attribution: string;
   link_cta: string;
 };
 
@@ -64,6 +67,7 @@ const COPY_KEYS: (keyof ArtifactCopy)[] = [
   'description',
   'label',
   'quote',
+  'quote_attribution',
   'link_cta',
 ];
 
@@ -72,6 +76,8 @@ Deno.serve(async (req) => {
     if (req.method === 'OPTIONS') {
       return new Response(null, { status: 204 });
     }
+
+    if (!isTrusted(req)) return json({ error: 'not allowed' }, 401);
 
     const body = await req.json().catch(() => ({}));
 
@@ -94,12 +100,12 @@ Deno.serve(async (req) => {
 
     const supabase = createClient(
       Deno.env.get('SUPABASE_URL')!,
-      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
+      adminKey()
     );
 
     const { data: artifact, error: artifactError } = await supabase
       .from('artifact')
-      .select('id, name, teaser, description, label, quote, link_cta')
+      .select('id, name, teaser, description, label, quote, quote_attribution, link_cta')
       .eq('id', artifactId)
       .maybeSingle();
 
@@ -209,6 +215,7 @@ function pickCopy(artifact: ArtifactRow): ArtifactCopy {
     description: artifact.description ?? '',
     label: artifact.label ?? '',
     quote: artifact.quote ?? '',
+    quote_attribution: artifact.quote_attribution ?? '',
     link_cta: artifact.link_cta ?? '',
   };
 }
@@ -224,9 +231,11 @@ async function translateCopy(
 
   const system = [
     `You translate Fjorr cultural-artifact metadata into ${LOCALE_LABEL[locale]} (${locale}).`,
-    'Return ONLY valid JSON with keys: name, teaser, description, label, quote, link_cta.',
+    'Return ONLY valid JSON with keys: name, teaser, description, label, quote, quote_attribution, link_cta.',
+    'quote_attribution is the short credit under the quote. Keep it short.',
     'Keep proper nouns (Fjorr, person names, place names, brand names) unchanged unless a well-known localized form exists.',
     'Do not add marketing fluff. Match tone: concise, editorial, cultural.',
+    'In quote, keep straight double quotes ("). Do not use guillemets, German quotes, or corner brackets.',
     'Empty string input → empty string output.',
   ].join(' ');
 
@@ -261,6 +270,7 @@ async function translateCopy(
     description: String(parsed.description ?? source.description),
     label: String(parsed.label ?? source.label),
     quote: String(parsed.quote ?? source.quote),
+    quote_attribution: String(parsed.quote_attribution ?? source.quote_attribution),
     link_cta: String(parsed.link_cta ?? source.link_cta),
   };
 }

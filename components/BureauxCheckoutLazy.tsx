@@ -10,7 +10,7 @@ const BureauxCheckout = dynamic(() => import('@/components/BureauxCheckout'), {
   ssr: false,
   loading: () => (
     <div
-      className="w-full max-w-sm h-14 rounded-full bg-page-chip animate-pulse"
+      className="mx-auto h-12 w-40 rounded-full bg-page-chip animate-pulse"
       aria-hidden
     />
   ),
@@ -21,6 +21,8 @@ type Props = {
   accountEmail: string | null;
   price: string;
   nextPath?: string;
+  /** Skip the outer Join CTA (stage already showed Join). */
+  autoStart?: boolean;
 };
 
 /** Code-split Stripe + checkout; warm the chunk + Stripe.js on idle. */

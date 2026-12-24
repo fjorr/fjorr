@@ -1,6 +1,8 @@
 'use client';
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import Image from 'next/image';
+import { ArrowRight, X } from 'lucide-react';
 import {
   Elements,
   PaymentElement,
@@ -10,18 +12,21 @@ import {
 import { loadStripe, type Appearance, type StripeElementsOptions } from '@stripe/stripe-js';
 import { useLocale, useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
+import SheetEnter from '@/components/house/SheetEnter';
 import { useColorScheme } from '@/components/ColorSchemeProvider';
 import {
   DARK_PAGE_BG,
   DARK_PAGE_FG,
-  LIGHT_PAGE_BG,
   LIGHT_PAGE_FG,
 } from '@/lib/color-scheme';
 import { routing } from '@/i18n/routing';
-import BureauxJoinClaim from '@/components/BureauxJoinClaim';
+
+const BUREAUX_CARD = '/fjorr-bureaux-breakdancing.avif';
 
 const publishableKey = process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY || '';
 const DEFAULT_NEXT = '/account/bureaux';
+/** Same as subscribe / Intel error pills (`bg-red-600`). */
+const ERROR_RED = '#DC2626';
 
 type CheckoutApiResult = {
   ok?: boolean;
@@ -68,11 +73,11 @@ function safeNextPath(raw?: string | null) {
 }
 
 function fjorrAppearance(isLight: boolean): Appearance {
-  const bg = isLight ? LIGHT_PAGE_BG : DARK_PAGE_BG;
+  const bg = isLight ? '#ffffff' : DARK_PAGE_BG;
   const fg = isLight ? LIGHT_PAGE_FG : DARK_PAGE_FG;
   const muted = isLight ? 'rgba(11,11,12,0.45)' : 'rgba(245,245,247,0.45)';
   const faint = isLight ? 'rgba(11,11,12,0.14)' : 'rgba(245,245,247,0.14)';
-  const fieldBg = isLight ? 'rgba(11,11,12,0.03)' : 'rgba(245,245,247,0.04)';
+  const fieldBg = isLight ? '#F5F5F7' : 'rgba(245,245,247,0.04)';
 
   return {
     theme: isLight ? 'stripe' : 'night',
@@ -81,7 +86,7 @@ function fjorrAppearance(isLight: boolean): Appearance {
       colorBackground: bg,
       colorText: fg,
       colorTextSecondary: muted,
-      colorDanger: '#C45B4A',
+      colorDanger: ERROR_RED,
       fontFamily:
         'ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
       fontSizeBase: '14px',
@@ -108,7 +113,7 @@ function fjorrAppearance(isLight: boolean): Appearance {
         boxShadow: 'none',
       },
       '.Error': {
-        color: '#C45B4A',
+        color: ERROR_RED,
         fontSize: '13px',
       },
     },
@@ -130,13 +135,13 @@ function accountReturnUrl(
 function CheckoutForm({
   email,
   signedIn,
-  onPaidGuest,
   nextPath,
+  price,
 }: {
   email: string;
   signedIn: boolean;
-  onPaidGuest: (email: string) => void;
   nextPath: string;
+  price: string;
 }) {
   const t = useTranslations('Bureaux');
   const locale = useLocale();
@@ -181,11 +186,7 @@ function CheckoutForm({
       status === 'processing' ||
       status === 'requires_capture'
     ) {
-      if (signedIn) {
-        window.location.assign(returnUrl);
-        return;
-      }
-      onPaidGuest(email);
+      window.location.assign(returnUrl);
       return;
     }
 
@@ -194,11 +195,8 @@ function CheckoutForm({
   };
 
   return (
-    <form onSubmit={handleSubmit} className="w-full flex flex-col gap-5">
-      <div className="flex flex-col gap-2.5">
-        <p className="font-sans text-[13px] font-semibold normal-case tracking-normal text-page-muted">
-          {t('checkoutPayment')}
-        </p>
+    <form onSubmit={handleSubmit} className="flex w-full flex-col gap-4">
+      <div className="w-full text-left">
         <PaymentElement
           options={{
             layout: 'tabs',
@@ -215,28 +213,34 @@ function CheckoutForm({
             terms: { card: 'never' },
           }}
           onReady={() => setReady(true)}
+          onChange={() => {
+            if (message) setMessage(null);
+          }}
         />
       </div>
-
-      {message ? (
-        <p className="font-sans text-[13px] text-[#C45B4A] leading-snug whitespace-pre-wrap">
-          {message}
-        </p>
-      ) : null}
 
       <button
         type="submit"
         disabled={!stripe || !elements || !ready || submitting}
-        className={ctaClass}
+        aria-live="polite"
+        className={`inline-flex h-12 w-full items-center justify-center rounded-full font-sans text-[15px] font-bold tracking-tight transition-opacity disabled:pointer-events-none disabled:opacity-50 ${
+          message
+            ? 'bg-red-600 text-white'
+            : 'bg-[#0B0B0C] text-white hover:opacity-90'
+        }`}
       >
-        {submitting ? t('ctaPending') : t('ctaSubscribe')}
+        {submitting ? t('ctaPending') : message ? message : t('ctaJoinPrice', { price })}
       </button>
     </form>
   );
 }
 
-const ctaClass =
-  'w-full max-w-sm px-10 h-14 inline-flex items-center justify-center bg-[var(--page-fg)] text-[var(--page-bg)] font-sans font-bold text-[15px] tracking-tight rounded-full shadow-2xl hover:opacity-90 active:scale-95 transition-all duration-150 disabled:opacity-50 disabled:pointer-events-none';
+const HEAD =
+  "m-0 text-balance font-[family-name:var(--font-circular-black)] text-[clamp(2.25rem,5.5vw,3rem)] font-[900] leading-[1.05] tracking-[-0.03em] text-[#0B0B0C] md:whitespace-nowrap md:text-[3rem]";
+const PRICE =
+  "m-0 mt-3 font-sans text-[15px] font-medium text-black/45";
+const LEAD =
+  'm-0 mt-4 max-w-[32rem] text-pretty font-sans text-[16px] font-medium leading-relaxed text-black/55 md:text-[17px]';
 
 export default function BureauxCheckout({
   signedIn = false,
@@ -244,10 +248,12 @@ export default function BureauxCheckout({
   price,
   nextPath,
 }: {
+  /** Accepted from the page; the form opens immediately. */
+  autoStart?: boolean;
   /** Session present (unpaid member finishing join). */
   signedIn?: boolean;
   accountEmail?: string | null;
-  /** Formatted annual price, e.g. "$100". */
+  /** Formatted monthly price, e.g. "$4". */
   price: string;
   /** Post-auth destination after guest join claim. */
   nextPath?: string;
@@ -255,23 +261,65 @@ export default function BureauxCheckout({
   const t = useTranslations('Bureaux');
   const { isLight } = useColorScheme();
   const claimNext = safeNextPath(nextPath);
-  const [started, setStarted] = useState(false);
+  const emailKnown = Boolean(signedIn && accountEmail);
+  const [fieldOpen, setFieldOpen] = useState(emailKnown);
+  const [reduced, setReduced] = useState(false);
+  const shellRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
   const [email, setEmail] = useState(accountEmail || '');
   const [clientSecret, setClientSecret] = useState<string | null>(null);
   const [checkoutEmail, setCheckoutEmail] = useState<string | null>(null);
   const [checkoutSignedIn, setCheckoutSignedIn] = useState(signedIn);
   const [error, setError] = useState<string | null>(null);
+  const [errorLabel, setErrorLabel] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
-  const [paidEmail, setPaidEmail] = useState<string | null>(null);
   const prefetchRef = useRef<{
     email: string;
     promise: Promise<{ res: Response; result: CheckoutApiResult }>;
   } | null>(null);
+  const inflightEmail = useRef<string | null>(null);
+  const blockedEmail = useRef<string | null>(null);
 
   const stripePromise = useMemo(() => {
     if (!publishableKey) return null;
     return loadStripe(publishableKey);
   }, []);
+
+  useEffect(() => {
+    setReduced(
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    );
+  }, []);
+
+  const openField = () => {
+    if (fieldOpen) return;
+    const el = shellRef.current;
+    if (!el || reduced) {
+      setFieldOpen(true);
+      window.setTimeout(() => inputRef.current?.focus(), 0);
+      return;
+    }
+    el.style.height = `${el.getBoundingClientRect().height}px`;
+    setFieldOpen(true);
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => {
+        if (shellRef.current) shellRef.current.style.height = '48px';
+      });
+    });
+    window.setTimeout(() => inputRef.current?.focus(), 460);
+  };
+
+  const clearField = () => {
+    setError(null);
+    if (!(signedIn && accountEmail)) {
+      setEmail('');
+      blockedEmail.current = null;
+      prefetchRef.current = null;
+      setClientSecret(null);
+      setCheckoutEmail(null);
+    }
+    window.setTimeout(() => inputRef.current?.focus(), 0);
+  };
 
   // Warm Stripe.js + DNS as soon as the join chrome mounts.
   useEffect(() => {
@@ -304,24 +352,16 @@ export default function BureauxCheckout({
     };
   };
 
-  // Signed-in members: start preparing the Payment Element while they tap Continue.
-  useEffect(() => {
-    if (!started || !signedIn) return;
-    const nextEmail = (accountEmail || email).trim().toLowerCase();
-    if (isValidEmail(nextEmail)) prefetchCheckout(nextEmail);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- prefetch once when join starts
-  }, [started, signedIn, accountEmail]);
-
-  const startCheckout = async (event?: React.FormEvent) => {
-    event?.preventDefault();
-    const nextEmail = (signedIn ? accountEmail || email : email)
+  const startCheckout = async (rawEmail?: string) => {
+    const nextEmail = (rawEmail ?? (signedIn ? accountEmail || email : email))
       .trim()
       .toLowerCase();
-    if (!isValidEmail(nextEmail)) {
-      setError(t('joinEmailRequired'));
-      return;
-    }
+    if (!isValidEmail(nextEmail)) return;
+    if (blockedEmail.current === nextEmail) return;
+    if (clientSecret && checkoutEmail === nextEmail) return;
+    if (inflightEmail.current === nextEmail) return;
 
+    inflightEmail.current = nextEmail;
     setLoading(true);
     setError(null);
     try {
@@ -337,199 +377,306 @@ export default function BureauxCheckout({
         ({ res, result } = await requestCheckoutSecret(nextEmail));
       }
 
+      if (inflightEmail.current !== nextEmail) return;
+
       if (!result || Object.keys(result).length === 0) {
+        blockedEmail.current = nextEmail;
         setError(t('checkoutError'));
         setClientSecret(null);
-        setLoading(false);
+        setCheckoutEmail(null);
         return;
       }
 
       if (!res.ok || !result.ok || !result.clientSecret) {
+        const rateLimited = result.error === 'rateLimited';
         const message =
           result.error === 'alreadyActive'
             ? t('checkoutAlready')
             : result.error === 'emailRequired'
               ? t('joinEmailRequired')
-              : result.error === 'config'
-                ? t('checkoutConfig')
-                : t('checkoutError');
+              : result.error === 'emailRejected'
+                ? t('joinEmailRejected')
+                : result.error === 'config'
+                  ? t('checkoutConfig')
+                  : t('checkoutError');
+        if (!rateLimited) blockedEmail.current = nextEmail;
         setError(message);
         setClientSecret(null);
-        setLoading(false);
+        setCheckoutEmail(null);
         prefetchRef.current = null;
         return;
       }
 
+      blockedEmail.current = null;
       setClientSecret(result.clientSecret);
       setCheckoutEmail(result.email || nextEmail);
       setCheckoutSignedIn(Boolean(result.signedIn));
-      setLoading(false);
     } catch {
+      if (inflightEmail.current !== nextEmail) return;
+      blockedEmail.current = nextEmail;
       setError(t('checkoutError'));
       setClientSecret(null);
-      setLoading(false);
+      setCheckoutEmail(null);
       prefetchRef.current = null;
+    } finally {
+      if (inflightEmail.current === nextEmail) {
+        inflightEmail.current = null;
+        setLoading(false);
+      }
     }
   };
 
+  useEffect(() => {
+    const nextEmail = (signedIn ? accountEmail || email : email)
+      .trim()
+      .toLowerCase();
+    if (!isValidEmail(nextEmail)) return;
+    if (blockedEmail.current === nextEmail) return;
+    if (clientSecret && checkoutEmail === nextEmail) return;
+    const delay = signedIn ? 0 : 400;
+    const id = window.setTimeout(() => {
+      prefetchCheckout(nextEmail);
+      void startCheckout(nextEmail);
+    }, delay);
+    return () => window.clearTimeout(id);
+    // startCheckout closes over the latest secret; listed via checkoutEmail.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [email, accountEmail, signedIn, clientSecret, checkoutEmail]);
+
+  const fieldError =
+    error === t('joinEmailRequired') || error === t('checkoutAlready');
+
+  useEffect(() => {
+    if (fieldError && error) {
+      setErrorLabel(error);
+      return;
+    }
+    const id = window.setTimeout(() => setErrorLabel(null), 420);
+    return () => window.clearTimeout(id);
+  }, [fieldError, error]);
+  const options: StripeElementsOptions | null =
+    clientSecret && checkoutEmail
+      ? { clientSecret, appearance: fjorrAppearance(isLight) }
+      : null;
+
   if (!publishableKey || !stripePromise) {
     return (
-      <div className="w-full max-w-sm flex flex-col items-stretch sm:items-center gap-4 text-left sm:text-center">
-        <button type="button" disabled className={ctaClass}>
-          {t('ctaJoinPrice', { price })}
-        </button>
-        <p className="m-0 font-sans text-[13px] font-medium text-page-muted tracking-tight">
-          {t('accessValue')}
-        </p>
-        <p className="m-0 font-sans text-[13px] text-page-faint leading-relaxed">
-          {t('checkoutConfig')}
-        </p>
-      </div>
-    );
-  }
-
-  if (paidEmail) {
-    return <BureauxJoinClaim email={paidEmail} nextPath={claimNext} />;
-  }
-
-  if (clientSecret && checkoutEmail) {
-    const options: StripeElementsOptions = {
-      clientSecret,
-      appearance: fjorrAppearance(isLight),
-    };
-
-    return (
-      <div className="w-full max-w-sm flex flex-col gap-5 text-left">
-        <div className="flex flex-col gap-1 items-center text-center">
-          <p className="m-0 font-sans text-[13px] font-semibold normal-case tracking-normal text-page-muted">
-            {t('joinEmailLabel')}
-          </p>
-          <p className="m-0 font-sans text-[15px] font-semibold text-page">
-            {checkoutEmail}
-          </p>
-          <button
-            type="button"
-            onClick={() => {
-              setClientSecret(null);
-              setCheckoutEmail(null);
-              setError(null);
-            }}
-            className="font-sans text-[12px] font-semibold text-page-faint hover:text-page underline underline-offset-2 bg-transparent border-0 p-0 cursor-pointer"
-          >
-            {t('joinChangeEmail')}
-          </button>
-        </div>
-        <Elements
-          key={`${clientSecret}-${isLight ? 'light' : 'dark'}`}
-          stripe={stripePromise}
-          options={options}
-        >
-          <CheckoutForm
-            email={checkoutEmail}
-            signedIn={checkoutSignedIn}
-            nextPath={claimNext}
-            onPaidGuest={(paid) => setPaidEmail(paid)}
-          />
-        </Elements>
-      </div>
-    );
-  }
-
-  if (!started) {
-    return (
-      <div className="w-full max-w-sm flex flex-col items-stretch sm:items-center gap-4 text-left sm:text-center">
-        <button
-          type="button"
-          onClick={() => setStarted(true)}
-          className={ctaClass}
-        >
-          {t('ctaJoinPrice', { price })}
-        </button>
-        <p className="m-0 font-sans text-[13px] font-medium text-page-muted tracking-tight">
-          {t('accessValue')}
-        </p>
-        {!signedIn ? (
-          <p className="m-0 font-sans text-[13px] text-page-faint leading-relaxed text-left sm:text-center">
-            {t('joinReturning')}{' '}
-            <Link
-              href={`/signin?next=${encodeURIComponent(claimNext)}`}
-              className="font-semibold text-page-muted underline underline-offset-2 hover:text-page transition-colors"
-            >
-              {t('ctaSignIn')}
-            </Link>
-          </p>
-        ) : null}
-      </div>
+      <p className="m-0 max-w-[22rem] text-center font-sans text-[16px] font-medium leading-relaxed text-black/55">
+        {t('checkoutConfig')}
+      </p>
     );
   }
 
   return (
-    <form
-      onSubmit={(e) => void startCheckout(e)}
-      className="w-full max-w-sm flex flex-col gap-4 text-left"
-    >
-      <label className="flex flex-col gap-2">
-        <span className="font-sans text-[13px] font-semibold normal-case tracking-normal text-page-muted">
-          {t('joinEmailLabel')}
-        </span>
-        <input
-          type="email"
-          required
-          autoComplete="email"
-          value={email}
-          onChange={(e) => {
-            setEmail(e.target.value);
-            // Invalidate stale prefetch when the address changes.
-            const next = e.target.value.trim().toLowerCase();
-            if (
-              prefetchRef.current &&
-              prefetchRef.current.email !== next
-            ) {
-              prefetchRef.current = null;
-            }
-          }}
-          onBlur={() => prefetchCheckout(email)}
-          placeholder={t('joinEmailPlaceholder')}
-          disabled={loading || (signedIn && Boolean(accountEmail))}
-          className="w-full rounded-xl px-5 py-4 bg-page-chip font-sans font-semibold text-[15px] text-page placeholder-page-muted border border-page-faint focus:outline-none focus:border-[color-mix(in_srgb,var(--page-fg)_35%,transparent)] disabled:opacity-50 transition-colors"
-        />
-      </label>
+    <div className="flex w-full max-w-[40rem] flex-col items-center text-center">
+      <SheetEnter>
+        <h1 className={HEAD}>{t('joinHeadline')}</h1>
+      </SheetEnter>
+      <SheetEnter delay={60}>
+        <p className={PRICE}>
+          <span className="text-[22px] font-bold leading-none text-[#0B0B0C]">
+            {t('joinPriceAside', { price })}
+          </span>
+          <span aria-hidden className="px-2 text-black/25">
+            ·
+          </span>
+          {t('cancelAnytime')}
+        </p>
+      </SheetEnter>
+      <SheetEnter delay={100}>
+        <p className={LEAD}>
+          {t.rich('joinPayLead', {
+            mission: (chunks) => (
+              <Link
+                href="/about"
+                className="text-[#0B0B0C] underline decoration-[1px] underline-offset-[3px] transition-opacity hover:opacity-70"
+              >
+                {chunks}
+              </Link>
+            ),
+          })}
+        </p>
+      </SheetEnter>
 
-      {error ? (
-        <div className="flex flex-col gap-2 items-start">
-          <p className="font-sans text-[13px] text-[#C45B4A] leading-snug whitespace-pre-wrap">
+      <SheetEnter delay={200} className="w-full max-w-[22rem]">
+      <div
+        ref={shellRef}
+        className={`relative mt-6 w-full overflow-hidden motion-reduce:transition-none ${
+          fieldOpen
+            ? fieldError
+              ? 'h-12 rounded-full bg-red-600'
+              : 'h-12 rounded-full bg-[#F5F5F7]'
+            : 'aspect-[4/3] rounded-[22px] bg-black'
+        } ${
+          reduced
+            ? ''
+            : '[transition:height_700ms_cubic-bezier(0.22,1,0.36,1),border-radius_700ms_cubic-bezier(0.22,1,0.36,1),background-color_480ms_cubic-bezier(0.22,1,0.36,1)]'
+        }`}
+      >
+        <button
+          type="button"
+          onClick={openField}
+          aria-label={t('joinEmailPlaceholder')}
+          tabIndex={fieldOpen ? -1 : 0}
+          className={`absolute inset-0 border-0 p-0 transition-opacity duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+            fieldOpen ? 'pointer-events-none opacity-0' : 'cursor-pointer opacity-100'
+          }`}
+        >
+          <Image
+            src={BUREAUX_CARD}
+            alt=""
+            fill
+            priority
+            sizes="352px"
+            className="object-cover object-center"
+          />
+          <span
+            aria-hidden
+            className="pointer-events-none absolute bottom-3.5 right-3.5 z-[1] inline-flex h-8 w-8 items-center justify-center rounded-full bg-white text-[#0B0B0C]"
+          >
+            <ArrowRight className="h-3.5 w-3.5" strokeWidth={2.25} />
+          </span>
+        </button>
+      <form
+        className={`absolute inset-0 flex items-center pl-8 pr-1.5 transition-opacity duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+          fieldOpen ? 'opacity-100 delay-200' : 'pointer-events-none opacity-0'
+        }`}
+        noValidate
+        onSubmit={(event) => {
+          event.preventDefault();
+          const nextEmail = (signedIn ? accountEmail || email : email)
+            .trim()
+            .toLowerCase();
+          if (!isValidEmail(nextEmail)) {
+            setError(t('joinEmailRequired'));
+            return;
+          }
+          blockedEmail.current = null;
+          void startCheckout(nextEmail);
+        }}
+      >
+        <div className="flex h-12 w-full items-center">
+          <label className="sr-only" htmlFor="bureaux-join-email">
+            {t('joinEmailLabel')}
+          </label>
+          <input
+            ref={inputRef}
+            id="bureaux-join-email"
+            type="email"
+            autoComplete="email"
+            value={email}
+            onChange={(e) => {
+              const next = e.target.value;
+              setEmail(next);
+              blockedEmail.current = null;
+              if (error) setError(null);
+              const normalized = next.trim().toLowerCase();
+              if (
+                prefetchRef.current &&
+                prefetchRef.current.email !== normalized
+              ) {
+                prefetchRef.current = null;
+              }
+              if (checkoutEmail && checkoutEmail !== normalized) {
+                setClientSecret(null);
+                setCheckoutEmail(null);
+              }
+            }}
+            onBlur={() => prefetchCheckout(email)}
+            placeholder={t('joinEmailPlaceholder')}
+            disabled={signedIn && Boolean(accountEmail)}
+            aria-invalid={fieldError ? true : undefined}
+            className={`min-w-0 flex-1 border-0 bg-transparent font-sans text-[16px] font-medium text-[#0B0B0C] outline-none transition-opacity duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] placeholder:text-black/35 motion-reduce:transition-none disabled:opacity-60 ${
+              fieldError ? 'opacity-0' : 'opacity-100'
+            }`}
+          />
+          <span
+            aria-live="polite"
+            className={`pointer-events-none absolute inset-y-0 left-8 right-12 flex items-center truncate font-sans text-[16px] font-medium text-white transition-opacity duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+              fieldError ? 'opacity-100' : 'opacity-0'
+            }`}
+          >
+            {errorLabel}
+          </span>
+          <button
+            type={fieldError ? 'button' : 'submit'}
+            onClick={fieldError ? clearField : undefined}
+            disabled={!fieldError && (loading || !email.trim())}
+            aria-label={
+              fieldError
+                ? t('clearEmail')
+                : loading
+                  ? t('ctaPending')
+                  : t('joinContinue')
+            }
+            className={`relative z-[1] inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-white transition-[background-color,transform] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none active:scale-95 ${
+              fieldError
+                ? 'bg-white/25'
+                : 'bg-[#0B0B0C] hover:opacity-90 disabled:opacity-40'
+            }`}
+          >
+            <span className="grid h-3.5 w-3.5 place-items-center">
+              <X
+                className={`col-start-1 row-start-1 h-3.5 w-3.5 transition-[opacity,transform] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+                  fieldError ? 'scale-100 opacity-100' : 'scale-75 opacity-0'
+                }`}
+                strokeWidth={2.25}
+                aria-hidden
+              />
+              <ArrowRight
+                className={`col-start-1 row-start-1 h-3.5 w-3.5 transition-[opacity,transform] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+                  fieldError ? 'scale-75 opacity-0' : 'scale-100 opacity-100'
+                }`}
+                strokeWidth={2.25}
+                aria-hidden
+              />
+            </span>
+          </button>
+        </div>
+      </form>
+      </div>
+      </SheetEnter>
+
+      {(options && checkoutEmail) || loading || (error && !fieldError) ? (
+      <div className="mt-4 flex w-full flex-col gap-4">
+        {options && checkoutEmail ? (
+          <div className="w-full text-left">
+            <Elements
+              key={`${clientSecret}-${isLight ? 'light' : 'dark'}`}
+              stripe={stripePromise}
+              options={options}
+            >
+              <CheckoutForm
+                email={checkoutEmail}
+                signedIn={checkoutSignedIn}
+                nextPath={claimNext}
+                price={price}
+              />
+            </Elements>
+          </div>
+        ) : loading ? (
+          <p className="m-0 font-sans text-[15px] font-medium text-black/45">
+            {t('ctaPending')}
+          </p>
+        ) : error && !fieldError ? (
+          <p className="m-0 font-sans text-[15px] font-medium text-red-600">
             {error}
           </p>
-          {error === t('checkoutAlready') ? (
-            <Link
-              href={`/signin?next=${encodeURIComponent(claimNext)}`}
-              className="font-sans text-[13px] font-semibold text-page underline underline-offset-2"
-            >
-              {t('joinCheckEmailSignIn')}
-            </Link>
-          ) : null}
-        </div>
+        ) : null}
+      </div>
       ) : null}
 
-      <button
-        type="submit"
-        disabled={loading || !email.trim()}
-        className={ctaClass}
-      >
-        {loading ? t('ctaPending') : t('joinContinue')}
-      </button>
-
-      {!signedIn ? (
-        <p className="m-0 font-sans text-[13px] text-page-faint leading-relaxed text-left sm:text-center">
+      <SheetEnter delay={320}>
+        <p className="m-0 mt-8 font-sans text-[15px] font-medium text-black/45">
           {t('joinReturning')}{' '}
           <Link
             href={`/signin?next=${encodeURIComponent(claimNext)}`}
-            className="font-semibold text-page-muted underline underline-offset-2 hover:text-page transition-colors"
+            className="text-[#0B0B0C] transition-opacity hover:opacity-70"
           >
             {t('ctaSignIn')}
           </Link>
         </p>
-      ) : null}
-    </form>
+      </SheetEnter>
+    </div>
   );
 }

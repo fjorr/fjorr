@@ -1,546 +1,583 @@
 'use client';
 
-import React, { useEffect, useRef } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import Image from 'next/image';
+import { ArrowDown, ArrowLeft, ArrowRight } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
+import HouseScrollFooter from '@/components/HouseScrollFooter';
+import { ContactPill } from '@/components/ui/contact-pill';
+import { Icon } from '@/components/ui/Icons';
+import { useSwipeNav } from '@/lib/use-swipe-nav';
 
-export type AboutCopy = {
-  heroLines: string[];
-  manifestoHeadline: string;
-  manifestoParagraphs: string[];
-  logoLabel: string;
-  logoTitle: string;
-  logoBody: string;
-  nameLabel: string;
-  nameTitle: string;
-  nameBody: React.ReactNode;
-  exploreFjorr: string;
+export type AboutPoster = {
+  href: string;
+  title: string;
+  /** Optional line breaks for billboard posters (e.g. essay). */
+  titleLines?: string[];
+  tagline: string;
+  image: string | null;
+  /** Optional muted loop — plays while in view (no still). */
+  video?: string | null;
+  /** When set, image is contained (mark) instead of cover-cropped. */
+  imageFit?: 'cover' | 'contain';
 };
 
-const INTERNET_ESSAY = '/dossier/the-internet-doesnt-have-to-be-this-way';
-const INTERNET_LINK_NEEDLE = 'No ads. No algorithm. No noise.';
+export type AboutBeat = {
+  text: string;
+};
 
-function ManifestoWithInternetLink({ text }: { text: string }) {
-  const i = text.indexOf(INTERNET_LINK_NEEDLE);
-  if (i === -1) return <>{text}</>;
+export type AboutCopy = {
+  /** Manifesto beats — one sentence at a time via arrows. */
+  manifestoBeats: AboutBeat[];
+  scrollLabel: string;
+  deckHintLead: string;
+  deckHint: string;
+  readAsParagraph: string;
+  readAsSentences: string;
+  posterRead: string;
+  contactHeadlineLines: string[];
+  contactBlurb: string;
+  posters: AboutPoster[];
+};
+
+/** Poster headlines — Circular Black. */
+const POSTER_HEAD =
+  'm-0 text-balance font-[family-name:var(--font-circular-black)] text-[34px] font-[900] leading-[1.05] tracking-[-0.03em] text-white';
+
+const BEAT_TYPE =
+  'm-0 w-full max-w-[24rem] text-balance text-center font-[family-name:var(--font-circular)] text-[36px] font-[700] leading-[1.05] tracking-[-0.03em] text-[#f5f5f7] sm:max-w-[38rem] md:max-w-[44rem]';
+
+/** Apple-style: soft fade + rise. One motion for every beat. */
+function AppleBeat({ text }: { text: string }) {
+  const [reduced, setReduced] = useState(false);
+  useEffect(() => {
+    setReduced(
+      typeof window !== 'undefined' &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    );
+  }, []);
+
+  const lines = text
+    .split(/\n/)
+    .map((l) => l.trim())
+    .filter(Boolean);
+  const stacked = lines.length > 1;
+
   return (
     <>
-      {text.slice(0, i)}
-      <Link
-        href={INTERNET_ESSAY}
-        className="text-[#f5f5f7]/88 underline decoration-white/25 underline-offset-4 transition-colors hover:text-white hover:decoration-white/50"
+      <style
+        dangerouslySetInnerHTML={{
+          __html: `
+            @keyframes fjorr-apple-up {
+              from {
+                opacity: 0;
+                transform: translate3d(0, 0.55em, 0);
+              }
+              to {
+                opacity: 1;
+                transform: translate3d(0, 0, 0);
+              }
+            }
+          `,
+        }}
+      />
+      <p
+        className={BEAT_TYPE}
+        style={{ fontSize: 36 }}
+        aria-label={stacked ? lines.join(' ') : undefined}
       >
-        {INTERNET_LINK_NEEDLE}
-      </Link>
-      {text.slice(i + INTERNET_LINK_NEEDLE.length)}
+        {lines.map((line, i) => (
+          <span
+            key={`${i}-${line}`}
+            className={`${stacked ? 'block' : 'inline-block'} will-change-[transform,opacity]`}
+            style={
+              reduced
+                ? undefined
+                : {
+                    opacity: 0,
+                    animation:
+                      'fjorr-apple-up 0.9s cubic-bezier(0.25, 0.1, 0.25, 1) both',
+                    animationDelay: `${i * 100}ms`,
+                  }
+            }
+          >
+            {line}
+          </span>
+        ))}
+      </p>
     </>
   );
 }
 
-const HELMET_FRAMES = [1, 2, 3, 4, 5] as const;
-const SCOUT_SRC = '/fjorr_scout.mp4';
+function PosterCopy({
+  poster,
+  readLabel,
+}: {
+  poster: AboutPoster;
+  readLabel: string;
+}) {
+  return (
+    <div className="flex flex-col items-center px-6 pt-8 text-center sm:px-8 sm:pt-10 md:pt-12">
+      <h2 className={POSTER_HEAD}>
+        {(poster.titleLines?.length ? poster.titleLines : [poster.title]).map(
+          (line) => (
+            <span key={line} className="block">
+              {line}
+            </span>
+          )
+        )}
+      </h2>
+      <p className="m-0 mt-1 max-w-[22rem] text-balance font-sans text-[17px] font-semibold leading-[1.45] tracking-tight text-white/70 sm:mt-1.5 sm:text-[18px]">
+        {poster.tagline}
+      </p>
+      <span className="mt-6 inline-flex h-9 items-center rounded-full bg-white px-4 font-sans text-[14px] font-semibold tracking-tight text-[#0B0B0C]">
+        {readLabel}
+      </span>
+    </div>
+  );
+}
 
-/**
- * About — three beats:
- * 1 Statement (Matter / Myth) — on-screen until scroll; Matter fades out quickly
- * 2 Scout stage — small overlay line on the girl, then body reveal
- * 3 Name / mark cards
- */
-export default function AboutClient({ copy }: { copy: AboutCopy }) {
-  const { heroLines, manifestoHeadline, manifestoParagraphs } = copy;
-
-  const heroSectionRef = useRef<HTMLElement>(null);
-  const scoutSectionRef = useRef<HTMLElement>(null);
+function PosterFace({
+  poster,
+  readLabel,
+}: {
+  poster: AboutPoster;
+  readLabel: string;
+}) {
+  const fit = poster.imageFit ?? 'cover';
+  const rootRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
-  const markGridRef = useRef<HTMLDivElement>(null);
-  const markCardRef = useRef<HTMLElement>(null);
-  const nameCardRef = useRef<HTMLElement>(null);
+  const [videoReady, setVideoReady] = useState(false);
+  const hasVideo = Boolean(poster.video);
 
-  // Attach scout video src when section nears viewport
   useEffect(() => {
-    const el = scoutSectionRef.current;
+    if (!poster.video) return;
+    const root = rootRef.current;
     const video = videoRef.current;
-    if (!el || !video) return;
+    if (!root || !video) return;
+
+    video.defaultMuted = true;
+    video.muted = true;
+    video.playsInline = true;
+
+    const play = () => {
+      const p = video.play();
+      if (p && typeof p.then === 'function') {
+        p.then(() => setVideoReady(true)).catch(() => {});
+      }
+    };
+    const pause = () => {
+      video.pause();
+    };
 
     const io = new IntersectionObserver(
       ([entry]) => {
-        if (!entry?.isIntersecting) return;
-        if (!video.getAttribute('src')) {
-          video.src = SCOUT_SRC;
-          video.load();
-        }
-        io.disconnect();
+        if (entry?.isIntersecting) play();
+        else pause();
       },
-      { rootMargin: '100px 0px' }
+      { threshold: 0.35 }
     );
-    io.observe(el);
+    io.observe(root);
+    return () => io.disconnect();
+  }, [poster.video]);
+
+  const markInline = !hasVideo && poster.image && fit === 'contain';
+
+  if (markInline && poster.image) {
+    return (
+      <div
+        ref={rootRef}
+        className="relative flex min-h-[440px] w-full flex-1 bg-black sm:min-h-[480px]"
+      >
+        <div className="flex flex-1 items-center justify-center px-12 py-16">
+          <div className="relative aspect-square w-56 max-w-[70%]">
+            <Image
+              src={poster.image}
+              alt=""
+              fill
+              sizes="224px"
+              className="object-contain object-center"
+            />
+          </div>
+        </div>
+        <span
+          aria-hidden
+          className="pointer-events-none absolute bottom-5 right-5 z-[1] inline-flex h-9 w-9 items-center justify-center rounded-full bg-white text-[#0B0B0C]"
+        >
+          <ArrowRight className="h-4 w-4" strokeWidth={2.25} />
+        </span>
+      </div>
+    );
+  }
+
+  return (
+    <div ref={rootRef} className="relative flex min-h-[440px] w-full flex-1 flex-col bg-black sm:min-h-[480px]">
+      {!hasVideo && poster.image && fit !== 'contain' ? (
+        <Image
+          src={poster.image}
+          alt=""
+          fill
+          sizes="(max-width: 768px) 100vw, 720px"
+          className="object-cover object-center transition-transform duration-500 group-hover:scale-[1.03]"
+        />
+      ) : null}
+      {!hasVideo && !poster.image ? (
+        <div
+          aria-hidden
+          className="absolute inset-0"
+          style={{
+            backgroundImage: 'url(/about/dot-grid.png)',
+            backgroundSize: '18px 18px',
+            backgroundRepeat: 'repeat',
+            backgroundColor: '#0c0c0c',
+          }}
+        />
+      ) : null}
+      {poster.video ? (
+        <video
+          ref={videoRef}
+          className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ${
+            videoReady ? 'opacity-100' : 'opacity-0'
+          }`}
+          muted
+          playsInline
+          loop
+          preload="auto"
+          aria-hidden
+        >
+          <source src={poster.video} type="video/mp4" />
+        </video>
+      ) : null}
+      <div
+        aria-hidden
+        className={`pointer-events-none absolute inset-0 ${
+          hasVideo
+            ? 'bg-gradient-to-b from-black/80 via-black/25 to-transparent'
+            : ''
+        }`}
+      />
+      <div className="relative z-[1]">
+        <PosterCopy poster={poster} readLabel={readLabel} />
+      </div>
+      <div className="relative z-[1] min-h-16 flex-1" />
+    </div>
+  );
+}
+
+const SCOUT_SRC = '/fjorr_scout.mp4';
+
+/** Make 'Em Feel — black poster: copy left, scout right. */
+function MakeEmFeelPoster({
+  headlineLines,
+  blurb,
+}: {
+  headlineLines: string[];
+  blurb: string;
+}) {
+  const rootRef = useRef<HTMLDivElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const [videoReady, setVideoReady] = useState(false);
+
+  useEffect(() => {
+    const root = rootRef.current;
+    const video = videoRef.current;
+    if (!root || !video) return;
+
+    video.defaultMuted = true;
+    video.muted = true;
+    video.playsInline = true;
+    if (!video.getAttribute('src')) {
+      video.src = SCOUT_SRC;
+      video.load();
+    }
+
+    const play = () => {
+      const p = video.play();
+      if (p && typeof p.then === 'function') {
+        p.then(() => setVideoReady(true)).catch(() => {});
+      }
+    };
+    const pause = () => video.pause();
+
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry?.isIntersecting) play();
+        else pause();
+      },
+      { threshold: 0.25 }
+    );
+    io.observe(root);
     return () => io.disconnect();
   }, []);
 
-  // Motions — GSAP loaded on demand
+  return (
+    <div
+      ref={rootRef}
+      className="grid min-h-[420px] w-full grid-cols-1 overflow-hidden rounded-[8px] bg-black sm:min-h-[480px] md:min-h-[520px] md:grid-cols-2 lg:min-h-[560px]"
+    >
+      <div className="flex flex-col justify-center px-10 py-14 text-left sm:px-12 sm:py-16 md:px-14 md:py-16 lg:px-16 lg:py-20">
+        <h2 className={`${POSTER_HEAD} whitespace-pre-line`}>
+          {headlineLines.join(' ')}
+        </h2>
+        <p className="m-0 mt-1.5 max-w-[28rem] font-sans text-[17px] font-semibold leading-[1.45] tracking-tight text-white/65 sm:mt-2 sm:text-[18px]">
+          {blurb}
+        </p>
+        <div
+          className="mt-8 w-fit md:mt-10"
+          style={
+            {
+              ['--page-fg' as string]: '#FFFFFF',
+              ['--page-bg' as string]: '#0B0B0C',
+            } as React.CSSProperties
+          }
+        >
+          <ContactPill compact className="!min-w-0 !justify-start" />
+        </div>
+      </div>
+
+      <div className="relative flex min-h-[320px] items-center justify-center bg-black px-6 py-12 sm:min-h-[360px] md:min-h-full md:justify-start md:pl-2 md:pr-10 md:py-14 lg:pl-0 lg:pr-12 lg:py-16">
+        <div className="relative aspect-[440/359] w-full max-w-[min(520px,92%)]">
+          <video
+            ref={videoRef}
+            muted
+            playsInline
+            loop
+            preload="none"
+            className={`h-full w-full object-contain transition-opacity duration-700 ${
+              videoReady ? 'opacity-100' : 'opacity-0'
+            }`}
+            aria-label="Fjorr scout"
+          />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * About — 100vh black manifesto deck (arrows like Language), then white paper.
+ * Dispatches `fjorr:about-hero` so MainChrome can flip nav at the seam.
+ */
+export default function AboutClient({ copy }: { copy: AboutCopy }) {
+  const {
+    manifestoBeats,
+    scrollLabel,
+    deckHintLead,
+    deckHint,
+    readAsParagraph,
+    readAsSentences,
+  } = copy;
+  const beats = manifestoBeats;
+  const [index, setIndex] = useState(0);
+  const [asParagraph, setAsParagraph] = useState(false);
+  const paragraph = beats
+    .map((beat) => beat.text.trim())
+    .filter(Boolean)
+    .join(' ');
+  const stageRef = useRef<HTMLElement>(null);
+  const paperRef = useRef<HTMLElement>(null);
+
+  const safeIndex = Math.min(index, Math.max(beats.length - 1, 0));
+  const current = beats[safeIndex];
+  const currentText = (current?.text ?? '').replace(
+    /^(Taking the world's)\s+/i,
+    '$1\n'
+  );
+  const canPrev = safeIndex > 0;
+  const canNext = safeIndex < beats.length - 1;
+  const atEnd = beats.length > 0 && safeIndex === beats.length - 1;
+
+  const go = useCallback(
+    (direction: -1 | 1) => {
+      const next = safeIndex + direction;
+      if (next < 0 || next >= beats.length) return;
+      setIndex(next);
+    },
+    [beats.length, safeIndex]
+  );
+
+  const scrollToPaper = useCallback(() => {
+    paperRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, []);
+
+  const onStageClick = (event: React.MouseEvent<HTMLElement>) => {
+    if (asParagraph) return;
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    if (target.closest('button, a, input, textarea, select')) return;
+    go(1);
+  };
+  // Nav chrome: white over black frame, dark on paper.
   useEffect(() => {
-    let cancelled = false;
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    let matterExit: any = null;
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    let mythExit: any = null;
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    let scoutTl: any = null;
-    let scoutTrigger: { kill: () => void } | null = null;
-    let ctx: { revert: () => void } | null = null;
+    const stage = stageRef.current;
+    if (!stage) return;
 
-    const run = async () => {
-      const { gsap } = await import('gsap');
-      const { ScrollTrigger } = await import('gsap/ScrollTrigger');
-      if (cancelled) return;
-      gsap.registerPlugin(ScrollTrigger);
-
-      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const video = videoRef.current;
-
-      if (reduced) {
-        gsap.set('.reveal-line', { visibility: 'visible', opacity: 1 });
-        gsap.set('.scout-headline', { opacity: 1, y: 0 });
-        gsap.set('.scout-body-p', { opacity: 1, y: 0 });
-        gsap.set('.scout-explore', { opacity: 1 });
-      } else {
-        // Hero copy on-screen from load. Matter stays until scroll, then
-        // fades out over a short scrub distance; Myth holds until scout.
-        gsap.set('.reveal-line', {
-          visibility: 'visible',
-          opacity: 1,
-          y: 0,
-          filter: 'blur(0px)',
-        });
-
-        matterExit = gsap.fromTo(
-          '.reveal-line-matter',
-          { opacity: 1, y: 0, filter: 'blur(0px)' },
-          {
-            opacity: 0,
-            filter: 'blur(10px)',
-            y: -8,
-            ease: 'power1.out',
-            immediateRender: false,
-            scrollTrigger: {
-              trigger: heroSectionRef.current,
-              start: 'top top',
-              // Short range → quick fade as soon as the user scrolls.
-              end: '+=90',
-              scrub: 0.05,
-            },
-          }
-        );
-
-        mythExit = gsap.fromTo(
-          '.reveal-line-myth',
-          { opacity: 1, y: 0 },
-          {
-            opacity: 0,
-            y: -16,
-            ease: 'power1.in',
-            immediateRender: false,
-            scrollTrigger: {
-              trigger: scoutSectionRef.current,
-              start: 'top 85%',
-              end: 'top 45%',
-              scrub: 0.2,
-            },
-          }
-        );
-
-        gsap.set('.scout-headline', { opacity: 0, y: 10 });
-        gsap.set('.scout-body-p', { opacity: 0, y: 14 });
-        gsap.set('.scout-explore', { opacity: 0 });
-      }
-
-      const ensureScoutSrc = () => {
-        if (!video) return;
-        if (!video.getAttribute('src')) {
-          video.src = SCOUT_SRC;
-          video.load();
-        }
-      };
-
-      const playScout = () => {
-        if (!video || reduced) return;
-        ensureScoutSrc();
-        video.pause();
-        video.currentTime = 0;
-        video.loop = false;
-        const p = video.play();
-        if (p && typeof p.catch === 'function') p.catch(() => {});
-      };
-
-      const resetScoutReveal = () => {
-        if (reduced) return;
-        scoutTl?.kill();
-        scoutTl = null;
-        if (video) {
-          video.pause();
-          try {
-            video.currentTime = 0;
-          } catch {
-            /* ignore seek before load */
-          }
-        }
-        gsap.set('.scout-headline', { opacity: 0, y: 10 });
-        gsap.set('.scout-body-p', { opacity: 0, y: 14 });
-        gsap.set('.scout-explore', { opacity: 0 });
-      };
-
-      const showScoutCopy = () => {
-        gsap.set('.scout-headline', { opacity: 1, y: 0 });
-        gsap.set('.scout-body-p', { opacity: 1, y: 0 });
-        gsap.set('.scout-explore', { opacity: 1 });
-      };
-
-      const runScoutReveal = () => {
-        if (reduced) return;
-        // Restart cleanly if user scrolled away mid-sequence.
-        scoutTl?.kill();
-        playScout();
-
-        scoutTl = gsap.timeline({ defaults: { ease: 'power2.out' } });
-        // Overlay line soon after enter — don’t wait on the scout clip.
-        scoutTl.fromTo(
-          '.scout-headline',
-          { opacity: 0, y: 10 },
-          { opacity: 1, y: 0, duration: 0.7, delay: 0.2 }
-        );
-        // Body comes in right after the line, so fast scrollers still catch it.
-        scoutTl.fromTo(
-          '.scout-body-p',
-          { opacity: 0, y: 14 },
-          {
-            opacity: 1,
-            y: 0,
-            duration: 0.5,
-            stagger: 0.1,
-          },
-          '+=0.2'
-        );
-        scoutTl.fromTo(
-          '.scout-explore',
-          { opacity: 0 },
-          { opacity: 1, duration: 0.35 },
-          '-=0.2'
-        );
-      };
-
-      // Replay when scrolling back up past the stage, then down again.
-      // If they leave downward mid-sequence, snap copy visible so it isn’t blank.
-      scoutTrigger = ScrollTrigger.create({
-        trigger: scoutSectionRef.current,
-        start: 'top 72%',
-        onEnter: runScoutReveal,
-        onLeave: () => {
-          scoutTl?.kill();
-          scoutTl = null;
-          showScoutCopy();
-        },
-        onLeaveBack: resetScoutReveal,
-      });
-
-      ctx = gsap.context(() => {
-        gsap.set('.helmet-frame', { opacity: 0, visibility: 'hidden' });
-        gsap.set('.helmet-frame-1', {
-          opacity: reduced ? 1 : 0,
-          visibility: reduced ? 'visible' : 'hidden',
-        });
-        gsap.set('.wordmark-path', {
-          strokeDasharray: 800,
-          strokeDashoffset: reduced ? 0 : 800,
-          fill: reduced ? 'rgba(255,255,255,1)' : 'rgba(255,255,255,0)',
-        });
-        gsap.set('.mark-copy', { opacity: reduced ? 1 : 0, y: reduced ? 0 : 10 });
-
-        if (reduced) {
-          gsap.set('.helmet-frame-1', { opacity: 1, visibility: 'visible' });
-          return;
-        }
-
-        // Fire when each card is actually in view (not when the grid top peeks in).
-        const cardEnter = {
-          start: 'top 68%',
-          once: true,
-        } as const;
-
-        const markTl = gsap.timeline({
-          delay: 0.2,
-          scrollTrigger: {
-            trigger: markCardRef.current,
-            ...cardEnter,
-          },
-        });
-
-        markTl.set('.helmet-frame-1', { opacity: 1, visibility: 'visible' });
-        markTl.to('.helmet-frame-2', {
-          opacity: 1,
-          visibility: 'visible',
-          duration: 0.08,
-          ease: 'steps(1)',
-        });
-        markTl.set('.helmet-frame-1', { opacity: 0, visibility: 'hidden' });
-        markTl.to('.helmet-frame-3', {
-          opacity: 1,
-          visibility: 'visible',
-          duration: 0.08,
-          ease: 'steps(1)',
-        });
-        markTl.set('.helmet-frame-2', { opacity: 0, visibility: 'hidden' });
-        markTl.to('.helmet-frame-4', {
-          opacity: 1,
-          visibility: 'visible',
-          duration: 0.08,
-          ease: 'steps(1)',
-        });
-        markTl.set('.helmet-frame-3', { opacity: 0, visibility: 'hidden' });
-        markTl.to('.helmet-frame-5', {
-          opacity: 1,
-          visibility: 'visible',
-          duration: 0.08,
-          ease: 'steps(1)',
-        });
-        markTl.set('.helmet-frame-4', { opacity: 0, visibility: 'hidden' });
-        markTl.to('.mark-copy-logo', { opacity: 1, y: 0, duration: 0.35 }, '-=0.05');
-
-        const nameTl = gsap.timeline({
-          delay: 0.25,
-          scrollTrigger: {
-            trigger: nameCardRef.current,
-            ...cardEnter,
-          },
-        });
-
-        nameTl.fromTo(
-          '.wordmark-path',
-          {
-            strokeDashoffset: 800,
-            fill: 'rgba(255,255,255,0)',
-          },
-          {
-            strokeDashoffset: 0,
-            duration: 1.05,
-            ease: 'power2.inOut',
-          }
-        );
-        nameTl.to(
-          '.wordmark-path',
-          { fill: 'rgba(255,255,255,1)', duration: 0.35 },
-          '-=0.25'
-        );
-        nameTl.to(
-          '.mark-copy-name',
-          { opacity: 1, y: 0, duration: 0.35 },
-          '-=0.2'
-        );
-      }, markGridRef);
+    const publish = (overHero: boolean) => {
+      window.dispatchEvent(
+        new CustomEvent('fjorr:about-hero', { detail: overHero })
+      );
     };
 
-    void run();
-
+    publish(true);
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        publish(Boolean(entry?.isIntersecting));
+      },
+      { threshold: 0.2, rootMargin: '0px 0px -12% 0px' }
+    );
+    io.observe(stage);
     return () => {
-      cancelled = true;
-      matterExit?.scrollTrigger?.kill();
-      matterExit?.kill();
-      mythExit?.scrollTrigger?.kill();
-      mythExit?.kill();
-      scoutTl?.kill();
-      scoutTrigger?.kill();
-      videoRef.current?.pause();
-      ctx?.revert();
+      io.disconnect();
+      publish(false);
     };
-  }, [heroLines.length]);
+  }, []);
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (asParagraph) return;
+      if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        go(-1);
+      } else if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        go(1);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [asParagraph, go]);
+
+  const swipe = useSwipeNav({
+    onPrev: () => go(-1),
+    onNext: () => go(1),
+    enabled: beats.length > 1 && !asParagraph,
+  });
 
   return (
-    <div className="w-full bg-black text-white relative select-none min-h-screen">
-      {/* Beat 1 — Statement */}
+    <div className="relative flex min-h-screen w-full flex-col overflow-x-clip bg-white text-[#0B0B0C] select-none">
       <section
-        ref={heroSectionRef}
-        className="relative w-full min-h-[calc(100dvh+72px)] flex flex-col items-center justify-center text-center px-6 -mt-[72px]"
+        ref={stageRef}
+        className={`relative -mt-[44px] flex h-[calc(100dvh+44px)] w-full touch-pan-y flex-col overflow-hidden bg-black px-6 text-white md:-mt-[60px] md:h-[calc(100dvh+60px)] lg:-mt-[100px] lg:h-[calc(100dvh+100px)] ${
+          !asParagraph && canNext ? 'cursor-pointer' : ''
+        }`}
+        aria-roledescription={asParagraph ? undefined : 'carousel'}
+        aria-label="About Fjorr"
+        onClick={onStageClick}
+        {...swipe}
       >
-        <h1 className="font-futura font-extrabold uppercase tracking-tighter text-[#f5f5f7] w-full max-w-5xl text-[clamp(2.75rem,12.5vw,8.75rem)] leading-[0.88] -translate-y-[min(5vh,2.75rem)]">
-          {heroLines.map((line, i) => (
-            <span
-              key={line}
-              className={`reveal-line block${
-                i === 0
-                  ? ' reveal-line-matter'
-                  : i === 1
-                    ? ' reveal-line-myth'
-                    : ''
-              }`}
-            >
-              {line}
-            </span>
-          ))}
-        </h1>
-      </section>
-
-      {/* Beat 2 — Scout stage + overlay line, then body */}
-      <section
-        ref={scoutSectionRef}
-        className="relative w-full flex flex-col items-center px-6 pb-14 md:pb-20"
-      >
-        <div className="relative flex w-full min-h-[min(78dvh,720px)] flex-col items-center justify-center pt-6 md:pt-10">
-          <div className="relative w-full max-w-[min(620px,88vw)] aspect-[440/359]">
-            <video
-              ref={videoRef}
-              muted
-              playsInline
-              preload="none"
-              className="h-full w-full object-contain"
-              aria-label="Fjorr scout"
-            />
-            {/* Soft veil so small type reads over the lantern */}
-            <div
-              aria-hidden
-              className="pointer-events-none absolute inset-x-[8%] bottom-[18%] top-[42%] rounded-full opacity-80"
-              style={{
-                background:
-                  'radial-gradient(ellipse at center, rgba(0,0,0,0.45) 0%, rgba(0,0,0,0.18) 48%, transparent 72%)',
-              }}
-            />
-            <h2 className="scout-headline pointer-events-none absolute inset-x-6 top-[52%] z-[1] -translate-y-1/2 text-center font-interTight text-[clamp(1.05rem,2.6vw,1.35rem)] font-semibold leading-snug tracking-tight text-[#f5f5f7] text-balance sm:inset-x-10">
-              {manifestoHeadline}
-            </h2>
-          </div>
-        </div>
-
-        <div className="mx-auto mt-2 w-full max-w-[28rem] space-y-4 text-left font-sans text-[clamp(1.05rem,2.1vw,1.2rem)] font-medium leading-[1.5] tracking-normal text-[#f5f5f7]/88 md:mt-4 md:space-y-5">
-          {manifestoParagraphs.map((paragraph) => (
-            <p key={paragraph.slice(0, 24)} className="scout-body-p m-0">
-              <ManifestoWithInternetLink text={paragraph} />
+        {/* Beat — stays centered; length doesn’t shove the controls */}
+        <div className="relative flex min-h-0 flex-1 items-center justify-center px-2 pb-28 pt-16 md:pb-32">
+          {asParagraph ? (
+            <p className="m-0 max-w-[36rem] text-balance text-center font-[family-name:var(--font-circular)] text-[18px] font-[700] leading-[1.5] tracking-[-0.03em] text-[#f5f5f7] sm:max-w-[42rem] sm:text-[20px] md:text-[22px]">
+              {paragraph}
             </p>
-          ))}
-        </div>
-        <div className="scout-explore mx-auto mt-7 w-full max-w-[28rem] md:mt-8">
-          <Link
-            href="/"
-            className="font-sans text-[14px] font-semibold text-white/45 underline decoration-white/20 underline-offset-4 transition-colors hover:text-white/80"
-          >
-            {copy.exploreFjorr}
-          </Link>
-        </div>
-      </section>
-
-      {/* Beat 3 — Name & mark cards */}
-      <section className="relative w-full px-6 sm:px-8 md:px-16 pt-10 md:pt-16 pb-20 md:pb-24">
-        <div
-          ref={markGridRef}
-          className="mx-auto grid w-full max-w-[1440px] grid-cols-1 gap-[20px] md:grid-cols-2"
-        >
-          {/* Mark / helmet */}
-          <article
-            ref={markCardRef}
-            className="relative flex min-h-[360px] flex-col overflow-hidden rounded-[8px] border border-white/15 bg-[#0c0c0c] text-white md:min-h-[400px] lg:min-h-[440px]"
-            style={{
-              backgroundImage: 'url(/about/dot-grid.png)',
-              backgroundSize: '18px 18px',
-              backgroundRepeat: 'repeat',
-            }}
-          >
-            <div className="relative flex flex-1 flex-col px-6 py-8 sm:px-8 md:px-10">
-              <p className="shrink-0 font-mono text-[10px] font-bold uppercase tracking-[0.22em] text-white/35">
-                {copy.logoLabel}
-              </p>
-              <div className="flex flex-1 items-center justify-center py-14 md:py-16">
-                <div className="relative h-[120px] w-[120px] sm:h-[136px] sm:w-[136px]">
-                  {HELMET_FRAMES.map((n) => (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      key={n}
-                      src={`/about/helmet/frame-0${n}.avif`}
-                      alt=""
-                      width={256}
-                      height={256}
-                      decoding="async"
-                      loading={n === 1 ? 'eager' : 'lazy'}
-                      className={`helmet-frame helmet-frame-${n} absolute inset-0 h-full w-full object-contain object-center`}
-                      style={{ opacity: 0, visibility: 'hidden' }}
-                    />
-                  ))}
-                </div>
-              </div>
-              <div className="mark-copy mark-copy-logo mt-auto w-full max-w-[22rem] text-left font-sans">
-                <p className="mb-1.5 text-[14px] font-bold leading-snug text-white sm:text-[15px]">
-                  {copy.logoTitle}
-                </p>
-                <p className="text-[13px] font-medium leading-snug tracking-tight text-[#f5f5f7]/65 sm:text-[14px]">
-                  {copy.logoBody}
-                </p>
-              </div>
+          ) : (
+            <div key={safeIndex} className="relative z-0 flex w-full justify-center">
+              <AppleBeat text={currentText} />
             </div>
-          </article>
+          )}
+        </div>
 
-          {/* Name / wordmark */}
-          <article
-            ref={nameCardRef}
-            className="relative flex min-h-[360px] flex-col overflow-hidden rounded-[8px] border border-white/15 bg-[#0c0c0c] text-white md:min-h-[400px] lg:min-h-[440px]"
-            style={{
-              backgroundImage: 'url(/about/dot-grid.png)',
-              backgroundSize: '18px 18px',
-              backgroundRepeat: 'repeat',
-            }}
+        {/* Controls — pinned to bottom of the black stage */}
+        <div className="absolute inset-x-0 bottom-0 z-[2] flex flex-col items-center gap-4 px-6 pb-16 pt-4 md:pb-20 lg:pb-24">
+          <button
+            type="button"
+            onClick={() => setAsParagraph((open) => !open)}
+            className="cursor-pointer border-0 bg-transparent p-0 font-sans text-[13px] font-medium tracking-tight text-white/45 underline decoration-white/25 underline-offset-4 transition-colors hover:text-white/70"
           >
-            <div className="relative flex flex-1 flex-col px-6 py-8 sm:px-8 md:px-10">
-              <p className="shrink-0 font-mono text-[10px] font-bold uppercase tracking-[0.22em] text-white/35">
-                {copy.nameLabel}
-              </p>
-              <div className="flex flex-1 items-center justify-center py-14 md:py-16">
-                <div className="h-[72px] w-[128px] sm:h-[81px] sm:w-[143px]">
-                  <svg
-                    width="100%"
-                    height="100%"
-                    viewBox="0 0 143 81"
-                    fill="none"
-                    xmlns="http://www.w3.org/2000/svg"
-                    className="overflow-visible"
+            {asParagraph ? readAsSentences : readAsParagraph}
+          </button>
+          {atEnd || asParagraph ? (
+            <button
+              type="button"
+              onClick={scrollToPaper}
+              className="inline-flex items-center gap-1.5 border-0 bg-transparent p-0 font-sans text-[13px] font-medium tracking-tight text-white/45 transition-colors hover:text-white/70"
+            >
+              <span>{scrollLabel}</span>
+              <ArrowDown className="size-3.5" strokeWidth={2.25} aria-hidden />
+            </button>
+          ) : null}
+
+          {beats.length > 1 && !asParagraph ? (
+            <div className="flex flex-col items-center gap-3">
+              {!atEnd ? (
+                <p className="m-0 flex items-center justify-center gap-1.5 font-sans text-[13px] font-medium tracking-tight text-white/40">
+                  <span>{deckHintLead}</span>
+                  <span className="inline-flex items-center gap-0.5 text-white/50" aria-hidden>
+                    <ArrowLeft className="size-3.5" strokeWidth={2.25} />
+                    <ArrowRight className="size-3.5" strokeWidth={2.25} />
+                  </span>
+                  <span>{deckHint}</span>
+                </p>
+              ) : null}
+              <div className="flex items-center justify-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => go(-1)}
+                  disabled={!canPrev}
+                  aria-label="Previous"
+                  className="flex h-9 w-9 items-center justify-center border-0 bg-transparent p-0 text-white transition-opacity hover:enabled:opacity-80 disabled:cursor-default disabled:opacity-35"
+                >
+                  <Icon
+                    name="circleNavBackDark"
+                    className="!h-9 !w-9"
                     aria-hidden
-                  >
-                    <style>{`
-                      .wordmark-path {
-                        stroke: #ffffff;
-                        stroke-width: 1px;
-                      }
-                    `}</style>
-                    <path
-                      className="wordmark-path"
-                      d="M0 0.908003V48.498C0 49.0001 0.405462 49.406 0.906954 49.406H11.9931C12.4946 49.406 12.9001 49.0001 12.9001 48.498V35.1397C12.9001 34.6376 13.3055 34.2317 13.807 34.2317H26.0616C26.5631 34.2317 26.9685 33.8258 26.9685 33.3237V23.6615C26.9685 23.1594 26.5631 22.7535 26.0616 22.7535H13.807C13.3055 22.7535 12.9001 22.3476 12.9001 21.8455V12.3755C12.9001 11.8735 13.3055 11.4675 13.807 11.4675H27.4967C27.9982 11.4675 28.4037 11.0616 28.4037 10.5595V0.908003C28.4037 0.405931 27.9982 0 27.4967 0H0.906954C0.405462 0 0 0.405931 0 0.908003Z"
-                    />
-                    <path
-                      className="wordmark-path"
-                      d="M35.9047 15.0355C35.4032 15.0355 34.9978 15.4414 34.9978 15.9435V60.9377C34.9978 65.4136 31.5887 69.0883 27.23 69.505C26.7605 69.5477 26.403 69.9322 26.403 70.4023V80.0912C26.403 80.6146 26.8405 81.0206 27.3633 80.9992C37.996 80.4971 46.4627 71.7109 46.4627 60.9377V15.9435C46.4627 15.4414 46.0573 15.0355 45.5558 15.0355H35.9047Z"
-                    />
-                    <path
-                      className="wordmark-path"
-                      fillRule="evenodd"
-                      clipRule="evenodd"
-                      d="M71.3559 13.2942C60.8993 13.2942 52.4273 21.7814 52.4273 32.2448C52.4273 42.7082 60.9046 51.1953 71.3559 51.1953C81.8073 51.1953 90.2846 42.7082 90.2846 32.2448C90.2846 21.7814 81.8073 13.2942 71.3559 13.2942ZM71.3559 24.7725C67.232 24.7725 63.8869 28.1214 63.8869 32.2501C63.8869 36.3789 67.232 39.7278 71.3559 39.7278C75.4799 39.7278 78.825 36.3789 78.825 32.2501C78.825 28.1214 75.4799 24.7725 71.3559 24.7725Z"
-                    />
-                    <path
-                      className="wordmark-path"
-                      d="M116.309 15.9435V22.7375C116.309 23.2395 115.903 23.6455 115.402 23.6455H108.509C108.066 23.6455 107.709 24.0033 107.709 24.4466V48.5568C107.709 49.0589 107.303 49.4648 106.802 49.4648H97.1508C96.6493 49.4648 96.2438 49.0589 96.2438 48.5568V15.9435C96.2438 15.4414 96.6493 15.0355 97.1508 15.0355H115.402C115.903 15.0355 116.309 15.4414 116.309 15.9435Z"
-                    />
-                    <path
-                      className="wordmark-path"
-                      d="M143 15.9435V22.7375C143 23.2395 142.595 23.6455 142.093 23.6455H135.2C134.757 23.6455 134.4 24.0033 134.4 24.4466V48.5568C134.4 49.0589 133.994 49.4648 133.493 49.4648H123.842C123.34 49.4648 122.935 49.0589 122.935 48.5568V15.9435C122.935 15.4414 123.34 15.0355 123.842 15.0355H142.093C142.595 15.0355 143 15.4414 143 15.9435Z"
-                    />
-                  </svg>
-                </div>
-              </div>
-              <div className="mark-copy mark-copy-name mt-auto w-full max-w-[22rem] text-left font-sans">
-                <p className="mb-1.5 text-[14px] font-bold leading-snug text-white sm:text-[15px]">
-                  {copy.nameTitle}
+                  />
+                </button>
+                <p
+                  className="m-0 min-w-[3.25rem] text-center font-sans text-[13px] font-medium tabular-nums tracking-tight text-white/45"
+                  aria-live="polite"
+                >
+                  {safeIndex + 1}
+                  <span className="text-white/25"> / </span>
+                  {beats.length}
                 </p>
-                <p className="text-[13px] font-medium leading-snug tracking-tight text-[#f5f5f7]/65 sm:text-[14px]">
-                  {copy.nameBody}
-                </p>
+                <button
+                  type="button"
+                  onClick={() => go(1)}
+                  disabled={!canNext}
+                  aria-label="Next"
+                  className="flex h-9 w-9 items-center justify-center border-0 bg-transparent p-0 text-white transition-opacity hover:enabled:opacity-80 disabled:cursor-default disabled:opacity-35"
+                >
+                  <Icon
+                    name="circleNavForwardDark"
+                    className="!h-9 !w-9"
+                    aria-hidden
+                  />
+                </button>
               </div>
             </div>
-          </article>
+          ) : null}
         </div>
       </section>
+
+      {/* White paper — doors + contact */}
+      <section
+        ref={paperRef}
+        className="relative w-full bg-white px-5 pb-28 pt-20 sm:px-8 md:px-16 md:pb-36 md:pt-28"
+      >
+        <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-5">
+          <div className="grid w-full grid-cols-1 gap-5 sm:grid-cols-2">
+            {copy.posters.map((poster) => (
+              <Link
+                key={poster.href}
+                href={poster.href}
+                aria-label={poster.imageFit === 'contain' ? poster.title : undefined}
+                className="group relative flex h-full w-full flex-col overflow-hidden rounded-[8px] bg-[#0c0c0c]"
+              >
+                <PosterFace poster={poster} readLabel={copy.posterRead} />
+              </Link>
+            ))}
+          </div>
+
+          <MakeEmFeelPoster
+            headlineLines={copy.contactHeadlineLines}
+            blurb={copy.contactBlurb}
+          />
+        </div>
+      </section>
+
+      <HouseScrollFooter />
     </div>
   );
 }

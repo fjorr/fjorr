@@ -1,8 +1,8 @@
 /**
  * Supabase Edge Function: translate-film
  *
- * Deploy:  supabase functions deploy translate-film
- * Secrets: OPENAI_API_KEY (or DEEPL_API_KEY), SUPABASE_SERVICE_ROLE_KEY (auto)
+ * Deploy:  supabase functions deploy translate-film --no-verify-jwt
+ * Secrets: OPENAI_API_KEY (or DEEPL_API_KEY), SUPABASE_SECRET_KEYS (auto)
  *
  * Triggers (pick one):
  *  1. Database Webhook on public.film UPDATE/INSERT → this function
@@ -17,6 +17,7 @@
  */
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { adminKey, isTrusted } from '../_shared/keys.ts';
 
 const LOCALES = ['es', 'fr', 'it', 'de', 'pt', 'sv', 'hi', 'ko', 'ja', 'zh-tw'] as const;
 type AppLocale = (typeof LOCALES)[number];
@@ -39,7 +40,7 @@ type FilmRow = {
   name: string | null;
   teaser: string | null;
   description: string | null;
-  note: string | null;
+  director_note: string | null;
   last_line: string | null;
   last_line_attribution: string | null;
   alt_text: string | null;
@@ -50,7 +51,7 @@ type FilmCopy = {
   name: string;
   teaser: string;
   description: string;
-  note: string;
+  director_note: string;
   last_line: string;
   last_line_attribution: string;
   alt_text: string;
@@ -61,7 +62,7 @@ const COPY_KEYS: (keyof FilmCopy)[] = [
   'name',
   'teaser',
   'description',
-  'note',
+  'director_note',
   'last_line',
   'last_line_attribution',
   'alt_text',
@@ -70,6 +71,8 @@ const COPY_KEYS: (keyof FilmCopy)[] = [
 
 Deno.serve(async (req) => {
   try {
+    if (!isTrusted(req)) return json({ error: 'not allowed' }, 401);
+
     const body = await req.json().catch(() => ({}));
     // Database webhooks often send { type, table, record, old_record }
     const filmId: string | undefined =
@@ -81,13 +84,13 @@ Deno.serve(async (req) => {
 
     const supabase = createClient(
       Deno.env.get('SUPABASE_URL')!,
-      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
+      adminKey()
     );
 
     const { data: film, error: filmError } = await supabase
       .from('film')
       .select(
-        'id, name, teaser, description, note, last_line, last_line_attribution, alt_text, location'
+        'id, name, teaser, description, director_note, last_line, last_line_attribution, alt_text, location'
       )
       .eq('id', filmId)
       .maybeSingle();
@@ -183,7 +186,7 @@ function pickCopy(film: FilmRow): FilmCopy {
     name: film.name ?? '',
     teaser: film.teaser ?? '',
     description: film.description ?? '',
-    note: film.note ?? '',
+    director_note: film.director_note ?? '',
     last_line: film.last_line ?? '',
     last_line_attribution: film.last_line_attribution ?? '',
     alt_text: film.alt_text ?? '',
@@ -199,9 +202,11 @@ async function translateCopy(source: FilmCopy, locale: AppLocale): Promise<FilmC
 
   const system = [
     `You translate Fjorr short-film metadata into ${LOCALE_LABEL[locale]} (${locale}).`,
-    'Return ONLY valid JSON with keys: name, teaser, description, note, last_line, last_line_attribution, alt_text, location.',
+    'Return ONLY valid JSON with keys: name, teaser, description, director_note, last_line, last_line_attribution, alt_text, location.',
     'Keep proper nouns (Fjorr, person names, brand names) unchanged unless a well-known localized form exists.',
     'Do not add marketing fluff. Match tone: concise, cinematic.',
+    'In description and director_note, keep Markdown: blank lines between paragraphs, *italics*, and **bold**.',
+    'In last_line, keep straight double quotes ("). Do not use guillemets, German quotes, or corner brackets.',
     'Empty string input → empty string output.',
   ].join(' ');
 
@@ -234,7 +239,7 @@ async function translateCopy(source: FilmCopy, locale: AppLocale): Promise<FilmC
     name: String(parsed.name ?? source.name),
     teaser: String(parsed.teaser ?? source.teaser),
     description: String(parsed.description ?? source.description),
-    note: String(parsed.note ?? source.note),
+    director_note: String(parsed.director_note ?? source.director_note),
     last_line: String(parsed.last_line ?? source.last_line),
     last_line_attribution: String(
       parsed.last_line_attribution ?? source.last_line_attribution
