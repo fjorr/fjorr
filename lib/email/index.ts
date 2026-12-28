@@ -3,7 +3,7 @@ import 'server-only';
 import { createHash } from 'node:crypto';
 import { createServiceClient } from '@/lib/supabase/service';
 import { isFoundingMember } from '@/lib/bureaux-status';
-import { emailDate, type EmailVars } from './render';
+import { emailDate, FROM_ADDRESS, type EmailVars } from './render';
 import { resubscribe, sendOnce, type EmailDeps } from './postmark';
 import { membershipEmail } from './membership';
 
@@ -64,6 +64,48 @@ export const emailMembershipChange = (
     const m = await member(userId);
     const email = m.email ? membershipEmail(sub, periodEnd, m) : null;
     if (m.email && email) await sendOnce(emailDeps(), { ...email, to: m.email });
+  });
+
+/** The account is already gone, so whoever deletes it passes the address along. */
+export const emailAccountDeleted = (userId: string, address: string, paying: boolean) =>
+  quietly('account deleted', () =>
+    sendOnce(emailDeps(), {
+      key: `account-deleted:${userId}`,
+      id: 'account-deleted',
+      to: address,
+      vars: { paying: paying ? 'yes' : null },
+    })
+  );
+
+/** Thank the member for the story they just sent, and tell Fjorr about it. */
+export const emailNomination = (userId: string) =>
+  quietly('nomination', async () => {
+    const db = createServiceClient();
+    const [m, story, profile] = await Promise.all([
+      member(userId),
+      db.from('slate_prompt').select('id, title, body').eq('user_id', userId).order('created_at', { ascending: false }).limit(1).maybeSingle(),
+      db.from('profiles').select('display_name').eq('id', userId).maybeSingle(),
+    ]);
+    if (story.error) throw new Error(story.error.message);
+    if (!m.email || !story.data) return;
+    const { id, title, body } = story.data;
+    const deps = emailDeps();
+    await Promise.all([
+      sendOnce(deps, { key: `nomination-received:${id}`, id: 'nomination-received', to: m.email, vars: { story_title: title } }),
+      sendOnce(deps, {
+        key: `nomination-notice:${id}`,
+        id: 'nomination-notice',
+        to: FROM_ADDRESS,
+        replyTo: m.email,
+        vars: {
+          story_title: title,
+          story_body: body,
+          member_name: profile.data?.display_name || 'A member',
+          member_email: m.email,
+          member_number: m.number ? String(m.number) : null,
+        },
+      }),
+    ]);
   });
 
 /** They were on the list before, and may have left. */

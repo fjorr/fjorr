@@ -1,5 +1,5 @@
 /**
- * The words of Fjorr's emails. Edit here, then run `node emails/build.mjs`.
+ * The words of Fjorr's emails. **An address** between stars is shown in bold. Edit here, then run `node emails/build.mjs`.
  * {{like_this}} is filled in by Postmark when the email is sent.
  */
 
@@ -24,8 +24,42 @@ const CHAMPION = film('unexpected-champion', 'Unexpected Champion', 'They weren�
 /**
  * kind "member" = something about one person's membership.
  * kind "news"   = the newsletter: gets the postal address and an unsubscribe link.
+ * kind "auth"   = sent by Supabase, not the site. Paste the .html into Authentication → Emails → Templates.
+ *                 The link carries token_hash, so it works on any device, not only where it was asked for.
  */
 export const EMAILS = [
+  {
+    id: 'sign-in',
+    name: 'Sign in',
+    when: 'Someone signs in, or joins free. In Supabase: Magic Link',
+    kind: 'auth',
+    subject: 'Sign in to Fjorr',
+    preview: 'Here’s your link.',
+    footer: ['You’re getting this because someone used this address to sign in or join at ', '.'],
+    sample: { RedirectTo: SITE, TokenHash: 'x' },
+    body: [
+      { h1: 'Here’s your way in.' },
+      { p: 'It works once, on any device, for the next hour. If you didn’t ask for this, you can ignore it. Nobody can sign in without this email.' },
+      { button: 'Enter Fjorr', url: '{{ .RedirectTo }}?token_hash={{ .TokenHash }}&amp;type=email' },
+    ],
+  },
+  {
+    id: 'change-email',
+    name: 'Change email',
+    when: 'A member changes their email address. In Supabase: Change Email Address',
+    kind: 'auth',
+    subject: 'Confirm your new email',
+    preview: 'One click and it’s changed.',
+    footer: ['You’re getting this because someone asked to change the email on an account at ', '.'],
+    sample: { RedirectTo: `${SITE}?next=/`, TokenHash: 'x', Email: 'old@example.com', NewEmail: 'new@example.com' },
+    body: [
+      { h1: 'Confirm your new email.' },
+      { p: 'You asked to change your Fjorr email from **{{ .Email }}** to **{{ .NewEmail }}**. Your membership, number and film log stay the same.' },
+      // The site asks for this one with ?next= already on the address.
+      { button: 'Confirm', url: '{{ .RedirectTo }}&amp;token_hash={{ .TokenHash }}&amp;type=email_change' },
+      { small: 'If you didn’t ask for this, don’t click. Reply and tell us.' },
+    ],
+  },
   {
     id: 'free-welcome',
     name: 'Free welcome',
@@ -84,6 +118,52 @@ export const EMAILS = [
       { p: 'Would you tell us why you canceled? Just reply to this email. Even one sentence helps us make Fjorr better.' },
       { button: 'Keep my membership', url: `${SITE}/account/membership` },
       { small: 'You can change your mind any time before {{ends_on}}.' },
+    ],
+  },
+  {
+    id: 'account-deleted',
+    name: 'Account deleted',
+    when: 'Right after someone deletes their account',
+    kind: 'member',
+    subject: 'Account deleted',
+    preview: 'Thank you for being part of Fjorr.',
+    footer: ['You’re getting this because the account with this address was deleted at ', '.'],
+    sample: { paying: 'yes' },
+    body: [
+      { h1: 'Thank you for being here.' },
+      // The billing line is only for people who were paying.
+      { p: 'Your account is deleted, along with your film log, notes and nominations. {{#paying}}Your paid membership is canceled, and you won’t be charged again. {{/paying}}You’re off the newsletter too. The films are still free, and you’re always welcome back.' },
+      { small: 'If you didn’t do this, reply and tell us.' },
+    ],
+  },
+  {
+    id: 'nomination-received',
+    name: 'Nomination received',
+    when: 'Right after a member nominates a story',
+    kind: 'member',
+    subject: 'We got your story',
+    preview: 'Thank you for nominating it.',
+    footer: ['You’re getting this because you nominated a story at ', '.'],
+    sample: { story_title: 'The Night Watchman' },
+    body: [
+      { h1: 'We got your story.' },
+      { p: 'Thank you for nominating “{{story_title}}.” A real person reads every one. We can’t make them all, but if we make yours, you’ll be the first to know.' },
+    ],
+  },
+  {
+    id: 'nomination-notice',
+    name: 'New nomination (to Fjorr)',
+    when: 'The same moment, to hello@fjorr.com. Replying writes to the member',
+    kind: 'member',
+    subject: 'New story: {{story_title}}',
+    preview: 'From {{member_name}}',
+    footer: ['Sent to Fjorr when a member nominates a story at ', '.'],
+    sample: { story_title: 'The Night Watchman', story_body: 'A guard at a small museum spent thirty years protecting a painting nobody came to see. The week he retired, it turned out to be real.', member_name: 'Sam Lee', member_email: 'sam@example.com', member_number: '10482' },
+    body: [
+      { kicker: 'New nomination' },
+      { h1: '{{story_title}}' },
+      { p: '{{story_body}}' },
+      { small: 'From {{member_name}}, {{member_email}}{{#member_number}}, No. {{.}}{{/member_number}}. Reply to this email to write to them.' },
     ],
   },
   {

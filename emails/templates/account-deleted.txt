@@ -1,0 +1,8 @@
+Thank you for being here.
+
+Your account is deleted, along with your film log, notes and nominations. {{#paying}}Your paid membership is canceled, and you won’t be charged again. {{/paying}}You’re off the newsletter too. The films are still free, and you’re always welcome back.
+
+If you didn’t do this, reply and tell us.
+
+--
+You’re getting this because the account with this address was deleted at fjorr.com.

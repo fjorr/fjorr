@@ -1,0 +1,8 @@
+Here’s your way in.
+
+It works once, on any device, for the next hour. If you didn’t ask for this, you can ignore it. Nobody can sign in without this email.
+
+Enter Fjorr: {{ .RedirectTo }}?token_hash={{ .TokenHash }}&amp;type=email
+
+--
+You’re getting this because someone used this address to sign in or join at fjorr.com.

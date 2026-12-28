@@ -96,6 +96,20 @@ describe('writing an email', () => {
     assert.match(m.HtmlBody, /About Shoebox &amp; more\. Again\./);
     assert.match(m.TextBody, /About Shoebox & more\. Again\./);
   });
+  it('tells Fjorr about a story, and replies go to the member', () => {
+    const story = { story_title: 'A <i>title</i>', story_body: 'Body', member_name: 'Sam', member_email: 'sam@example.com' };
+    const m = renderEmail('nomination-notice', { ...story, member_number: '10482' }, 'sam@example.com');
+    assert.equal(m.ReplyTo, 'sam@example.com');
+    assert.equal(m.Subject, 'New story: A <i>title</i>');
+    assert.match(m.HtmlBody, /A &lt;i&gt;title/);
+    assert.match(m.TextBody, /From Sam, sam@example\.com, No\. 10482\./);
+    assert.match(renderEmail('nomination-notice', story).TextBody, /sam@example\.com\. Reply/);
+    assert.equal('ReplyTo' in renderEmail('nomination-received', story), false);
+  });
+  it('mentions billing only to someone who was paying', () => {
+    assert.match(renderEmail('account-deleted', { paying: 'yes' }).TextBody, /won’t be charged again\. You’re off/);
+    assert.match(renderEmail('account-deleted', {}).TextBody, /nominations\. You’re off/);
+  });
   it('waits until the film is out and described', () => {
     assert.ok('problem' in newFilmVars({ ...film, description: ' ' }));
     assert.ok('problem' in newFilmVars({ ...film, status: 'early' }));

@@ -86,13 +86,13 @@ export type SendResult = 'sent' | 'off' | 'already' | 'failed';
 /** Send one email, once per key. Never throws: an email must not break joining or paying. */
 export async function sendOnce(
   deps: EmailDeps,
-  email: { key: string; id: EmailId; to: string; vars: EmailVars }
+  email: { key: string; id: EmailId; to: string; vars: EmailVars; replyTo?: string }
 ): Promise<SendResult> {
   const { key, id, to } = email;
   if (!deps.token || !mayEmail(emailMode(deps.mode), to, deps.testers)) return 'off';
   let ours = false;
   try {
-    const message = { ...renderEmail(id, email.vars), To: to };
+    const message = { ...renderEmail(id, email.vars, email.replyTo), To: to };
     ours = (await claim(deps, id, [key])).has(key);
     if (!ours) return 'already';
     const res = await call<Result>(deps, '/email', message);

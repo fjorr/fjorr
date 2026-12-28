@@ -2,8 +2,10 @@
 
 import { revalidatePath } from 'next/cache';
 import { headers } from 'next/headers';
+import { after } from 'next/server';
 import { defaultLocale, locales } from '@/i18n/config';
 import { allowRate, clientIp } from '@/lib/abuse-guard';
+import { emailNomination } from '@/lib/email';
 import { createClient } from '@/lib/supabase/server';
 import { unlimitedPrompts } from '@/lib/slate';
 import { normalizePrompt, normalizeTitle } from '@/lib/slate-text';
@@ -118,6 +120,12 @@ export async function submitSlatePrompt(
     return { ok: false, code: 'error' };
   }
   const result = mapRpc(data);
-  if (result.ok) revalidateSlate();
+  if (result.ok) {
+    revalidateSlate();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    if (user) after(() => emailNomination(user.id));
+  }
   return result;
 }

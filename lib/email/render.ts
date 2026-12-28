@@ -25,10 +25,11 @@ function fill(template: string, vars: EmailVars, clean: (s: string) => string): 
     });
 }
 
-export function renderEmail(id: EmailId, vars: EmailVars) {
+export function renderEmail(id: EmailId, vars: EmailVars, replyTo?: string) {
   const t = TEMPLATES[id];
   return {
     From: `Fjorr <${FROM_ADDRESS}>`,
+    ...(replyTo ? { ReplyTo: replyTo } : {}),
     Subject: fill(t.subject, vars, (s) => s.replace(/\s+/g, ' ')),
     HtmlBody: fill(t.html, vars, escapeHtml),
     TextBody: fill(t.text, vars, (s) => s),

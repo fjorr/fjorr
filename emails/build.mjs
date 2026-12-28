@@ -37,6 +37,9 @@ function markTitle(part, wrap) {
   return part.founding ? `{{#founding}}${wrap('Founding member')}{{/founding}}` : '';
 }
 
+/** A link of our own, so mail apps don't add a blue one. */
+const boldAddress = (html) => html.replace(/\*\*(.+?)\*\*/g, `<a href="mailto:$1" style="color:${INK};font-weight:700;text-decoration:none;word-break:break-word;">$1</a>`);
+
 function partHtml(part) {
   if (part.kicker) return row(p(esc(part.kicker), `font-size:14px;line-height:1.4;font-weight:600;color:${GREY};`), 36);
   if (part.h1) return row(`<h1 class="h1 head" style="margin:0;font-family:${HEAD};font-size:30px;line-height:1.15;font-weight:800;letter-spacing:-0.03em;color:${INK};">${esc(part.h1)}</h1>`, 8);
@@ -48,7 +51,7 @@ function partHtml(part) {
   if (part.button) return row(`<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td bgcolor="${INK}" style="border-radius:999px;background:${INK};"><a href="${part.url}" style="display:inline-block;padding:14px 26px;font-family:${FONT};font-size:16px;line-height:1.2;font-weight:600;color:#FFFFFF;text-decoration:none;">${esc(part.button)}</a></td></tr></table>`, 28);
   if (part.link) return row(`<a href="${part.url}" style="font-size:17px;line-height:1.55;font-weight:600;color:${INK};text-decoration:underline;text-underline-offset:3px;">${esc(part.link)}</a>`, 16);
   if (part.small) return row(p(esc(part.small), `font-size:14px;line-height:1.55;color:${GREY};`), 20);
-  return row(p(esc(part.p), 'font-size:17px;line-height:1.6;'), 18);
+  return row(p(boldAddress(esc(part.p)), 'font-size:17px;line-height:1.6;'), 18);
 }
 
 /** The footer’s words before and after the fjorr.com link. */
@@ -69,7 +72,7 @@ function toHtml(e) {
 <meta name="supported-color-schemes" content="light only">
 <title>${esc(e.subject)}</title>
 <style>
-@font-face{font-family:'Fjorr Circular';font-style:normal;font-weight:800;src:url('${BRAND_FONT}') format('woff2')}
+@font-face{font-family:'Fjorr Circular';font-style:normal;font-weight:800;src:url('${BRAND_FONT}') format('woff2');mso-font-alt:'Arial'}
 :root{color-scheme:light only;supported-color-schemes:light only}
 body{margin:0;padding:0;-webkit-text-size-adjust:100%}
 @media (max-width:560px){.pad{padding:28px 22px 40px!important}.h1{font-size:26px!important}}
@@ -101,7 +104,7 @@ function toText(e) {
     if (x.film) return `${x.film.name ? `${x.film.name} (${x.film.runtime})\n` : ''}${x.film.teaser}${x.film.name ? '' : ` (${x.film.runtime})`}${x.film.name ? `\n${x.film.url}` : ''}`;
     if (x.poster) return x.alt;
     if (x.button || x.link) return `${x.button ?? x.link}: ${x.url}`;
-    return x.kicker ?? x.h1 ?? x.h2 ?? x.small ?? x.p;
+    return x.kicker ?? x.h1 ?? x.h2 ?? x.small ?? x.p.replaceAll('**', '');
   };
   const foot = e.kind === 'news' ? `You’re getting this because ${e.why ?? 'you subscribed at fjorr.com.'}\nUnsubscribe: {{{ pm:unsubscribe }}}\n\nFjorr\n${POSTAL_ADDRESS}` : memberFoot(e).join('fjorr.com');
   return `${e.body.map((x) => when(x, line(x))).join('\n\n')}\n\n--\n${foot}\n`;
@@ -112,6 +115,7 @@ function fill(text, sample) {
   return text
     .replace(/\{\{#(\w+)\}\}([\s\S]*?)\{\{\/\1\}\}/g, (all, k, inner) => (sample[k] ? inner.replace(/\{\{\.\}\}/g, sample[k]).replace(/\{\{\.\.\//g, '{{') : ''))
     .replace(/\{\{\{ pm:unsubscribe \}\}\}/g, '#')
+    .replace(/\{\{ \.(\w+) \}\}/g, '{{$1}}')
     .replace(/\{\{(\w+)\}\}/g, (all, k) => {
       if (!(k in sample)) throw new Error(`No sample for ${k}`);
       return esc(sample[k]);
@@ -143,7 +147,7 @@ for (const e of EMAILS) {
   const html = toHtml(e);
   writeFileSync(path.join(OUT, `${e.id}.html`), html);
   writeFileSync(path.join(OUT, `${e.id}.txt`), toText(e));
-  site[e.id] = { stream: e.kind === 'news' ? 'broadcast' : 'outbound', subject: e.subject, html, text: toText(e) };
+  if (e.kind !== 'auth') site[e.id] = { stream: e.kind === 'news' ? 'broadcast' : 'outbound', subject: e.subject, html, text: toText(e) };
   const shown = await withPictures(fill(html, e.sample));
   fill(toText(e), e.sample);
   frames.push(`<section id="${e.id}"><h2>${esc(e.name)}</h2><p>${esc(e.when)}</p><dl><dt>Subject</dt><dd>${fill(esc(e.subject), e.sample)}</dd><dt>Preview line</dt><dd>${fill(esc(e.preview), e.sample)}</dd></dl><iframe title="${esc(e.name)}" srcdoc="${esc(shown)}" onload="fit(this)" scrolling="no"></iframe></section>`);

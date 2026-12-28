@@ -1,0 +1,10 @@
+New nomination
+
+{{story_title}}
+
+{{story_body}}
+
+From {{member_name}}, {{member_email}}{{#member_number}}, No. {{.}}{{/member_number}}. Reply to this email to write to them.
+
+--
+Sent to Fjorr when a member nominates a story at fjorr.com.

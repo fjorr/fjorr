@@ -1,6 +1,9 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
+import { after } from 'next/server';
+import { newsletterIdentity } from '@/lib/abuse-guard';
+import { emailAccountDeleted } from '@/lib/email';
 import { createClient } from '@/lib/supabase/server';
 import { createServiceClient } from '@/lib/supabase/service';
 import { getOwnBureauxMembership } from '@/lib/bureaux';
@@ -165,7 +168,7 @@ export async function deleteOwnAccount(): Promise<DeleteAccountResult> {
     const admin = createServiceClient();
     const { data: membership, error: membershipError } = await admin
       .from('bureaux_memberships')
-      .select('stripe_customer_id')
+      .select('stripe_customer_id, status, comp_lifetime, source')
       .eq('user_id', user.id)
       .maybeSingle();
     if (membershipError) throw new Error(membershipError.message);
@@ -180,6 +183,20 @@ export async function deleteOwnAccount(): Promise<DeleteAccountResult> {
     if (error) {
       console.error('deleteOwnAccount failed:', error.message);
       return { ok: false, error: error.message };
+    }
+
+    const email = user.email;
+    if (email) {
+      const { error: listError } = await admin
+        .from('intel_list')
+        .delete()
+        .eq('email', newsletterIdentity(email));
+      if (listError) console.error('deleteOwnAccount newsletter:', listError.message);
+      const paying =
+        membership?.source === 'stripe' &&
+        !membership.comp_lifetime &&
+        (membership.status === 'active' || membership.status === 'past_due');
+      after(() => emailAccountDeleted(user.id, email, paying));
     }
   } catch (err: unknown) {
     console.error('deleteOwnAccount failed:', err);
