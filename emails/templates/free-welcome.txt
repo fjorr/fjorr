@@ -1,0 +1,7 @@
+{{#founding}}Founding member
+{{/founding}}Fjorr Member No. {{member_number}}
+
+Thanks for joining. Fjorr turns the stories that shaped what it means to be human into short films. Free for anyone in the world. Ad-free. Under twenty minutes, always.
+
+--
+You’re getting this because you joined Fjorr at fjorr.com.

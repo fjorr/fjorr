@@ -619,7 +619,7 @@
     "s2p1": "Qualquer pessoa pode ver filmes sem entrar. A posição para continuar, se você é visitante, fica no navegador (armazenamento local) no seu aparelho. Não sobe para um perfil de conta da Fjorr.",
     "s2p2": "Mesmo sem conta, entregar uma página e um vídeo envolve dados técnicos (abaixo). Isso é infraestrutura comum, não um dossiê de assinatura.",
     "s3Title": "Categorias de informação que coletamos",
-    "s3p1": "Informação que você fornece: e-mail da newsletter (“Intel”) se assinar ou se tornar membro; e-mail da conta quando se torna membro ou recebe um assento de cortesia; detalhes de perfil que salva (nome, bio, preferências de privacidade); indicações (propostas de história e campos ligados); mensagens que você nos envia (por exemplo para control@fjorr.com).",
+    "s3p1": "Informação que você fornece: e-mail da newsletter (“Intel”) se assinar ou se tornar membro; e-mail da conta quando se torna membro ou recebe um assento de cortesia; detalhes de perfil que salva (nome, bio, preferências de privacidade); indicações (propostas de história e campos ligados); mensagens que você nos envia (por exemplo para hello@fjorr.com).",
     "s3p2": "Dados de assinatura e pagamento: quando você paga a assinatura, a Stripe processa o pagamento. Guardamos o status da assinatura, a origem (paga ou de cortesia), o número de membro, o período de cobrança, as marcas de cancelamento no fim do período e os identificadores de cliente ou assinatura da Stripe. Não guardamos o número completo do cartão nos servidores da Fjorr.",
     "s3p3": "Atividade da conta: para membros conectados — o seu registro de filmes (os que você assistiu pelo menos até a metade, quando, e o seu lugar na ordem de espectadores, que mantemos privado), a linhagem opcional de indicação “via” se você a ligar, e os registros necessários às funções restritas a membros.",
     "s3p4": "Dados de autenticação: entrada por link mágico. A autenticação é do nosso provedor (Supabase).",
@@ -647,7 +647,7 @@
     "s11Body": "A Fjorr não se dirige a crianças menores de 13 anos (ou de 16 onde essa for a idade relevante). Não coletamos conscientemente informações pessoais de crianças. Se você acredita que uma criança nos deu informação, fale conosco e vamos apagá-la.",
     "s12Title": "Suas escolhas e direitos",
     "s12p1": "Você pode sair da newsletter pelo link nesses e-mails ou escrevendo para nós. Membros conectados podem atualizar nome e e-mail em Assinatura, na Conta. Você pode limpar o armazenamento do navegador para tirar o progresso de visitante. Você pode cancelar a assinatura nessa página (o acesso segue até o fim do período pago quando o cancelamento no fim do período se aplica) ou falando conosco.",
-    "s12p2": "Dependendo de onde você mora (incluindo Califórnia e EEE ou Reino Unido), você pode ter direito de acessar, corrigir, apagar ou exportar informações pessoais; de se opor ou restringir certo tratamento; e de retirar o consentimento quando o tratamento se baseia nele. Você também pode ter direito de recorrer de uma recusa ou de reclamar a uma autoridade. Para exercer direitos, escreva para control@fjorr.com. Vamos pedir informação suficiente para verificar o pedido. Não discriminamos você por exercer direitos de privacidade.",
+    "s12p2": "Dependendo de onde você mora (incluindo Califórnia e EEE ou Reino Unido), você pode ter direito de acessar, corrigir, apagar ou exportar informações pessoais; de se opor ou restringir certo tratamento; e de retirar o consentimento quando o tratamento se baseia nele. Você também pode ter direito de recorrer de uma recusa ou de reclamar a uma autoridade. Para exercer direitos, escreva para hello@fjorr.com. Vamos pedir informação suficiente para verificar o pedido. Não discriminamos você por exercer direitos de privacidade.",
     "s12p3": "“Não vender nem compartilhar” / publicidade direcionada: não vendemos informações pessoais e não as compartilhamos para publicidade comportamental entre contextos, no sentido comum da lei da Califórnia. Se isso mudar, atualizaremos este aviso e ofereceremos uma forma de recusa.",
     "s13Title": "O que não fazemos",
     "s13Item1": "Vender ou alugar informações pessoais",
@@ -689,7 +689,7 @@
     "s9Title": "Avisos e responsabilidade",
     "s9Body": "A Fjorr é oferecida “como está”. Não prometemos um serviço ininterrupto ou sem erro. Na medida máxima que a lei permite, a Fjorr e sua gente não respondem por danos indiretos, incidentais ou consequentes do seu uso do site ou da assinatura. Nada aqui limita direitos que a lei não permite limitar.",
     "s10Title": "Mudanças e contato",
-    "s10Body": "Podemos atualizar esta folha de termos; a data no topo muda quando fizermos isso. Continuar usando o site depois de uma atualização significa que você aceita a folha revisada. Perguntas: control@fjorr.com. Os detalhes de privacidade estão no aviso de privacidade."
+    "s10Body": "Podemos atualizar esta folha de termos; a data no topo muda quando fizermos isso. Continuar usando o site depois de uma atualização significa que você aceita a folha revisada. Perguntas: hello@fjorr.com. Os detalhes de privacidade estão no aviso de privacidade."
   },
   "Footer": {
     "blurb": "O Fjorr é o lar de curtas-metragens cinematográficos sobre as maiores histórias do mundo.",
@@ -1109,7 +1109,7 @@
     "joinPaidLogin": "Log in",
     "joinResend": "Didn't receive it? Resend link.",
     "joinContinueGoogle": "Continue with Google",
-    "joinSupport": "Still stuck? Write control@fjorr.com",
+    "joinSupport": "Still stuck? Write hello@fjorr.com",
     "subhead": "Members fund the work.",
     "learnMore": "What we're building",
     "joinHeadline": "Torne-se membro.",

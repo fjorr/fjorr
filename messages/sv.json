@@ -619,7 +619,7 @@
     "s2p1": "Vem som helst kan se filmer utan att logga in. Fortsättningsposition för gäster lagras i din webbläsare (lokal lagring) på din enhet. Den laddas inte upp till en Fjorr-profil.",
     "s2p2": "Även utan konto innebär en sida och en videoström tekniska data (nedan). Det är vanlig infrastruktur, inte en medlemsakt.",
     "s3Title": "Kategorier av uppgifter vi samlar in",
-    "s3p1": "Uppgifter du lämnar: nyhetsbrevets (”Intel”) mejl om du prenumererar eller blir medlem; kontots mejl när du blir medlem eller får ett gratissäte; profildetaljer du sparar (namn, bio, integritetsval); nomineringar (berättelseförslag och tillhörande fält); meddelanden du skickar oss (till exempel till control@fjorr.com).",
+    "s3p1": "Uppgifter du lämnar: nyhetsbrevets (”Intel”) mejl om du prenumererar eller blir medlem; kontots mejl när du blir medlem eller får ett gratissäte; profildetaljer du sparar (namn, bio, integritetsval); nomineringar (berättelseförslag och tillhörande fält); meddelanden du skickar oss (till exempel till hello@fjorr.com).",
     "s3p2": "Medlems- och betalningsdata: när du betalar medlemskapet hanterar Stripe betalningen. Vi behåller medlemsstatus, källa (betald eller gratis), medlemsnummer, faktureringsperiod, markeringar för uppsägning vid periodens slut och Stripes kund- eller prenumerations-id. Vi lagrar inte ditt fulla kortnummer på Fjorrs servrar.",
     "s3p3": "Kontoaktivitet: för inloggade medlemmar — din filmlogg (filmer du sett minst hälften av, när, och din plats i tittarordningen, som vi håller privat), den valfria hänvisningslinjen ”via” om du slår på den, och poster som behövs för medlemsfunktioner.",
     "s3p4": "Autentiseringsdata: inloggning med magisk länk. Autentisering sköts av vår leverantör (Supabase).",
@@ -647,7 +647,7 @@
     "s11Body": "Fjorr riktar sig inte till barn under 13 (eller under 16 där det är den relevanta åldern). Vi samlar inte medvetet in personuppgifter från barn. Om du tror att ett barn har gett oss uppgifter, kontakta oss så raderar vi dem.",
     "s12Title": "Dina val och rättigheter",
     "s12p1": "Du kan avsluta nyhetsbrevet via länken i de mejlen eller genom att skriva till oss. Inloggade medlemmar kan uppdatera namn och mejl från Medlemskap i Kontot. Du kan rensa webbläsarlagring för att ta bort gästens tittarframsteg. Du kan säga upp medlemskapet på den sidan (åtkomsten fortsätter genom den betalda perioden när uppsägning vid periodens slut gäller) eller genom att kontakta oss.",
-    "s12p2": "Beroende på var du bor (inklusive Kalifornien och EES eller Storbritannien) kan du ha rätt att få tillgång till, rätta, radera eller exportera personuppgifter; att invända mot eller begränsa viss behandling; och att ta tillbaka samtycke när behandlingen vilar på det. Du kan också ha rätt att överklaga ett avslag eller klaga hos en tillsynsmyndighet. För att utöva rättigheter, mejla control@fjorr.com. Vi ber om tillräckligt för att verifiera begäran. Vi diskriminerar dig inte för att du utövar integritetsrättigheter.",
+    "s12p2": "Beroende på var du bor (inklusive Kalifornien och EES eller Storbritannien) kan du ha rätt att få tillgång till, rätta, radera eller exportera personuppgifter; att invända mot eller begränsa viss behandling; och att ta tillbaka samtycke när behandlingen vilar på det. Du kan också ha rätt att överklaga ett avslag eller klaga hos en tillsynsmyndighet. För att utöva rättigheter, mejla hello@fjorr.com. Vi ber om tillräckligt för att verifiera begäran. Vi diskriminerar dig inte för att du utövar integritetsrättigheter.",
     "s12p3": "”Sälj eller dela inte” / riktad reklam: vi säljer inte personuppgifter och delar dem inte för beteendebaserad reklam över kontexter, i den vanliga betydelsen i kalifornisk lag. Om det ändras uppdaterar vi det här meddelandet och ger ett sätt att välja bort.",
     "s13Title": "Vad vi inte gör",
     "s13Item1": "Sälja eller hyra ut personuppgifter",
@@ -689,7 +689,7 @@
     "s9Title": "Friskrivningar och ansvar",
     "s9Body": "Fjorr tillhandahålls ”i befintligt skick”. Vi lovar inte oavbruten eller felfri tjänst. I den utsträckning lagen tillåter ansvarar Fjorr och dess människor inte för indirekta, tillfälliga eller följdskador som uppstår av din användning av sajten eller medlemskapet. Inget här begränsar rättigheter som inte får begränsas i lag.",
     "s10Title": "Ändringar och kontakt",
-    "s10Body": "Vi kan uppdatera det här villkorsbladet; datumet högst upp ändras när vi gör det. Fortsatt användning efter en uppdatering betyder att du godtar det reviderade bladet. Frågor: control@fjorr.com. Integritetsdetaljer finns i integritetsmeddelandet."
+    "s10Body": "Vi kan uppdatera det här villkorsbladet; datumet högst upp ändras när vi gör det. Fortsatt användning efter en uppdatering betyder att du godtar det reviderade bladet. Frågor: hello@fjorr.com. Integritetsdetaljer finns i integritetsmeddelandet."
   },
   "Footer": {
     "blurb": "Fjorr är hem för filmiska kortfilmer om världens största historier.",
@@ -1109,7 +1109,7 @@
     "joinPaidLogin": "Log in",
     "joinResend": "Didn't receive it? Resend link.",
     "joinContinueGoogle": "Continue with Google",
-    "joinSupport": "Still stuck? Write control@fjorr.com",
+    "joinSupport": "Still stuck? Write hello@fjorr.com",
     "subhead": "Members fund the work.",
     "learnMore": "What we're building",
     "joinHeadline": "Bli medlem.",

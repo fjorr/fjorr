@@ -1,0 +1,11 @@
+{{#founding}}Founding member · {{/founding}}Supporter
+Fjorr Member No. {{member_number}}
+
+Thank you. You’re now helping turn the world’s greatest stories into short films. Because of you, they stay ad-free, and free for anyone in the world. You’ll see new films before they’re public. You can also nominate the stories we should tell next.
+
+Open your account: https://www.fjorr.com/account
+
+{{#renews_on}}{{../price}} a month. Renews automatically on {{.}}. Cancel anytime from your account. {{/renews_on}}Questions? Just reply.
+
+--
+You’re getting this because you became a paid member at fjorr.com.

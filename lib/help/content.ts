@@ -225,7 +225,7 @@ article({
       "Partnership, press, or something worth making — we're here for it. Email reaches a real person.",
     ],
     actions: both([
-      { href: 'clipboard:control@fjorr.com', label: 'Write in' },
+      { href: 'clipboard:hello@fjorr.com', label: 'Write in' },
     ]),
   }),
 article({

@@ -1,10 +1,12 @@
 import 'server-only';
 
 import { cache } from 'react';
+import { after } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { createServiceClient } from '@/lib/supabase/service';
 import { getStripe } from '@/lib/stripe';
 import { newsletterIdentity } from '@/lib/abuse-guard';
+import { emailFreeWelcome, emailGiftWelcome } from '@/lib/email';
 import {
   isBureauxActive,
   isBureauxMembershipActive,
@@ -245,6 +247,7 @@ export async function grantFreeMembership(
       console.error('free member newsletter failed:', listError.message);
     }
   }
+  if (number) after(() => emailFreeWelcome(userId));
   return number;
 }
 
@@ -429,6 +432,7 @@ export async function activateGiftMembership(input: {
   );
   if (error) throw new Error(error.message);
   await ensureBureauxNumber(input.userId);
+  after(() => emailGiftWelcome(input.userId, periodEnd));
 }
 
 /**

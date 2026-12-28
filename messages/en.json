@@ -619,7 +619,7 @@
     "s2p1": "Anyone can watch films without signing in. Continue-watching / resume position for guests is stored in your browser (local storage) on your device. It is not uploaded to a Fjorr account profile.",
     "s2p2": "Even without an account, delivering a webpage and a video stream still involves technical data (see below). That is ordinary infrastructure — not a membership dossier.",
     "s3Title": "Categories of information we collect",
-    "s3p1": "Information you provide: newsletter (“Intel”) email if you subscribe or become a member; account email when you become a member or receive a complimentary seat; profile details you save (display name, bio, privacy preferences); nominations (story pitches and related fields); messages you send us (e.g. to control@fjorr.com).",
+    "s3p1": "Information you provide: newsletter (“Intel”) email if you subscribe or become a member; account email when you become a member or receive a complimentary seat; profile details you save (display name, bio, privacy preferences); nominations (story pitches and related fields); messages you send us (e.g. to hello@fjorr.com).",
     "s3p2": "Membership and payment data: when you pay for membership, Stripe processes the payment. We retain membership status, source (paid or complimentary), member number, billing period, cancel-at-period-end flags, and Stripe customer / subscription identifiers. We do not store your full card number on Fjorr servers.",
     "s3p3": "Account activity: for signed-in members — your film log (the films you’ve watched at least half of, when, and your place in each film’s watch order, which we keep private), optional referral “via” lineage when you enable it, and records needed to run gated member features.",
     "s3p4": "Authentication data: magic-link sign-in. Auth is handled by our auth provider (Supabase).",
@@ -647,7 +647,7 @@
     "s11Body": "Fjorr is not directed at children under 13 (or under 16 where that is the relevant age). We do not knowingly collect personal information from children. If you believe a child has provided us information, contact us and we will delete it.",
     "s12Title": "Your choices and rights",
     "s12p1": "You can unsubscribe from the newsletter using the link in those emails or by writing us. Signed-in members can update their name and email from Membership in Account. You can clear browser storage to remove guest watch progress. You can cancel your membership from Membership in Account (access continues through the paid period when cancel-at-period-end applies) or by contacting us.",
-    "s12p2": "Depending on where you live (including California and the EEA/UK), you may have rights to access, correct, delete, or export personal information; to object to or restrict certain processing; and to withdraw consent where processing is based on consent. You may also have the right to appeal a refusal or to complain to a supervisory authority. To exercise rights, email control@fjorr.com. We will ask for enough information to verify the request. We do not discriminate against you for exercising privacy rights.",
+    "s12p2": "Depending on where you live (including California and the EEA/UK), you may have rights to access, correct, delete, or export personal information; to object to or restrict certain processing; and to withdraw consent where processing is based on consent. You may also have the right to appeal a refusal or to complain to a supervisory authority. To exercise rights, email hello@fjorr.com. We will ask for enough information to verify the request. We do not discriminate against you for exercising privacy rights.",
     "s12p3": "“Do not sell or share” / targeted advertising: we do not sell personal information and we do not share it for cross-context behavioral advertising as those terms are commonly used under California law. If that ever changes, we will update this notice and provide an opt-out.",
     "s13Title": "What we do not do",
     "s13Item1": "Sell or rent personal information",
@@ -689,7 +689,7 @@
     "s9Title": "Disclaimers and liability",
     "s9Body": "Fjorr is provided “as is.” We don’t promise uninterrupted or error-free service. To the fullest extent the law allows, Fjorr and its people aren’t liable for indirect, incidental, or consequential damages arising from your use of the site or membership. Nothing here limits rights that can’t be limited by law.",
     "s10Title": "Changes and contact",
-    "s10Body": "We may update this Terms Sheet; the date at the top will change when we do. Continued use after an update means you accept the revised sheet. Questions: control@fjorr.com. Privacy details are in the Privacy Notice."
+    "s10Body": "We may update this Terms Sheet; the date at the top will change when we do. Continued use after an update means you accept the revised sheet. Questions: hello@fjorr.com. Privacy details are in the Privacy Notice."
   },
   "Footer": {
     "blurb": "Fjorr is home to short cinematic films about the world's greatest stories.",
@@ -1150,7 +1150,7 @@
     "joinPaidLogin": "Log in",
     "joinResend": "Didn't receive it? Resend link.",
     "joinContinueGoogle": "Continue with Google",
-    "joinSupport": "Still stuck? Write control@fjorr.com",
+    "joinSupport": "Still stuck? Write hello@fjorr.com",
     "subhead": "Members fund the work.",
     "learnMore": "What we're building",
     "joinHeadline": "Become a member.",

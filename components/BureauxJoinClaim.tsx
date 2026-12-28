@@ -181,7 +181,7 @@ export default function BureauxJoinClaim({
       </button>
       {status === 'error' ? (
         <a
-          href="mailto:control@fjorr.com"
+          href="mailto:hello@fjorr.com"
           className="mt-3 font-sans text-[15px] font-medium text-black/45 underline underline-offset-2 transition-colors hover:text-[#0B0B0C]"
         >
           {t('joinSupport')}

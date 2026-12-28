@@ -12,6 +12,12 @@ test('another key or time is refused', () => {
   assert.equal(isSignedRefresh('other', at, good, now), false);
   assert.equal(isSignedRefresh('key', String(now + 1), good, now), false);
 });
+test('a signature for one thing doesn’t work for another', () => {
+  const send = signRefresh('key', at, 'fjorr-new-film:send:shoebox');
+  assert.equal(isSignedRefresh('key', at, send, now, 'fjorr-new-film:send:shoebox'), true);
+  assert.equal(isSignedRefresh('key', at, send, now, 'fjorr-new-film:send:moonshot'), false);
+  assert.equal(isSignedRefresh('key', at, good, now, 'fjorr-new-film:send:shoebox'), false);
+});
 test('missing parts are refused', () => {
   assert.equal(isSignedRefresh(undefined, at, good, now), false);
   assert.equal(isSignedRefresh('key', null, good, now), false);

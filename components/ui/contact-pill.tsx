@@ -13,7 +13,7 @@ interface ContactPillProps {
 }
 
 export const ContactPill: React.FC<ContactPillProps> = ({
-  email = 'control@fjorr.com',
+  email = 'hello@fjorr.com',
   className = '',
   label,
   compact = false,

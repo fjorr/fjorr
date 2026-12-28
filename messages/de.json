@@ -619,7 +619,7 @@
     "s2p1": "Jeder kann Filme schauen, ohne sich anzumelden. Die Fortsetzungsposition für Gäste liegt im Browser (lokaler Speicher) auf deinem Gerät. Sie wird nicht in ein Fjorr-Kontoprofil hochgeladen.",
     "s2p2": "Auch ohne Konto braucht eine Seite und ein Videostream technische Daten (siehe unten). Das ist gewöhnliche Infrastruktur, kein Mitgliedsdossier.",
     "s3Title": "Kategorien von Daten, die wir erheben",
-    "s3p1": "Daten, die du gibst: Newsletter-E-Mail („Intel“), wenn du ihn abonnierst oder Mitglied wirst; Konto-E-Mail, wenn du Mitglied wirst oder einen Freisitz erhältst; Profildaten, die du speicherst (Name, Bio, Datenschutzeinstellungen); Nominierungen (Story-Vorschläge und zugehörige Felder); Nachrichten an uns (z. B. an control@fjorr.com).",
+    "s3p1": "Daten, die du gibst: Newsletter-E-Mail („Intel“), wenn du ihn abonnierst oder Mitglied wirst; Konto-E-Mail, wenn du Mitglied wirst oder einen Freisitz erhältst; Profildaten, die du speicherst (Name, Bio, Datenschutzeinstellungen); Nominierungen (Story-Vorschläge und zugehörige Felder); Nachrichten an uns (z. B. an hello@fjorr.com).",
     "s3p2": "Mitgliedschafts- und Zahlungsdaten: Wenn du die Mitgliedschaft bezahlst, verarbeitet Stripe die Zahlung. Wir behalten Mitgliedsstatus, Herkunft (bezahlt oder frei), Mitgliedsnummer, Abrechnungszeitraum, Kennzeichen für Kündigung zum Periodenende und Stripe-Kunden- bzw. Abo-Kennungen. Die volle Kartennummer speichern wir nicht auf Fjorr-Servern.",
     "s3p3": "Kontoaktivität: für angemeldete Mitglieder — dein Filmlogbuch (Filme, die du mindestens zur Hälfte gesehen hast, wann, und dein Platz in der Reihenfolge der Zuschauer, den wir nicht zeigen), die optionale Empfehlungslinie „via“, wenn du sie einschaltest, und Aufzeichnungen, die für geschützte Mitgliederfunktionen nötig sind.",
     "s3p4": "Authentifizierungsdaten: Anmeldung per Magic-Link. Die Auth läuft über unseren Anbieter (Supabase).",
@@ -647,7 +647,7 @@
     "s11Body": "Fjorr richtet sich nicht an Kinder unter 13 (oder unter 16, wo das das maßgebliche Alter ist). Wir erheben wissentlich keine personenbezogenen Daten von Kindern. Wenn du glaubst, ein Kind habe uns Daten gegeben, schreib uns, und wir löschen sie.",
     "s12Title": "Deine Wahl und deine Rechte",
     "s12p1": "Du kannst den Newsletter über den Link in diesen E-Mails abbestellen oder uns schreiben. Angemeldete Mitglieder können Name und E-Mail unter Mitgliedschaft im Konto ändern. Du kannst den Browserspeicher leeren, um den Gast-Fortschritt zu entfernen. Du kannst die Mitgliedschaft im Konto unter Mitgliedschaft kündigen (der Zugang läuft bis zum Ende der bezahlten Periode, wenn die Kündigung zum Periodenende gilt) oder uns kontaktieren.",
-    "s12p2": "Je nachdem, wo du lebst (einschließlich Kalifornien und EWR oder Vereinigtes Königreich), kannst du Rechte auf Auskunft, Berichtigung, Löschung oder Export haben; bestimmten Verarbeitungen widersprechen oder sie einschränken; und eine Einwilligung widerrufen, wo die Verarbeitung darauf beruht. Du kannst auch das Recht haben, eine Ablehnung anzufechten oder dich bei einer Aufsichtsbehörde zu beschweren. Zur Ausübung schreib an control@fjorr.com. Wir bitten um genug Angaben, um die Anfrage zu prüfen. Wir benachteiligen dich nicht, weil du Datenschutzrechte ausübst.",
+    "s12p2": "Je nachdem, wo du lebst (einschließlich Kalifornien und EWR oder Vereinigtes Königreich), kannst du Rechte auf Auskunft, Berichtigung, Löschung oder Export haben; bestimmten Verarbeitungen widersprechen oder sie einschränken; und eine Einwilligung widerrufen, wo die Verarbeitung darauf beruht. Du kannst auch das Recht haben, eine Ablehnung anzufechten oder dich bei einer Aufsichtsbehörde zu beschweren. Zur Ausübung schreib an hello@fjorr.com. Wir bitten um genug Angaben, um die Anfrage zu prüfen. Wir benachteiligen dich nicht, weil du Datenschutzrechte ausübst.",
     "s12p3": "„Nicht verkaufen oder teilen“ / zielgerichtete Werbung: Wir verkaufen keine personenbezogenen Daten und teilen sie nicht für kontextübergreifende verhaltensbezogene Werbung im üblichen Sinn des kalifornischen Rechts. Wenn sich das ändert, aktualisieren wir diesen Hinweis und bieten eine Abwahl.",
     "s13Title": "Was wir nicht tun",
     "s13Item1": "Personenbezogene Daten verkaufen oder vermieten",
@@ -689,7 +689,7 @@
     "s9Title": "Hinweise und Haftung",
     "s9Body": "Fjorr wird „wie besehen“ bereitgestellt. Wir versprechen keinen ununterbrochenen oder fehlerfreien Dienst. Soweit das Recht es zulässt, haften Fjorr und seine Leute nicht für indirekte, zufällige oder Folgeschäden aus deiner Nutzung der Seite oder der Mitgliedschaft. Nichts hier beschränkt Rechte, die sich nicht beschränken lassen.",
     "s10Title": "Änderungen und Kontakt",
-    "s10Body": "Wir können dieses Bedingungsblatt aktualisieren; das Datum oben ändert sich dann. Weitere Nutzung nach einer Aktualisierung heißt, du akzeptierst das überarbeitete Blatt. Fragen: control@fjorr.com. Datenschutz steht im Datenschutzhinweis."
+    "s10Body": "Wir können dieses Bedingungsblatt aktualisieren; das Datum oben ändert sich dann. Weitere Nutzung nach einer Aktualisierung heißt, du akzeptierst das überarbeitete Blatt. Fragen: hello@fjorr.com. Datenschutz steht im Datenschutzhinweis."
   },
   "Footer": {
     "blurb": "Fjorr ist die Heimat filmischer Kurzfilme über die größten Geschichten der Welt.",
@@ -1109,7 +1109,7 @@
     "joinPaidLogin": "Log in",
     "joinResend": "Didn't receive it? Resend link.",
     "joinContinueGoogle": "Continue with Google",
-    "joinSupport": "Still stuck? Write control@fjorr.com",
+    "joinSupport": "Still stuck? Write hello@fjorr.com",
     "subhead": "Members fund the work.",
     "learnMore": "What we're building",
     "joinHeadline": "Mitglied werden.",

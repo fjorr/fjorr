@@ -112,10 +112,10 @@ export default async function PrivacyPage({ params }: LocaleParams) {
       paragraphs: [t('s16Body')],
       after: (
         <a
-          href="mailto:control@fjorr.com"
+          href="mailto:hello@fjorr.com"
           className="text-[#0B0B0C] underline decoration-black/25 underline-offset-4 transition-colors hover:decoration-black/55"
         >
-          control@fjorr.com
+          hello@fjorr.com
         </a>
       ),
     },

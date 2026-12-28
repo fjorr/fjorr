@@ -7,6 +7,7 @@ import {
   upsertBureauxMembership,
 } from '@/lib/bureaux';
 import { markBureauxGiftPaid } from '@/lib/bureaux-gift';
+import { emailMembershipChange } from '@/lib/email';
 
 export const runtime = 'nodejs';
 
@@ -54,14 +55,16 @@ async function syncSubscription(
   }
 
   const status = mapStripeSubscriptionStatus(sub.status);
+  const periodEnd = periodEndFromSubscription(sub);
   await upsertBureauxMembership({
     userId,
     stripeCustomerId: customerId || null,
     stripeSubscriptionId: sub.id,
     status,
-    currentPeriodEnd: periodEndFromSubscription(sub),
+    currentPeriodEnd: periodEnd,
     cancelAtPeriodEnd: Boolean(sub.cancel_at_period_end),
   });
+  await emailMembershipChange(userId, sub, periodEnd);
 }
 
 export async function POST(req: Request) {

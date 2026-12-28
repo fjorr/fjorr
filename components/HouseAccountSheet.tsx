@@ -45,6 +45,7 @@ export default function HouseAccountSheet({
 }) {
   const t = useTranslations('Account');
   const tNav = useTranslations('Nav');
+  const tJoin = useTranslations('Join');
   const pathname = usePathname() || '';
   const router = useRouter();
   const { displayName, bureauxNumber, bureauxMember, supporter, founding } = useAuthPresence();
@@ -97,9 +98,11 @@ export default function HouseAccountSheet({
             <p className="m-0 h-12" aria-hidden />
           )}
 
-          {isMember && founding ? (
+          {isMember && (founding || supporter) ? (
             <p className="m-0 mt-3 font-sans text-[13px] font-medium tracking-tight text-black/45">
-              {t('foundingMember')}
+              {[founding && t('foundingMember'), supporter && tJoin('supporter')]
+                .filter(Boolean)
+                .join(' · ')}
             </p>
           ) : null}
 

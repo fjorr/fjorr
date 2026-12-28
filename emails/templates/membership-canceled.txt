@@ -1,0 +1,12 @@
+Thank you for your support.
+
+You helped turn the world’s greatest stories into short films, and kept them free for anyone in the world. We’re grateful you were part of it. Your paid membership is canceled, and you won’t be charged again. You’ll still see new films early until {{ends_on}}. After that, you’re still a member, free, and No. {{member_number}} stays yours.
+
+Would you tell us why you canceled? Just reply to this email. Even one sentence helps us make Fjorr better.
+
+Keep my membership: https://www.fjorr.com/account/membership
+
+You can change your mind any time before {{ends_on}}.
+
+--
+You’re getting this because you became a member at fjorr.com.

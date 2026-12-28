@@ -619,7 +619,7 @@
     "s2p1": "Tout le monde peut regarder des films sans se connecter. La reprise pour les invités est stockée dans votre navigateur (stockage local), sur votre appareil. Elle n’est pas envoyée vers un profil de compte Fjorr.",
     "s2p2": "Même sans compte, livrer une page et un flux vidéo implique des données techniques (voir plus bas). C’est de l’infrastructure ordinaire, pas un dossier d’adhésion.",
     "s3Title": "Catégories d’informations que nous collectons",
-    "s3p1": "Informations que vous fournissez : e-mail de la lettre (« Intel ») si vous vous abonnez ou devenez membre ; e-mail de compte quand vous devenez membre ou recevez un siège de courtoisie ; détails de profil que vous enregistrez (nom, bio, préférences de confidentialité) ; nominations (propositions d’histoires et champs liés) ; messages que vous nous envoyez (par exemple à control@fjorr.com).",
+    "s3p1": "Informations que vous fournissez : e-mail de la lettre (« Intel ») si vous vous abonnez ou devenez membre ; e-mail de compte quand vous devenez membre ou recevez un siège de courtoisie ; détails de profil que vous enregistrez (nom, bio, préférences de confidentialité) ; nominations (propositions d’histoires et champs liés) ; messages que vous nous envoyez (par exemple à hello@fjorr.com).",
     "s3p2": "Données d’adhésion et de paiement : quand vous payez l’adhésion, Stripe traite le paiement. Nous conservons le statut d’adhésion, la source (payée ou de courtoisie), le numéro de membre, la période de facturation, les indicateurs d’annulation en fin de période, et les identifiants client ou abonnement Stripe. Nous ne stockons pas le numéro complet de votre carte sur les serveurs de Fjorr.",
     "s3p3": "Activité du compte : pour les membres connectés — votre journal de films (les films vus au moins à moitié, la date, et votre place dans l’ordre des spectateurs, que nous gardons privée), la lignée de parrainage « via » si vous l’activez, et les enregistrements nécessaires aux fonctions réservées aux membres.",
     "s3p4": "Données d’authentification : connexion par lien magique. L’authentification est assurée par notre fournisseur (Supabase).",
@@ -647,7 +647,7 @@
     "s11Body": "Fjorr ne s’adresse pas aux enfants de moins de 13 ans (ou de moins de 16 ans là où c’est l’âge pertinent). Nous ne collectons pas sciemment d’informations personnelles d’enfants. Si vous pensez qu’un enfant nous en a fourni, contactez-nous et nous les supprimerons.",
     "s12Title": "Vos choix et vos droits",
     "s12p1": "Vous pouvez vous désabonner de la lettre via le lien dans ces e-mails ou en nous écrivant. Les membres connectés peuvent mettre à jour leur nom et leur e-mail depuis Adhésion, dans Compte. Vous pouvez vider le stockage du navigateur pour retirer la progression d’invité. Vous pouvez annuler l’adhésion depuis la page Adhésion (l’accès continue jusqu’à la fin de la période payée lorsque l’annulation en fin de période s’applique) ou en nous contactant.",
-    "s12p2": "Selon l’endroit où vous vivez (y compris la Californie et l’EEE ou le Royaume-Uni), vous pouvez avoir le droit d’accéder à vos informations, de les corriger, de les supprimer ou de les exporter ; de vous opposer à certains traitements ou de les limiter ; et de retirer votre consentement lorsque le traitement repose dessus. Vous pouvez aussi avoir le droit de contester un refus ou de saisir une autorité de contrôle. Pour exercer ces droits, écrivez à control@fjorr.com. Nous demanderons assez d’informations pour vérifier la demande. Nous ne vous discriminons pas pour l’exercice de droits à la vie privée.",
+    "s12p2": "Selon l’endroit où vous vivez (y compris la Californie et l’EEE ou le Royaume-Uni), vous pouvez avoir le droit d’accéder à vos informations, de les corriger, de les supprimer ou de les exporter ; de vous opposer à certains traitements ou de les limiter ; et de retirer votre consentement lorsque le traitement repose dessus. Vous pouvez aussi avoir le droit de contester un refus ou de saisir une autorité de contrôle. Pour exercer ces droits, écrivez à hello@fjorr.com. Nous demanderons assez d’informations pour vérifier la demande. Nous ne vous discriminons pas pour l’exercice de droits à la vie privée.",
     "s12p3": "« Ne pas vendre ni partager » / publicité ciblée : nous ne vendons pas d’informations personnelles et nous ne les partageons pas pour de la publicité comportementale inter-contextes, au sens courant du droit californien. Si cela changeait, nous mettrions cet avis à jour et fournirions un moyen de refus.",
     "s13Title": "Ce que nous ne faisons pas",
     "s13Item1": "Vendre ou louer des informations personnelles",
@@ -689,7 +689,7 @@
     "s9Title": "Avertissements et responsabilité",
     "s9Body": "Fjorr est fourni « en l’état ». Nous ne promettons pas un service ininterrompu ou sans erreur. Dans toute la mesure permise par la loi, Fjorr et ses personnes ne sont pas responsables des dommages indirects, accessoires ou consécutifs nés de votre usage du site ou de l’adhésion. Rien ici ne limite des droits que la loi interdit de limiter.",
     "s10Title": "Modifications et contact",
-    "s10Body": "Nous pouvons mettre à jour cette feuille des conditions ; la date en haut changera quand nous le ferons. Continuer à utiliser le site après une mise à jour signifie que vous acceptez la feuille révisée. Questions : control@fjorr.com. Les détails de confidentialité sont dans l’avis de confidentialité."
+    "s10Body": "Nous pouvons mettre à jour cette feuille des conditions ; la date en haut changera quand nous le ferons. Continuer à utiliser le site après une mise à jour signifie que vous acceptez la feuille révisée. Questions : hello@fjorr.com. Les détails de confidentialité sont dans l’avis de confidentialité."
   },
   "Footer": {
     "blurb": "Fjorr accueille des courts métrages cinématographiques sur les plus grandes histoires du monde.",
@@ -1109,7 +1109,7 @@
     "joinPaidLogin": "Log in",
     "joinResend": "Didn't receive it? Resend link.",
     "joinContinueGoogle": "Continue with Google",
-    "joinSupport": "Still stuck? Write control@fjorr.com",
+    "joinSupport": "Still stuck? Write hello@fjorr.com",
     "subhead": "Members fund the work.",
     "learnMore": "What we're building",
     "joinHeadline": "Devenir membre.",

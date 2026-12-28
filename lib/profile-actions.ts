@@ -185,7 +185,7 @@ export async function deleteOwnAccount(): Promise<DeleteAccountResult> {
     console.error('deleteOwnAccount failed:', err);
     return {
       ok: false,
-      error: 'Could not delete your account. Try again, or write control@fjorr.com.',
+      error: 'Could not delete your account. Try again, or write hello@fjorr.com.',
     };
   }
 

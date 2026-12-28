@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import { useTranslations } from 'next-intl';
 
-const FALLBACK_EMAIL = 'control@fjorr.com';
+const FALLBACK_EMAIL = 'hello@fjorr.com';
 
 const hatchStyle: React.CSSProperties = {
   backgroundColor: 'color-mix(in srgb, var(--page-fg) 6%, transparent)',

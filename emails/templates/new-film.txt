@@ -1,0 +1,16 @@
+New film · {{film_runtime}}
+
+{{film_name}}
+
+{{film_description}}
+
+Watch the film: {{film_url}}
+
+Know someone who’d love it? Forward this.
+
+--
+You’re getting this because you subscribed or joined at fjorr.com.
+Unsubscribe: {{{ pm:unsubscribe }}}
+
+Fjorr
+35 Miller Ave Unit #748, Mill Valley, CA 94941

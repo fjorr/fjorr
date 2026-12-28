@@ -1,7 +1,9 @@
 'use server';
 
 import { headers } from 'next/headers';
-import { createPublicClient } from '@/lib/supabase/public';
+import { after } from 'next/server';
+import { emailNewsletterWelcome, rejoinNewsletter } from '@/lib/email';
+import { createServiceClient } from '@/lib/supabase/service';
 import {
   allowRate,
   clientIp,
@@ -57,9 +59,9 @@ export async function subscribeToNewsletter(
   }
 
   try {
-    const supabase = createPublicClient();
+    const supabase = createServiceClient();
 
-    // Visitors can add to the list but not read it, so the table's unique email catches repeats.
+    // Only the server writes to the list. The table's unique email catches repeats.
     const { error: insertError } = await supabase.from('intel_list').insert([
       {
         email: identity,
@@ -73,6 +75,8 @@ export async function subscribeToNewsletter(
       console.error('Supabase Insertion Rejection Error Details:', insertError.message);
       return { status: 'error', message: 'somethingWrong' };
     }
+
+    after(() => (insertError ? rejoinNewsletter(identity) : emailNewsletterWelcome(identity)));
 
     return { status: 'success', message: 'welcome' };
   } catch (error) {
