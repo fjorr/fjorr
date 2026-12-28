@@ -103,6 +103,11 @@
     "home": "Home",
     "search": "Search"
   },
+  "Crash": {
+    "title": "CUT!",
+    "body": "Something broke on our end.",
+    "retry": "Try again"
+  },
   "Search": {
     "placeholder": "Search",
     "film": "Film",

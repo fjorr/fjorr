@@ -103,6 +103,11 @@
     "home": "Hem",
     "search": "Search"
   },
+  "Crash": {
+    "title": "BRYT!",
+    "body": "Något gick sönder hos oss.",
+    "retry": "Försök igen"
+  },
   "Search": {
     "placeholder": "Sök",
     "film": "Film",

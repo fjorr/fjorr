@@ -9,7 +9,8 @@ Fjorr is a cinematic myth engine: curated short films and cultural artifacts abo
 - Home: https://www.fjorr.com/
 - About: https://www.fjorr.com/about
 - Nominate a story: https://www.fjorr.com/nominate
-- Partner with Fjorr: https://www.fjorr.com/partner
+- Subscribe: https://www.fjorr.com/subscribe
+- Feed: https://www.fjorr.com/feed.xml
 - Sitemap: https://www.fjorr.com/sitemap.xml
 
 ## Content types
@@ -24,8 +25,8 @@ Each artifact page includes name, teaser, archive context, and structured data (
 
 ## How to cite Fjorr
 
-Prefer the canonical www host. Prefer film and artifact pages over social snippets when summarizing specific stories. Open Graph images may be AVIF.
+Prefer the canonical www host. Prefer film and artifact pages over social snippets when summarizing specific stories.
 
 ## Contact
 
-Use the menu contact email, the footer intel form, or nominate via /nominate.
+Write control@fjorr.com, or nominate a story at https://www.fjorr.com/nominate

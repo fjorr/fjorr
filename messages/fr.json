@@ -103,6 +103,11 @@
     "home": "Accueil",
     "search": "Search"
   },
+  "Crash": {
+    "title": "COUPEZ !",
+    "body": "Un problème est survenu de notre côté.",
+    "retry": "Réessayer"
+  },
   "Search": {
     "placeholder": "Rechercher",
     "film": "Film",

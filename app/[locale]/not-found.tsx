@@ -9,7 +9,7 @@ export default function NotFound() {
   const t = useTranslations('NotFound');
 
   return (
-    <div className="flex min-h-dvh flex-col bg-white text-[#0B0B0C]">
+    <div className="flex min-h-dvh flex-col bg-white text-[#0B0B0C] [--page-bg-color:#ffffff]">
       {/* Fixed so centered content can’t paint over chrome. */}
       <div className="fixed inset-x-0 top-0 z-[60]">
         <Navbar variant="dark" />
@@ -23,7 +23,7 @@ export default function NotFound() {
           className="mt-8 inline-flex h-10 items-center gap-2 border-0 bg-transparent p-0 font-sans text-[14px] font-semibold tracking-tight text-[#0B0B0C] transition-opacity hover:opacity-70"
         >
           <span>{t('search')}</span>
-          <kbd className="font-sans text-[12px] font-semibold tracking-tight text-black/35">
+          <kbd className="font-sans text-[12px] font-semibold tracking-tight text-black/35 [@media(pointer:coarse)]:hidden">
             ⌘K
           </kbd>
         </Link>

@@ -103,6 +103,11 @@
     "home": "Startseite",
     "search": "Search"
   },
+  "Crash": {
+    "title": "SCHNITT!",
+    "body": "Bei uns ist etwas kaputtgegangen.",
+    "retry": "Erneut versuchen"
+  },
   "Search": {
     "placeholder": "Suchen",
     "film": "Film",

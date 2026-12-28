@@ -103,6 +103,11 @@
     "home": "홈",
     "search": "Search"
   },
+  "Crash": {
+    "title": "컷!",
+    "body": "저희 쪽에서 문제가 생겼습니다.",
+    "retry": "다시 시도"
+  },
   "Search": {
     "placeholder": "검색",
     "film": "영화",

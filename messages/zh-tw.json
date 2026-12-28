@@ -103,6 +103,11 @@
     "home": "首頁",
     "search": "Search"
   },
+  "Crash": {
+    "title": "卡！",
+    "body": "我們這邊出了點問題。",
+    "retry": "再試一次"
+  },
   "Search": {
     "placeholder": "搜尋",
     "film": "影片",

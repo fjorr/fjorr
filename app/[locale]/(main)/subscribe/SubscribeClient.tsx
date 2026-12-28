@@ -162,7 +162,7 @@ export default function SubscribeClient({ feedUrl }: Props) {
               />
               <span
                 aria-live="polite"
-                className={`pointer-events-none absolute inset-y-0 left-8 right-12 flex items-center truncate font-sans text-[16px] font-medium text-white transition-opacity duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+                className={`pointer-events-none absolute inset-y-0 left-8 right-14 flex items-center text-balance font-sans text-[15px] font-medium leading-[1.2] text-white transition-opacity duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
                   showError ? 'opacity-100' : 'opacity-0'
                 }`}
               >

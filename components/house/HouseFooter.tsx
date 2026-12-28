@@ -132,7 +132,7 @@ export default function HouseFooter({
             <Icon name="rss" className="!h-3.5 !w-3.5" />
           </span>
           <span
-            className={`flex h-6 w-6 items-center justify-center ${iconStatic}`}
+            className={`flex h-6 w-6 items-center justify-center [@media(pointer:coarse)]:hidden ${iconStatic}`}
             aria-hidden
           >
             <Icon name="command" className="!h-3.5 !w-3.5" />
@@ -176,7 +176,8 @@ export default function HouseFooter({
               aria-label={tFilm('keysHint')}
               aria-expanded={shortcutsOpen}
               onClick={onShortcuts}
-              className={iconBtn(shortcutsOpen)}
+              // Keyboard shortcuts mean nothing on a phone.
+              className={`${iconBtn(shortcutsOpen)} [@media(pointer:coarse)]:hidden`}
             >
               <Icon name="command" className="!h-3.5 !w-3.5" />
             </button>

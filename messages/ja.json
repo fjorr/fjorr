@@ -103,6 +103,11 @@
     "home": "ホーム",
     "search": "Search"
   },
+  "Crash": {
+    "title": "カット！",
+    "body": "こちら側で問題が発生しました。",
+    "retry": "もう一度試す"
+  },
   "Search": {
     "placeholder": "検索",
     "film": "映画",

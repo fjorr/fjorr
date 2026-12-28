@@ -103,6 +103,11 @@
     "home": "Home",
     "search": "Search"
   },
+  "Crash": {
+    "title": "STOP!",
+    "body": "Qualcosa si è rotto da parte nostra.",
+    "retry": "Riprova"
+  },
   "Search": {
     "placeholder": "Cerca",
     "film": "Film",

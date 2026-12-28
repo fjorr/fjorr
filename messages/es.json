@@ -103,6 +103,11 @@
     "home": "Inicio",
     "search": "Search"
   },
+  "Crash": {
+    "title": "¡CORTEN!",
+    "body": "Algo falló de nuestro lado.",
+    "retry": "Intentar de nuevo"
+  },
   "Search": {
     "placeholder": "Buscar",
     "film": "Película",

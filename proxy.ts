@@ -52,7 +52,9 @@ async function route(request: NextRequest) {
     pathname === "/favicon.ico" ||
     pathname === "/robots.txt" ||
     pathname === "/sitemap.xml" ||
-    pathname === "/feed.xml"
+    pathname === "/feed.xml" ||
+    pathname === "/llms.txt" ||
+    pathname === "/manifest.webmanifest"
   ) {
     const response = await updateSession(request);
     if (gateEnabled && isSearchCrawler(ua)) {

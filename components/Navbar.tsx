@@ -191,7 +191,7 @@ function Navbar({
         <Icon name="search" className="h-3.5 w-3.5" aria-hidden />
       )}
       <span>{t('search')}</span>
-      <span className="opacity-70">⌘K</span>
+      <span className="opacity-70 [@media(pointer:coarse)]:hidden">⌘K</span>
     </button>
   );
 

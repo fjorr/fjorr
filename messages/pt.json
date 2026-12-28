@@ -103,6 +103,11 @@
     "home": "Início",
     "search": "Search"
   },
+  "Crash": {
+    "title": "CORTA!",
+    "body": "Algo quebrou do nosso lado.",
+    "retry": "Tentar de novo"
+  },
   "Search": {
     "placeholder": "Buscar",
     "film": "Filme",
