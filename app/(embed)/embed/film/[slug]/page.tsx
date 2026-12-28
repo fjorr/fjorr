@@ -48,7 +48,7 @@ export default async function EmbedFilmPage({
   const { t } = await searchParams;
   const locale = parseLocale(await getLocale());
   const page = await getFilmPageData(slug, locale);
-  if (!page) notFound();
+  if (!page || page.filmData.early) notFound();
 
   const { filmData, subtitleTracks } = page;
   const startAt = t && Number.isFinite(Number(t)) ? Math.max(0, Number(t)) : 0;

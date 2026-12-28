@@ -16,6 +16,7 @@ import {
   isBureauxMembershipActive,
   isMember,
 } from '@/lib/bureaux';
+import { safeInternalPath } from '@/lib/site-gate';
 import { syncBureauxGiftFromCheckoutSession } from '@/lib/bureaux-gift';
 
 function formatPrice(cents: number, locale: string) {
@@ -62,10 +63,12 @@ const LEAD =
   'm-0 mt-4 max-w-[26rem] text-center font-sans text-[16px] font-medium leading-relaxed text-black/55 md:text-[17px]';
 
 function safeNextPath(raw?: string) {
-  if (typeof raw === 'string' && raw.startsWith('/') && !raw.startsWith('//')) {
-    return raw;
-  }
-  return '/account/membership';
+  const path = safeInternalPath(
+    typeof raw === 'string' ? raw : null,
+    '/account/membership'
+  );
+  // Back to this page would go round in circles.
+  return path.startsWith('/membership') ? '/account/membership' : path;
 }
 
 export default async function BureauxPage({
@@ -79,6 +82,8 @@ export default async function BureauxPage({
     gift?: string;
     session_id?: string;
     next?: string;
+    /** `support` opens on the paid side. */
+    plan?: string;
     /** Added by Stripe after payment. */
     payment_intent?: string;
     payment_intent_client_secret?: string;
@@ -93,6 +98,7 @@ export default async function BureauxPage({
     gift,
     session_id: giftSessionId,
     next: nextRaw,
+    plan,
     payment_intent: paymentIntent,
     payment_intent_client_secret: paymentSecret,
     preview,
@@ -127,7 +133,7 @@ export default async function BureauxPage({
   // Supporters manage billing under Account → Membership. Free members stay, to start supporting.
   if (user && active && preview !== 'claim') {
     redirect({
-      href: justJoined ? '/account/membership?joined=1' : '/account/membership',
+      href: justJoined ? '/account/membership?joined=1' : nextPath,
       locale,
     });
   }
@@ -155,6 +161,7 @@ export default async function BureauxPage({
       price={price}
       nextPath={nextPath}
       upgrade={isMember(membership)}
+      support={plan === 'support'}
     />
   );
 

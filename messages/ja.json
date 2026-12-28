@@ -241,7 +241,11 @@
     "keysCloseDesc": "シートを離れます。",
     "sendMessages": "メッセージを送信",
     "sendEmail": "メールを送信",
-    "sendEmailSubject": "{title} — Fjorr"
+    "sendEmailSubject": "{title} — Fjorr",
+    "comingOn": "{date}公開",
+    "earlyRelease": "先行公開",
+    "earlyJoin": "有料メンバーなら今すぐ見られます",
+    "earlyWatch": "今すぐ見る"
   },
   "Theater": {
     "watchOnFjorr": "Fjorrで見る",

@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { useAuthPresence } from '@/components/AuthPresenceProvider';
 import { storySettingDisplay } from '@/lib/story-year';
@@ -22,6 +22,9 @@ export type HouseHeroCopyFilm = {
   storyDate?: string | null;
   runtime?: number | null;
   comingSoon?: boolean;
+  /** Coming soon, but supporters can watch it already. */
+  early?: boolean;
+  releaseDate?: string | null;
   titleArtCode?: string | null;
   titleArtHex?: string | null;
   titleArtScale?: number | null;
@@ -70,7 +73,8 @@ export default function HouseHeroCopy({
 }: Props) {
   const t = useTranslations('Film');
   const tHome = useTranslations('Home');
-  const { signedIn } = useAuthPresence();
+  const locale = useLocale();
+  const { signedIn, supporter } = useAuthPresence();
   const reduced = usePrefersReducedMotion();
   const [sendOpen, setSendOpen] = useState(false);
   const [voyageurNumber, setVoyageurNumber] = useState<number | null>(null);
@@ -101,6 +105,18 @@ export default function HouseHeroCopy({
 
   if (!film) return null;
 
+  // The day as written in the Fjorr app, wherever the reader is.
+  const comingLabel = (() => {
+    const day = film.releaseDate ? new Date(film.releaseDate) : null;
+    if (!day || !(day.getTime() > Date.now())) return t('comingSoon');
+    return t('comingOn', {
+      date: new Intl.DateTimeFormat(locale, {
+        month: 'long',
+        day: 'numeric',
+        timeZone: 'UTC',
+      }).format(day),
+    });
+  })();
   const TitleTag = titleAs;
   const isIntro = film.kind === 'intro';
   const setting = storySettingDisplay(film.storyDate);
@@ -290,6 +306,23 @@ export default function HouseHeroCopy({
               >
                 {tHome('introLearnMore')}
               </Link>
+            </>
+          ) : film.early ? (
+            <>
+              <Link
+                href={
+                  supporter
+                    ? `/account/early?film=${film.slug}`
+                    : `/membership?plan=support&next=${encodeURIComponent(`/account/early?film=${film.slug}`)}`
+                }
+                tabIndex={visible ? 0 : -1}
+                className="inline-flex min-h-10 items-center rounded-full bg-white px-5 py-2 font-sans text-[14px] font-bold tracking-tight text-[#0B0B0C] transition-opacity hover:opacity-90"
+              >
+                {supporter ? t('earlyWatch') : t('earlyJoin')}
+              </Link>
+              <span className="inline-flex items-center rounded-full border border-white/25 bg-white/12 px-4 py-2 font-sans text-[14px] font-semibold tracking-normal text-white/85 backdrop-blur-md">
+                {supporter ? t('earlyRelease') : comingLabel}
+              </span>
             </>
           ) : film.comingSoon ? (
             <span className="inline-flex items-center rounded-full border border-white/25 bg-white/12 px-4 py-2 font-sans text-[14px] font-semibold tracking-normal text-white/85 backdrop-blur-md">

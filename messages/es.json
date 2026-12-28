@@ -241,7 +241,11 @@
     "keysCloseDesc": "Sal de la ficha.",
     "sendMessages": "Enviar mensaje",
     "sendEmail": "Enviar correo",
-    "sendEmailSubject": "{title} — Fjorr"
+    "sendEmailSubject": "{title} — Fjorr",
+    "comingOn": "Disponible el {date}",
+    "earlyRelease": "Estreno anticipado",
+    "earlyJoin": "Mírala ya como miembro de pago",
+    "earlyWatch": "Ver ahora"
   },
   "Theater": {
     "watchOnFjorr": "Ver en Fjorr",

@@ -241,7 +241,11 @@
     "keysCloseDesc": "Verlasse das Blatt.",
     "sendMessages": "Nachricht senden",
     "sendEmail": "E-Mail senden",
-    "sendEmailSubject": "{title} — Fjorr"
+    "sendEmailSubject": "{title} — Fjorr",
+    "comingOn": "Ab {date}",
+    "earlyRelease": "Vorabveröffentlichung",
+    "earlyJoin": "Jetzt als zahlendes Mitglied ansehen",
+    "earlyWatch": "Jetzt ansehen"
   },
   "Theater": {
     "watchOnFjorr": "Auf Fjorr ansehen",

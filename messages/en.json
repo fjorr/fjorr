@@ -241,7 +241,11 @@
     "keysCloseDesc": "Leave the sheet.",
     "sendMessages": "Send message",
     "sendEmail": "Send email",
-    "sendEmailSubject": "{title} — Fjorr"
+    "sendEmailSubject": "{title} — Fjorr",
+    "comingOn": "Coming {date}",
+    "earlyRelease": "Early release",
+    "earlyJoin": "Watch now as a paid member",
+    "earlyWatch": "Watch now"
   },
   "Theater": {
     "watchOnFjorr": "Watch on Fjorr",

@@ -62,6 +62,9 @@ export type FilmStageRailItem = {
   teaser: string | null;
   runtime: number | null;
   comingSoon: boolean;
+  /** Supporters can watch it already. */
+  early: boolean;
+  releaseDate: string | null;
   muxPlaybackId: string | null;
   heroWide: string | null;
   heroClsx: string | null;
@@ -785,6 +788,8 @@ export default function FilmStage({ id, slug, exhibition, rail: railProp }: Film
                   storyDate: copyFilm.storyDate,
                   runtime: copyFilm.runtime,
                   comingSoon: copyFilm.comingSoon,
+                  early: copyFilm.early,
+                  releaseDate: copyFilm.releaseDate,
                   titleArtCode: copyFilm.titleArtCode,
                   titleArtHex: copyFilm.titleArtHex,
                   titleArtScale: copyFilm.titleArtScale,

@@ -241,7 +241,11 @@
     "keysCloseDesc": "시트를 나갑니다.",
     "sendMessages": "메시지 보내기",
     "sendEmail": "이메일 보내기",
-    "sendEmailSubject": "{title} — Fjorr"
+    "sendEmailSubject": "{title} — Fjorr",
+    "comingOn": "{date} 공개",
+    "earlyRelease": "사전 공개",
+    "earlyJoin": "유료 멤버로 지금 보기",
+    "earlyWatch": "지금 보기"
   },
   "Theater": {
     "watchOnFjorr": "Fjorr에서 보기",

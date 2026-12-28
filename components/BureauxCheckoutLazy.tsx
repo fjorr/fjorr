@@ -33,17 +33,20 @@ type Props = {
   nextPath?: string;
   /** Already a free member, so only supporting is offered. */
   upgrade?: boolean;
+  /** Open on the paid side. */
+  support?: boolean;
 };
 
 /** Code-split Stripe + checkout; warm the chunk + Stripe.js on idle. */
 export default function BureauxCheckoutLazy(props: Props) {
+  const paying = Boolean(props.upgrade || props.support);
   useEffect(() => {
     let idleId: number | undefined;
     let timeoutId: number | undefined;
 
     const warm = () => {
       void import('@/components/BureauxCheckout');
-      if (publishableKey) void loadStripe(publishableKey);
+      if (paying && publishableKey) void loadStripe(publishableKey);
     };
 
     const ric = (
@@ -70,7 +73,7 @@ export default function BureauxCheckoutLazy(props: Props) {
       }
       if (timeoutId != null) window.clearTimeout(timeoutId);
     };
-  }, []);
+  }, [paying]);
 
   return <BureauxCheckout {...props} />;
 }

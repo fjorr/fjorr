@@ -59,8 +59,8 @@ function mapFilmLogRow(
       Number.isFinite(via) && via >= 1 ? via : null,
     passed_on_count: passCounts[filmId] || 0,
     film_name: String(film?.name || 'Film'),
-    // An early film has no public page to link to yet.
-    film_slug: film?.status === 'live' ? String(film.slug || '') : '',
+    // Only films with a page to link to.
+    film_slug: ['live', 'early'].includes(film?.status) ? String(film.slug || '') : '',
     film_poster: film?.blok_tall ? String(film.blok_tall) : null,
     voyage_poster: film?.voyage_poster ? String(film.voyage_poster) : null,
     film_runtime: Number.isFinite(runtime) && runtime > 0 ? runtime : null,

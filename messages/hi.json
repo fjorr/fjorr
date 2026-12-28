@@ -241,7 +241,11 @@
     "keysCloseDesc": "शीट छोड़ें।",
     "sendMessages": "संदेश भेजें",
     "sendEmail": "ईमेल भेजें",
-    "sendEmailSubject": "{title} — Fjorr"
+    "sendEmailSubject": "{title} — Fjorr",
+    "comingOn": "{date} को आ रही है",
+    "earlyRelease": "समय से पहले रिलीज़",
+    "earlyJoin": "सशुल्क सदस्य बनकर अभी देखें",
+    "earlyWatch": "अभी देखें"
   },
   "Theater": {
     "watchOnFjorr": "Fjorr पर देखें",

@@ -65,6 +65,7 @@ export default async function Home({ params }: LocaleParams) {
     location: formatLocation(film.location),
     runtime: film.runtime,
     release_date: film.release_date,
+    early: Boolean(film.early),
     comingSoon:
       Boolean(film.comingSoon) ||
       (film.release_date ? new Date(film.release_date).getTime() > Date.now() : false),

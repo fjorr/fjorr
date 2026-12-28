@@ -1,4 +1,5 @@
 import { unstable_cache } from 'next/cache';
+import { getEarlyPosters } from '@/lib/content/early-posters';
 import { createPublicClient } from '@/lib/supabase/public';
 import type { AppLocale } from '@/i18n/config';
 import { defaultLocale } from '@/i18n/config';
@@ -118,14 +119,15 @@ function mapHouseFilmRow(row: any) {
 
 const CAROUSEL_SIZE = 10;
 
-/** Ten films: featured first, then every coming-soon title, then released to fill. */
+/** Ten films: featured first, then early releases, then every coming-soon title, then released to fill. */
 export const getHouseCarouselFilms = unstable_cache(
   async (locale: AppLocale = defaultLocale) => {
     const supabase = createPublicClient();
     const now = new Date().toISOString();
 
-    const [featured, catalog] = await Promise.all([
+    const [featured, early, catalog] = await Promise.all([
       getFeaturedFilms(locale),
+      getEarlyPosters(locale),
       supabase
         .from('film')
         .select(HOUSE_FILM_SELECT)
@@ -161,10 +163,11 @@ export const getHouseCarouselFilms = unstable_cache(
 
     const films: any[] = [];
     take(featured, films);
+    take(early, films);
     take(coming, films);
     take(released, films);
     return films.slice(0, CAROUSEL_SIZE);
   },
-  ['house-carousel-i18n-v2'],
+  ['house-carousel-i18n-v3'],
   { revalidate: HOME_FILM_REVALIDATE_SECONDS, tags: ['film', 'home'] }
 );

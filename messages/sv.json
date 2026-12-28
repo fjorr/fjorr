@@ -241,7 +241,11 @@
     "keysCloseDesc": "Lämna bladet.",
     "sendMessages": "Skicka meddelande",
     "sendEmail": "Skicka e-post",
-    "sendEmailSubject": "{title} — Fjorr"
+    "sendEmailSubject": "{title} — Fjorr",
+    "comingOn": "Kommer {date}",
+    "earlyRelease": "Förhandsvisning",
+    "earlyJoin": "Se den nu som betalande medlem",
+    "earlyWatch": "Se nu"
   },
   "Theater": {
     "watchOnFjorr": "Se på Fjorr",

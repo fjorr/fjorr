@@ -70,10 +70,16 @@ async function previewEarlyFilms(): Promise<EarlyReleaseFilm[]> {
 export default async function AccountEarlyReleasePage({
   searchParams,
 }: {
-  searchParams?: Promise<{ preview?: string }>;
+  searchParams?: Promise<{ preview?: string; film?: string }>;
 }) {
-  await requireSupporter('/account/early');
   const params = (await searchParams) || {};
+  const startSlug =
+    typeof params.film === 'string' && /^[a-z0-9-]+$/.test(params.film)
+      ? params.film
+      : null;
+  await requireSupporter(
+    startSlug ? `/account/early?film=${startSlug}` : '/account/early'
+  );
   const real = await getEarlyReleaseFilms(parseLocale(await getLocale()));
   const films =
     params.preview === 'rail'
@@ -96,6 +102,7 @@ export default async function AccountEarlyReleasePage({
     <HouseHome
       films={films.map(toHouseFilm)}
       early
+      startSlug={startSlug}
       cornerChip={t('earlyReleaseChip')}
       includeIntro={false}
     />

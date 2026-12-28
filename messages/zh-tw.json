@@ -241,7 +241,11 @@
     "keysCloseDesc": "離開這一頁。",
     "sendMessages": "傳送訊息",
     "sendEmail": "傳送電子郵件",
-    "sendEmailSubject": "{title} — Fjorr"
+    "sendEmailSubject": "{title} — Fjorr",
+    "comingOn": "{date}上線",
+    "earlyRelease": "搶先觀看",
+    "earlyJoin": "成為付費會員，立即觀看",
+    "earlyWatch": "立即觀看"
   },
   "Theater": {
     "watchOnFjorr": "在 Fjorr 上觀看",

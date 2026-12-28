@@ -48,7 +48,8 @@ function toRailItem(film: any, comingSoonHint?: boolean): FilmStageRailItem | nu
   if (!slug || !id) return null;
   const release = film.release_date || film.releaseDate || null;
   const comingSoon =
-    comingSoonHint ??
+    comingSoonHint ||
+    Boolean(film.early) ||
     (release ? new Date(release).getTime() > Date.now() : false);
   const sponsor =
     asText(film.sponsor) ||
@@ -62,6 +63,8 @@ function toRailItem(film: any, comingSoonHint?: boolean): FilmStageRailItem | nu
     teaser: film.teaser || null,
     runtime: film.runtime ?? null,
     comingSoon,
+    early: Boolean(film.early),
+    releaseDate: release ? String(release) : null,
     muxPlaybackId: film.mux_playback_id || film.muxPlaybackId || null,
     heroWide: film.hero_wide || film.heroWide || null,
     heroClsx: film.hero_clsx || film.heroClsx || null,
@@ -147,9 +150,11 @@ export default async function FilmDetailPage({ params }: PageProps) {
 
   const { filmData, relatedArtifacts, subtitleTracks, creatorRows, processImages } = pageData;
 
-  const isComingSoon = filmData.release_date
-    ? new Date(filmData.release_date).getTime() > Date.now()
-    : false;
+  const isComingSoon =
+    Boolean(filmData.early) ||
+    (filmData.release_date
+      ? new Date(filmData.release_date).getTime() > Date.now()
+      : false);
 
   const currentSlug = String(filmData.slug);
   const exhibition = buildExhibitionFilm({

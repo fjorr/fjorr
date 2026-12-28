@@ -1,4 +1,5 @@
 import { unstable_cache } from 'next/cache';
+import { getEarlyPosters } from '@/lib/content/early-posters';
 import { createPublicClient } from '@/lib/supabase/public';
 import type { AppLocale } from '@/i18n/config';
 import { defaultLocale, locales } from '@/i18n/config';
@@ -85,8 +86,25 @@ export const getFilmPageData = unstable_cache(
       .eq('slug', slug)
       .maybeSingle();
 
-    if (error || !filmData) {
-      return null;
+    if (error) return null;
+    if (!filmData) {
+      // Supporters can watch it early. Everyone else gets its poster, and nothing more.
+      const poster = (await getEarlyPosters(locale)).find((film) => film.slug === slug);
+      if (!poster) return null;
+      return {
+        filmData: poster as any,
+        relatedArtifacts: [] as any[],
+        recommendedFilms: [] as any[],
+        subtitleTracks: [] as { code: string; name: string; vtt_url: string }[],
+        tagRows: [] as any[],
+        creatorRows: [] as any[],
+        processImages: [] as {
+          id: string;
+          url: string;
+          thumbUrl: string | null;
+          caption: string | null;
+        }[],
+      };
     }
 
     const showSubtitles = filmData.has_subtitles !== false;
@@ -255,7 +273,7 @@ export const getFilmPageData = unstable_cache(
       })),
     };
   },
-  ['film-page-i18n-v3'],
+  ['film-page-i18n-v4'],
   { revalidate: FILM_REVALIDATE_SECONDS, tags: ['film'] }
 );
 

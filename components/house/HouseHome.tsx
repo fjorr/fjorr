@@ -54,6 +54,8 @@ export type HouseFilm = {
   runtime?: number | null;
   release_date?: string | null;
   comingSoon?: boolean;
+  /** Coming soon, but supporters can watch it already. */
+  early?: boolean;
   sponsor?: string | null;
   title_art_code?: string | null;
   title_art_hex?: string | null;
@@ -120,6 +122,7 @@ export default function HouseHome({
   includeIntro = true,
   emptyMessage = null,
   early = false,
+  startSlug = null,
 }: {
   films: HouseFilm[];
   /**
@@ -133,15 +136,19 @@ export default function HouseHome({
   includeIntro?: boolean;
   /** Shown in the stage when there are no films (and no intro). */
   emptyMessage?: string | null;
-  /** These films aren't public, so nothing may link to their own page yet. */
+  /** These films aren't public, so their own pages only show a poster. */
   early?: boolean;
+  /** Open on this film. */
+  startSlug?: string | null;
 }) {
   const router = useRouter();
   const { active, setShortcutHandler, isOpen, toggle } =
     useHouseOverlay();
   const sheetOpen = active != null;
   const pinFooter = sheetOpen;
-  const [index, setIndex] = useState(0);
+  const [index, setIndex] = useState(() =>
+    startSlug ? Math.max(0, films.findIndex((film) => film.slug === startSlug)) : 0
+  );
   const [dir, setDir] = useState(1);
   const stageBleed = useHouseStageBleed();
   const [phase, setPhase] = useState<'idle' | 'from' | 'to'>('idle');
@@ -502,6 +509,8 @@ export default function HouseHome({
                   storyDate: copyFilm.story_date,
                   runtime: copyFilm.runtime,
                   comingSoon: copyFilm.comingSoon,
+                  early: copyFilm.early,
+                  releaseDate: copyFilm.release_date,
                   kind: copyFilm.kind,
                   titleArtCode: copyFilm.title_art_code,
                   titleArtHex: copyFilm.title_art_hex,

@@ -260,7 +260,10 @@ export default function BureauxCheckout({
   price,
   nextPath,
   upgrade = false,
+  support = false,
 }: {
+  /** Open on the paid side. */
+  support?: boolean;
   /** Already a free member, so only supporting is offered. */
   upgrade?: boolean;
   /** Session present (unpaid member finishing join). */
@@ -276,7 +279,7 @@ export default function BureauxCheckout({
   const router = useRouter();
   const { isLight } = useColorScheme();
   const [plan, setPlan] = useState<'free' | 'support'>(
-    upgrade ? 'support' : 'free'
+    upgrade || support ? 'support' : 'free'
   );
   const supporting = plan === 'support';
   const [linkSentTo, setLinkSentTo] = useState<string | null>(null);
