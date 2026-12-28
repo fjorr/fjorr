@@ -29,3 +29,13 @@ export function normalizePrompt(input: string): string | null {
 export function promptLength(input: string): number {
   return input.trim().replace(/\s+/g, ' ').length;
 }
+
+/** The calendar quarter (UTC) a nomination counts toward. `endsAt` is when the next one opens. */
+export function nominationQuarter(now: Date): { startsAt: string; endsAt: string } {
+  const year = now.getUTCFullYear();
+  const month = Math.floor(now.getUTCMonth() / 3) * 3;
+  return {
+    startsAt: new Date(Date.UTC(year, month, 1)).toISOString(),
+    endsAt: new Date(Date.UTC(year, month + 3, 1)).toISOString(),
+  };
+}

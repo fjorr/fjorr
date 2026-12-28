@@ -538,7 +538,7 @@
   "Nominate": {
     "title": "Rassemblez-vous.",
     "description": "Un morceau d'histoire. Une légende oubliée. Une histoire qui mérite de survivre. Trouvez-en une que nous réalisons, et c'est 500 à 1 000 $ — plus votre nom au générique.",
-    "membersOnlyBody": "Nominations are for Bureaux members.",
+    "membersOnlyBody": "Les nominations sont réservées aux membres des Bureaux.",
     "signInToNominate": "Sign in to nominate",
     "kindLabel": "Kind",
     "kindTrue": "True",

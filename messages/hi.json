@@ -538,7 +538,7 @@
   "Nominate": {
     "title": "इकट्ठा हो।",
     "description": "इतिहास का एक टुकड़ा। एक भुलाया किंवदंती। एक कहानी जो बचने लायक है। ऐसी खोजो जिसे हम बनाएँ — $500 से $1,000, और फिल्म में तुम्हारा नाम।",
-    "membersOnlyBody": "Nominations are for Bureaux members.",
+    "membersOnlyBody": "नामांकन Bureaux सदस्यों के लिए हैं।",
     "signInToNominate": "Sign in to nominate",
     "kindLabel": "Kind",
     "kindTrue": "True",

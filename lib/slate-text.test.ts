@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { normalizePrompt, normalizeTitle, promptLength } from './slate-text';
+import { nominationQuarter, normalizePrompt, normalizeTitle, promptLength } from './slate-text';
 
 describe('slate prompts', () => {
   it('collapses whitespace and trims', () => {
@@ -30,5 +30,18 @@ describe('slate prompts', () => {
   it('accepts a 50 character title and rejects 51', () => {
     assert.equal(normalizeTitle('a'.repeat(50))?.length, 50);
     assert.equal(normalizeTitle('a'.repeat(51)), null);
+  });
+});
+
+describe('nomination quarter', () => {
+  it('rolls over at midnight UTC on the first of the quarter', () => {
+    assert.deepEqual(nominationQuarter(new Date('2026-12-31T23:59:59.999Z')), {
+      startsAt: '2026-10-01T00:00:00.000Z',
+      endsAt: '2027-01-01T00:00:00.000Z',
+    });
+    assert.deepEqual(nominationQuarter(new Date('2027-01-01T00:00:00.000Z')), {
+      startsAt: '2027-01-01T00:00:00.000Z',
+      endsAt: '2027-04-01T00:00:00.000Z',
+    });
   });
 });

@@ -1,10 +1,9 @@
 import 'server-only';
 
-import { cache } from 'react';
 import { createClient } from '@/lib/supabase/server';
 import { createServiceClient } from '@/lib/supabase/service';
 import { isOwnBureauxActive } from '@/lib/bureaux';
-import type { SlateStory } from '@/lib/slate-text';
+import { nominationQuarter, type SlateStory } from '@/lib/slate-text';
 
 export type { SlateStory };
 
@@ -18,9 +17,9 @@ export type SlateBoardData = {
   edition: number;
 };
 
-const PROMPTS_PER_CYCLE = 2;
+const NOMINATIONS_PER_QUARTER = 2;
 
-/** This account nominates without the two-per-cycle cap. */
+/** This account nominates without the two-per-quarter cap. */
 const UNLIMITED_PROMPT_EMAIL = 'thor@fjorr.com';
 
 export function unlimitedPrompts(email: string | null | undefined): boolean {
@@ -42,85 +41,40 @@ function mapStory(row: Record<string, unknown>): SlateStory {
   };
 }
 
-/** Open cycle, its cards, and this member's private vote. No counts. */
-export const loadSlate = cache(async (): Promise<SlateBoardData> => {
-  const empty: SlateBoardData = {
-    open: false,
-    endsAt: null,
-    stories: [],
-    canVote: false,
-    selectedId: null,
-    promptsLeft: 0,
-    edition: 1,
-  };
+export type NominateData = {
+  isMember: boolean;
+  nominationsLeft: number;
+  /** When this member's next two nominations open. */
+  nextOpensAt: string;
+};
 
+/** Nominations run on their own, two per calendar quarter, with or without a Slate. */
+export async function loadNominate(): Promise<NominateData> {
+  const { startsAt, endsAt } = nominationQuarter(new Date());
   const supabase = await createClient();
-  const now = new Date().toISOString();
-  const { data: cycle, error: cycleError } = await supabase
-    .from('slate_cycle')
-    .select('id, starts_at, ends_at')
-    .eq('status', 'open')
-    .lte('starts_at', now)
-    .gt('ends_at', now)
-    .maybeSingle();
-
-  if (cycleError || !cycle) return empty;
-
-  const cycleId = String(cycle.id);
-  const { data: storyRows, error: storyError } = await supabase
-    .from('slate_story')
-    .select(
-      'id, title, logline, treatment, image_url, source, member_number, sort_order'
-    )
-    .eq('cycle_id', cycleId)
-    .order('sort_order', { ascending: true })
-    .order('created_at', { ascending: true });
-
-  const stories = (storyError ? [] : (storyRows ?? [])).map((row) =>
-    mapStory(row as Record<string, unknown>)
-  );
-
   const {
     data: { user },
   } = await supabase.auth.getUser();
-
-  let canVote = false;
-  let selectedId: string | null = null;
-  let promptsLeft = PROMPTS_PER_CYCLE;
-
-  if (user) {
-    canVote = await isOwnBureauxActive(user.id);
-    const [{ data: vote }, { count }] = await Promise.all([
-      supabase
-        .from('slate_vote')
-        .select('story_id')
-        .eq('cycle_id', cycleId)
-        .eq('user_id', user.id)
-        .maybeSingle(),
-      supabase
-        .from('slate_prompt')
-        .select('id', { count: 'exact', head: true })
-        .eq('cycle_id', cycleId)
-        .eq('user_id', user.id),
-    ]);
-    if (vote?.story_id) selectedId = String(vote.story_id);
-    promptsLeft = unlimitedPrompts(user.email)
-      ? 1
-      : Math.max(0, PROMPTS_PER_CYCLE - (count ?? 0));
+  if (!user) {
+    return { isMember: false, nominationsLeft: NOMINATIONS_PER_QUARTER, nextOpensAt: endsAt };
   }
 
+  const [isMember, { count }] = await Promise.all([
+    isOwnBureauxActive(user.id),
+    supabase
+      .from('slate_prompt')
+      .select('id', { count: 'exact', head: true })
+      .eq('user_id', user.id)
+      .gte('created_at', startsAt),
+  ]);
   return {
-    open: true,
-    endsAt: typeof cycle.ends_at === 'string' ? cycle.ends_at : null,
-    stories,
-    canVote,
-    selectedId,
-    promptsLeft,
-    edition: await editionNumber(
-      typeof cycle.starts_at === 'string' ? cycle.starts_at : now
-    ),
+    isMember,
+    nominationsLeft: unlimitedPrompts(user.email)
+      ? 1
+      : Math.max(0, NOMINATIONS_PER_QUARTER - (count ?? 0)),
+    nextOpensAt: endsAt,
   };
-});
+}
 
 export type SlateEditionSummary = {
   edition: string;
@@ -265,21 +219,6 @@ export function slateMonthStamp(label: string, locale: string, endsAt: string) {
   return `${label} · ${formatSlateMonth(locale, endsAt)}`;
 }
 
-/** 1-based place of this cycle among every slate, oldest first. */
-async function editionNumber(startsAt: string): Promise<number> {
-  try {
-    const admin = createServiceClient();
-    const { count, error } = await admin
-      .from('slate_cycle')
-      .select('id', { count: 'exact', head: true })
-      .lte('starts_at', startsAt);
-    if (error || !count || count < 1) return 1;
-    return count;
-  } catch {
-    return 1;
-  }
-}
-
 export type OwnSlateVote = {
   storyId: string;
   title: string;
@@ -358,49 +297,28 @@ export type OwnSlatePrompt = {
   title: string;
   body: string;
   createdAt: string;
-  edition: string;
-  endsAt: string;
 };
 
-/** This member's slate ideas, newest first. */
+/** This member's nominations, newest first. */
 export async function loadOwnSlatePrompts(userId: string): Promise<OwnSlatePrompt[]> {
   try {
-    const admin = createServiceClient();
-    const [{ data: prompts, error }, { data: cycles, error: cycleError }] =
-      await Promise.all([
-        admin
-          .from('slate_prompt')
-          .select('id, title, body, created_at, cycle_id')
-          .eq('user_id', userId)
-          .order('created_at', { ascending: false }),
-        admin
-          .from('slate_cycle')
-          .select('id, starts_at, ends_at')
-          .order('starts_at', { ascending: true }),
-      ]);
-    if (error || cycleError || !prompts) return [];
+    const { data, error } = await createServiceClient()
+      .from('slate_prompt')
+      .select('id, title, body, created_at')
+      .eq('user_id', userId)
+      .order('created_at', { ascending: false });
+    if (error || !data) return [];
 
-    const editionByCycle = new Map<string, number>();
-    const endsByCycle = new Map<string, string>();
-    for (const [index, cycle] of (cycles ?? []).entries()) {
-      const id = String(cycle.id);
-      editionByCycle.set(id, index + 1);
-      if (typeof cycle.ends_at === 'string') endsByCycle.set(id, cycle.ends_at);
-    }
-
-    return prompts.flatMap((row) => {
+    return data.flatMap((row) => {
       const body = typeof row.body === 'string' ? row.body.trim() : '';
       const title = typeof row.title === 'string' ? row.title.trim() : '';
       if (!body && !title) return [];
-      const edition = editionByCycle.get(String(row.cycle_id)) ?? 1;
       return [
         {
           id: String(row.id),
           title: title || body,
           body,
           createdAt: typeof row.created_at === 'string' ? row.created_at : '',
-          edition: String(edition).padStart(2, '0'),
-          endsAt: endsByCycle.get(String(row.cycle_id)) ?? '',
         },
       ];
     });

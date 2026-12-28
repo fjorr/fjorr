@@ -10,8 +10,7 @@ import { PROMPT_MAX, PROMPT_MIN, TITLE_MAX, promptLength } from '@/lib/slate-tex
 const MORPH =
   '[transition:height_700ms_cubic-bezier(0.22,1,0.36,1),border-radius_700ms_cubic-bezier(0.22,1,0.36,1),background-color_480ms_cubic-bezier(0.22,1,0.36,1)]';
 
-function roundOpens(iso: string | null, locale: string) {
-  if (!iso) return '';
+function roundOpens(iso: string, locale: string) {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return '';
   try {
@@ -28,17 +27,16 @@ function roundOpens(iso: string | null, locale: string) {
 }
 
 export default function SlatePropose({
-  open,
-  canVote,
+  isMember,
   promptsLeft,
-  endsAt,
+  nextOpensAt,
 }: {
-  open: boolean;
-  canVote: boolean;
+  isMember: boolean;
   promptsLeft: number;
-  endsAt: string | null;
+  nextOpensAt: string;
 }) {
   const t = useTranslations('Slate');
+  const nominate = useTranslations('Nominate');
   const locale = useLocale();
   const [memberError, setMemberError] = useState(false);
   const [title, setTitle] = useState('');
@@ -101,7 +99,7 @@ export default function SlatePropose({
   };
 
   const sendPrompt = () => {
-    if (!canVote) {
+    if (!isMember) {
       setMemberError(true);
       return;
     }
@@ -137,7 +135,7 @@ export default function SlatePropose({
     });
   };
 
-  const centered = (open && left <= 0) || Boolean(savedTitle);
+  const centered = left <= 0 || Boolean(savedTitle);
 
   return (
     <div
@@ -145,13 +143,13 @@ export default function SlatePropose({
         centered ? 'justify-center' : 'md:[justify-content:safe_center]'
       }`}
     >
-      {open && left <= 0 ? (
+      {left <= 0 ? (
         <div role="status" className="flex w-full flex-col items-center text-center">
           <h1 className="m-0 text-balance font-[family-name:var(--font-circular-black)] text-[clamp(2.75rem,6vw,3.75rem)] font-[900] leading-[0.98] tracking-[-0.03em] text-[#0B0B0C]">
             {t('limitHeadline')}
           </h1>
           <p className="m-0 mt-5 text-balance font-sans text-[16px] font-medium leading-relaxed text-black/55 md:text-[17px]">
-            {t('limitBody', { date: roundOpens(endsAt, locale) })}
+            {t('limitBody', { date: roundOpens(nextOpensAt, locale) })}
           </p>
         </div>
       ) : savedTitle ? (
@@ -195,7 +193,6 @@ export default function SlatePropose({
         {t('proposeLead')}
       </p>
 
-      {open ? (
           <form
             className="mt-10 w-full text-left"
             onSubmit={(event) => {
@@ -300,7 +297,7 @@ export default function SlatePropose({
                         role="alert"
                         className="pointer-events-none absolute inset-x-5 top-4 m-0 pr-10 font-sans text-[16px] font-medium leading-relaxed text-white"
                       >
-                        {t('joinToast')}{' '}
+                        {nominate('membersOnlyBody')}{' '}
                         <Link
                           href="/bureaux"
                           className="pointer-events-auto underline underline-offset-2"
@@ -356,9 +353,6 @@ export default function SlatePropose({
               </div>
             </div>
           </form>
-      ) : (
-        <p className="m-0 mt-10 font-sans text-[16px] font-medium text-black/55">{t('closed')}</p>
-      )}
         </>
       )}
     </div>

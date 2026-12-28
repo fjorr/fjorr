@@ -538,7 +538,7 @@
   "Nominate": {
     "title": "聚過來。",
     "description": "一段歷史。一個被遺忘的傳說。一個值得存活的故事。找到我們會拍的，就是 500 到 1,000 美元——外加片尾你的名字。",
-    "membersOnlyBody": "Nominations are for Bureaux members.",
+    "membersOnlyBody": "只有 Bureaux 會員可以提名。",
     "signInToNominate": "Sign in to nominate",
     "kindLabel": "Kind",
     "kindTrue": "True",

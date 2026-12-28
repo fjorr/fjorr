@@ -538,7 +538,7 @@
   "Nominate": {
     "title": "集まろう。",
     "description": "歴史の一片。忘れられた伝説。生き残るべき物語。私たちが作る一本を見つければ、500〜1,000ドル。そしてクレジットにあなたの名前。",
-    "membersOnlyBody": "Nominations are for Bureaux members.",
+    "membersOnlyBody": "推薦できるのはBureauxメンバーだけです。",
     "signInToNominate": "Sign in to nominate",
     "kindLabel": "Kind",
     "kindTrue": "True",
