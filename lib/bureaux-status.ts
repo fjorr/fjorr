@@ -42,6 +42,13 @@ export function isMember(
   );
 }
 
+/** Joined before the end of 2027, anywhere in the world. Kept for good, free or paid. */
+const FOUNDING_UNTIL = Date.parse('2028-01-01T12:00:00Z');
+
+export function isFoundingMember(joinedAt: string | null | undefined) {
+  return joinedAt ? Date.parse(joinedAt) < FOUNDING_UNTIL : false;
+}
+
 /** Paying supporter, or given a seat. */
 export function isBureauxMembershipActive(
   membership: {

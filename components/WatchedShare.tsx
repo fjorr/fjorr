@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
-import VoyageurBadgeMark from '@/components/VoyageurBadgeMark';
+import WatchedMark from '@/components/WatchedMark';
 import { absoluteUrl } from '@/lib/site';
 import { filmSharePath } from '@/lib/voyage-via';
 
@@ -13,8 +13,6 @@ type Props = {
   filmName: string;
   filmSlug: string;
   filmPoster?: string | null;
-  viewerNumber: number;
-  filmVersion?: number;
   memberNumber?: number | null;
   recordedAt?: string | null;
 };
@@ -23,15 +21,13 @@ async function copyText(text: string) {
   await navigator.clipboard.writeText(text);
 }
 
-/** Post-stamp ritual — full Voyageur mark as something you can send. */
-export default function ViewerStampShare({
+/** Shown after a film is first logged: the film, the date, and a way to send it. */
+export default function WatchedShare({
   open,
   onClose,
   filmName,
   filmSlug,
   filmPoster = null,
-  viewerNumber,
-  filmVersion = 1,
   memberNumber,
   recordedAt = null,
 }: Props) {
@@ -42,10 +38,7 @@ export default function ViewerStampShare({
   const filmUrl = absoluteUrl(
     filmSharePath({ slug: filmSlug, memberNumber })
   );
-  const shareText = t('stampShareText', {
-    number: viewerNumber,
-    title: filmName,
-  });
+  const shareText = t('stampShareText', { title: filmName });
   const sharePayload = `${shareText}\n${filmUrl}`;
 
   useEffect(() => {
@@ -112,10 +105,9 @@ export default function ViewerStampShare({
         className="relative w-full sm:max-w-[380px] rounded-t-[16px] sm:rounded-[16px] border border-white/10 bg-[#1F1F1F] shadow-[0_24px_80px_rgba(0,0,0,0.55)] p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] flex flex-col gap-5"
         onClick={(e) => e.stopPropagation()}
       >
-        <VoyageurBadgeMark
+        <WatchedMark
           filmName={filmName}
           filmPoster={filmPoster}
-          voyageurNumber={viewerNumber}
           recordedAt={recordedAt}
           tone="onDark"
           className="w-full"

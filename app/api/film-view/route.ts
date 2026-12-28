@@ -38,7 +38,6 @@ type MembershipClient = {
             status?: string;
             current_period_end?: string | null;
             bureaux_number?: number | null;
-            member_number?: number;
           } | null;
         }>;
       };
@@ -76,17 +75,17 @@ async function isMemberUser(
   );
 }
 
-/** Member # for share/via — null when no profile number. */
+/** Member # for share/via — null when they never joined. */
 async function shareViaMemberNumberForUser(
   supabase: MembershipClient,
   userId: string
 ): Promise<number | null> {
   const { data } = await supabase
-    .from('profiles')
-    .select('member_number')
-    .eq('id', userId)
+    .from('bureaux_memberships')
+    .select('bureaux_number')
+    .eq('user_id', userId)
     .maybeSingle();
-  const n = Number(data?.member_number);
+  const n = Number(data?.bureaux_number);
   return Number.isFinite(n) && n >= 1 ? n : null;
 }
 
@@ -99,16 +98,7 @@ function mapResult(
   const referred = row.referred_by_user_id
     ? String(row.referred_by_user_id)
     : null;
-  const viewerRaw = row.viewer_number;
-  const viewerNumber =
-    viewerRaw == null || viewerRaw === ''
-      ? null
-      : Number(viewerRaw);
   return {
-    viewer_number:
-      viewerNumber != null && Number.isFinite(viewerNumber) && viewerNumber >= 1
-        ? viewerNumber
-        : null,
     recorded: Boolean(row.recorded),
     user_id: row.user_id ? String(row.user_id) : null,
     film_version:
@@ -123,7 +113,7 @@ function mapResult(
 }
 
 /**
- * Record a film view (Voyageur # when Bureaux member).
+ * Record a film view, and log it for members. The watch order stays private.
  * Prefers Authorization: Bearer <access_token> from the browser session.
  */
 export async function POST(request: Request) {
@@ -196,10 +186,9 @@ export async function POST(request: Request) {
     user = cookieUser;
   }
 
-  // Signed in but never joined: no Voyageur stamp (don't burn anonymous counter either).
+  // Signed in but never joined: no log (don't burn anonymous counter either).
   if (user && !(await isMemberUser(supabase as MembershipClient, user.id))) {
     return NextResponse.json({
-      viewer_number: null,
       recorded: false,
       user_id: user.id,
       film_version: 1,

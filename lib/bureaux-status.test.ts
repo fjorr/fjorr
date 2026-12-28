@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { isBureauxMembershipActive, isMember } from './bureaux-status';
+import { isBureauxMembershipActive, isFoundingMember, isMember } from './bureaux-status';
 
 const past = '2020-01-01T00:00:00.000Z';
 
@@ -24,5 +24,20 @@ describe('members and supporters', () => {
   it('does not count someone who left checkout half done', () => {
     assert.equal(isMember({ status: 'incomplete', bureaux_number: null }), false);
     assert.equal(isMember(null), false);
+  });
+});
+
+describe('founding members', () => {
+  it('counts everyone who joined by the end of 2027', () => {
+    assert.equal(isFoundingMember('2026-12-28T10:00:00Z'), true);
+    assert.equal(isFoundingMember('2027-06-01T00:00:00+00:00'), true);
+    // Still December 31 in Hawaii.
+    assert.equal(isFoundingMember('2028-01-01T09:00:00Z'), true);
+  });
+
+  it('leaves out later members and people who never joined', () => {
+    assert.equal(isFoundingMember('2028-01-02T00:00:00Z'), false);
+    assert.equal(isFoundingMember(null), false);
+    assert.equal(isFoundingMember(undefined), false);
   });
 });

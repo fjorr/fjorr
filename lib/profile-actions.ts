@@ -93,7 +93,7 @@ export async function saveOwnDisplayName(input: {
   const profile = normalizeScoutProfile(data as ScoutProfile);
   revalidatePath('/account');
   revalidatePath('/account/membership');
-  revalidatePath('/account/voyages');
+  revalidatePath('/account/film-log');
   await revalidatePublicProfilePath(user.id, profile.slug);
   return { ok: true, profile };
 }
@@ -196,8 +196,7 @@ export async function deleteOwnAccount(): Promise<DeleteAccountResult> {
 
 /**
  * Public profile lookup by path number.
- * Canonical key is Bureaux No.; legacy profiles.member_number still resolves
- * and should permanent-redirect to the Bureaux path.
+ * Only the member number works; profiles.member_number is private.
  */
 export async function getPublicProfileByAccountNumber(
   accountNumber: number
@@ -227,31 +226,6 @@ export async function getPublicProfileByAccountNumber(
   if (byBureaux?.user_id) {
     userId = String(byBureaux.user_id);
     const n = Number(byBureaux.bureaux_number);
-    bureauxNumber = Number.isFinite(n) && n >= 1 ? n : null;
-  } else {
-    // Legacy path used profiles.member_number.
-    const { data: byMember, error: memberError } = await supabase
-      .from('profiles')
-      .select('id')
-      .eq('member_number', accountNumber)
-      .maybeSingle();
-
-    if (memberError) {
-      console.error(
-        'getPublicProfileByAccountNumber member lookup failed:',
-        memberError.message
-      );
-      return null;
-    }
-    if (!byMember?.id) return null;
-
-    userId = String(byMember.id);
-    const { data: membership } = await db
-      .from('bureaux_memberships')
-      .select('bureaux_number')
-      .eq('user_id', userId)
-      .maybeSingle();
-    const n = Number(membership?.bureaux_number);
     bureauxNumber = Number.isFinite(n) && n >= 1 ? n : null;
   }
 

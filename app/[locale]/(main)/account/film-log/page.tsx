@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import AccountShell from '@/components/AccountShell';
-import VoyagesBoard from '@/components/VoyagesBoard';
+import FilmLogBoard from '@/components/FilmLogBoard';
 import { requireOwnAccount } from '@/lib/account-session';
 import {
   getOwnFilmLogs,
@@ -62,12 +62,11 @@ const PREVIEW_THEMES = [
   'Art',
 ];
 
-/** Local-only sample rail — `/account/voyages?preview=rail` */
-function previewVoyageLogs(): FilmLogEntry[] {
+/** Local-only sample rail — `/account/film-log?preview=rail` */
+function previewFilmLogs(): FilmLogEntry[] {
   const now = Date.now();
   return PREVIEW_TITLES.map((name, i) => ({
     film_id: `preview-film-${i + 1}`,
-    viewer_number: [1, 2, 7, 12, 28, 44, 91, 128, 256, 512, 777, 1001, 2048, 4096, 8192, 10000, 12001, 15000, 22000, 50000][i],
     recorded_at: new Date(now - i * 86_400_000 * 3).toISOString(),
     film_version: 1,
     film_version_id: null,
@@ -89,22 +88,22 @@ function previewVoyageLogs(): FilmLogEntry[] {
   }));
 }
 
-export default async function AccountVoyagesPage({
+export default async function AccountFilmLogPage({
   searchParams,
 }: {
   searchParams?: Promise<{ preview?: string }>;
 }) {
-  const { user, profile } = await requireOwnAccount('/account/voyages');
+  const { user, profile } = await requireOwnAccount('/account/film-log');
   const params = (await searchParams) || {};
   const logs =
     params.preview === 'rail'
-      ? previewVoyageLogs()
+      ? previewFilmLogs()
       : await getOwnFilmLogs(user.id);
   const t = await getTranslations('Account');
 
   return (
     <AccountShell profile={profile} wide surface="grey">
-      <VoyagesBoard
+      <FilmLogBoard
         logs={logs}
         title={t('filmLogsTitle')}
         emptyCtaLabel={t('filmLogsEmptyCta')}

@@ -6,12 +6,12 @@
 import { loadClient } from '@/lib/supabase/lazy-client';
 import { clearViaCookie, readViaCookie } from '@/lib/voyage-via';
 
-/** Fraction of runtime before a view counts toward Voyageur No. */
+/** Fraction of runtime before a film is logged */
 export const VIEW_COUNT_RATIO = 0.5;
 const LOCAL_KEY = 'fjorr:view-counted';
 export const FILM_RECORDED_EVENT = 'fjorr-film-recorded';
 
-/** Personal voyage saved this page load. */
+/** Logged for this member this page load. */
 const loggedIds = new Set<string>();
 /** Anonymous count already sent this page load. A later sign-in can still record. */
 const anonDoneIds = new Set<string>();
@@ -48,11 +48,11 @@ function readLocalCounted(): Record<string, number> {
   }
 }
 
-function markLocalCounted(filmId: string, viewerNumber: number) {
+function markLocalCounted(filmId: string) {
   if (typeof window === 'undefined') return;
   try {
     const map = readLocalCounted();
-    map[filmId] = viewerNumber;
+    map[filmId] = 1;
     localStorage.setItem(LOCAL_KEY, JSON.stringify(map));
   } catch {
     /* ignore */
@@ -61,7 +61,6 @@ function markLocalCounted(filmId: string, viewerNumber: number) {
 
 function emitRecorded(
   filmId: string,
-  viewerNumber: number,
   recorded: boolean,
   firstStamp: boolean,
   filmVersion: number,
@@ -73,7 +72,6 @@ function emitRecorded(
       new CustomEvent(FILM_RECORDED_EVENT, {
         detail: {
           filmId,
-          viewerNumber,
           recorded,
           firstStamp,
           filmVersion,
@@ -112,7 +110,7 @@ export function maybeRecordFilmView(
       const signedIn = Boolean(session?.user);
       const hadLocalStamp = id in readLocalCounted();
 
-      // An earlier anonymous count must not block a signed-in voyage.
+      // An earlier anonymous count must not block a signed-in log.
       // Don't lock the rest of this playback if the session is still hydrating.
       if (!signedIn && (hadLocalStamp || anonDoneIds.has(id))) {
         anonDoneIds.add(id);
@@ -149,14 +147,12 @@ export function maybeRecordFilmView(
       }
 
       const row = (await res.json()) as {
-        viewer_number?: number;
         recorded?: boolean;
         signed_in?: boolean;
         film_version?: number;
         member_number?: number | null;
       };
 
-      const viewerNumber = Number(row.viewer_number);
       const recorded = Boolean(row.recorded);
       const versionRaw = Number(row.film_version);
       const filmVersion =
@@ -164,26 +160,21 @@ export function maybeRecordFilmView(
       const memberRaw = Number(row.member_number);
       const memberNumber =
         Number.isFinite(memberRaw) && memberRaw >= 1 ? memberRaw : null;
-      const firstStamp =
-        !hadLocalStamp && Number.isFinite(viewerNumber) && viewerNumber >= 1;
-
-      if (recorded && Number.isFinite(viewerNumber) && viewerNumber >= 1) {
-        markLocalCounted(id, viewerNumber);
-      }
+      const firstStamp = recorded && !hadLocalStamp;
 
       if (recorded) {
+        markLocalCounted(id);
         loggedIds.add(id);
         anonDoneIds.delete(id);
         clearViaCookie(id);
       } else if (!signedIn && !row.signed_in) {
         anonDoneIds.add(id);
       } else {
-        console.error('[fjorr] expected Voyage but recorded=false', id, row);
+        console.error('[fjorr] expected a log but recorded=false', id, row);
       }
 
       emitRecorded(
         id,
-        viewerNumber,
         recorded,
         firstStamp,
         filmVersion,

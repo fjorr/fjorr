@@ -10,7 +10,7 @@ import SheetEnter from '@/components/house/SheetEnter';
 
 type NavItem = {
   href:
-    | '/account/voyages'
+    | '/account/film-log'
     | '/account/membership'
     | '/account/early'
     | '/account/nominations'
@@ -25,7 +25,7 @@ type NavItem = {
 };
 
 const ITEMS: NavItem[] = [
-  { href: '/account/voyages', labelKey: 'navLogs' },
+  { href: '/account/film-log', labelKey: 'navLogs' },
   { href: '/account/early', labelKey: 'navEarlyRelease', supportersOnly: true },
   { href: '/account/nominations', labelKey: 'navNominations', membersOnly: true },
   { href: '/account/membership', labelKey: 'navBureaux' },
@@ -47,7 +47,7 @@ export default function HouseAccountSheet({
   const tNav = useTranslations('Nav');
   const pathname = usePathname() || '';
   const router = useRouter();
-  const { displayName, bureauxNumber, bureauxMember, supporter } = useAuthPresence();
+  const { displayName, bureauxNumber, bureauxMember, supporter, founding } = useAuthPresence();
   const [signingOut, setSigningOut] = useState(false);
   const isMember = bureauxMember === true;
   const unpaid = bureauxMember === false;
@@ -96,6 +96,12 @@ export default function HouseAccountSheet({
           ) : (
             <p className="m-0 h-12" aria-hidden />
           )}
+
+          {isMember && founding ? (
+            <p className="m-0 mt-3 font-sans text-[13px] font-medium tracking-tight text-black/45">
+              {t('foundingMember')}
+            </p>
+          ) : null}
 
           <nav aria-label={tNav('account')} className="mt-8">
             <ul className="m-0 flex list-none flex-col items-center gap-1.5 p-0">

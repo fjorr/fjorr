@@ -1,7 +1,6 @@
 /**
- * Voyages — watch ledger.
- * Viewer # counts every qualifying watch (anon + member).
- * Voyage rows are members only (optional referred_by frozen at first log).
+ * Film log: the films a member has watched, and when.
+ * viewer_number (the watch order) is kept in the database but private: selecting it fails.
  */
 
 'use server';
@@ -10,7 +9,6 @@ import { createClient } from '@/lib/supabase/server';
 
 export type FilmLogEntry = {
   film_id: string;
-  viewer_number: number;
   recorded_at: string;
   /** Cut this member watched when the log was stamped. Frozen. */
   film_version: number;
@@ -19,12 +17,12 @@ export type FilmLogEntry = {
   film_version_changelog: string | null;
   /** Who passed this film (member #). Null = organic root. */
   referred_by_member_number: number | null;
-  /** How many members this voyager directly passed this film to. Own ledger only. */
+  /** How many members this member directly passed this film to. Own ledger only. */
   passed_on_count: number;
   film_name: string;
   film_slug: string;
   film_poster: string | null;
-  /** Square cutout for the Voyages poster. */
+  /** Square cutout for the film log. */
   voyage_poster: string | null;
   /** Runtime in seconds (film table). */
   film_runtime: number | null;
@@ -50,7 +48,6 @@ function mapFilmLogRow(
   const filmId = String(row.film_id);
   return {
     film_id: filmId,
-    viewer_number: Number(row.viewer_number),
     recorded_at: String(row.recorded_at),
     film_version: Number.isFinite(version) && version >= 1 ? version : 1,
     film_version_id: row.film_version_id ? String(row.film_version_id) : null,
@@ -103,7 +100,6 @@ const hasFilm = (row: unknown) => Boolean((row as { film?: unknown }).film);
 
 const ACCOUNT_FILM_LOG_SELECT = `
   film_id,
-  viewer_number,
   recorded_at,
   film_version,
   film_version_id,
@@ -120,7 +116,6 @@ const ACCOUNT_FILM_LOG_SELECT = `
 /** Fuller select for public profiles / trail surfaces. */
 const FILM_LOG_SELECT = `
   film_id,
-  viewer_number,
   recorded_at,
   film_version,
   film_version_id,
@@ -142,19 +137,8 @@ const FILM_LOG_SELECT = `
   )
 `;
 
-export type VoyageurStamp = {
-  voyageurNumber: number;
-  recordedAt: string;
-  memberNumber: number;
-  /** Cut watched when the log was stamped. */
-  filmVersion: number;
-  filmVersionId: string | null;
-};
-
-/** Own Voyageur stamp for a film — number + when + member # + cut (not a live total). */
-export async function getOwnVoyageurStampForFilm(
-  filmId: string
-): Promise<VoyageurStamp | null> {
+/** When the signed-in member first logged this film. */
+export async function getOwnWatchedAt(filmId: string): Promise<string | null> {
   if (!filmId) return null;
 
   const supabase = await createClient();
@@ -163,46 +147,25 @@ export async function getOwnVoyageurStampForFilm(
   } = await supabase.auth.getUser();
   if (!user) return null;
 
-  const [{ data: row, error }, { data: profile }] = await Promise.all([
-    supabase
-      .from('film_view_record')
-      .select('viewer_number, recorded_at, film_version, film_version_id')
-      .eq('user_id', user.id)
-      .eq('film_id', filmId)
-      .maybeSingle(),
-    supabase
-      .from('profiles')
-      .select('member_number')
-      .eq('id', user.id)
-      .maybeSingle(),
-  ]);
+  const { data, error } = await supabase
+    .from('film_view_record')
+    .select('recorded_at')
+    .eq('user_id', user.id)
+    .eq('film_id', filmId)
+    .maybeSingle();
 
   if (error) {
-    console.error('getOwnVoyageurStampForFilm failed:', error.message);
+    console.error('getOwnWatchedAt failed:', error.message);
     return null;
   }
-
-  const n = Number(row?.viewer_number);
-  const memberNumber = Number(profile?.member_number);
-  const filmVersion = Number(row?.film_version);
-  if (!Number.isFinite(n) || n < 1) return null;
-  if (!Number.isFinite(memberNumber) || memberNumber < 1) return null;
-  if (!row?.recorded_at) return null;
-
-  return {
-    voyageurNumber: n,
-    recordedAt: String(row.recorded_at),
-    memberNumber,
-    filmVersion: Number.isFinite(filmVersion) && filmVersion >= 1 ? filmVersion : 1,
-    filmVersionId: row.film_version_id ? String(row.film_version_id) : null,
-  };
+  return data?.recorded_at ? String(data.recorded_at) : null;
 }
 
-const OWN_VOYAGE_LIMIT = 100;
-const PUBLIC_VOYAGE_LIMIT = 100;
+const OWN_LOG_LIMIT = 100;
+const PUBLIC_LOG_LIMIT = 100;
 
 /**
- * Own Voyages, newest first. Pass userId to skip a second auth.getUser().
+ * Own film log, newest first. Pass userId to skip a second auth.getUser().
  * Account UI uses a slim select (no trail/theme/pass counts).
  */
 export async function getOwnFilmLogs(
@@ -218,11 +181,11 @@ export async function getOwnFilmLogs(
     uid = user.id;
   }
 
-  const data = await loadFilmLogRows(uid, ACCOUNT_FILM_LOG_SELECT, OWN_VOYAGE_LIMIT);
+  const data = await loadFilmLogRows(uid, ACCOUNT_FILM_LOG_SELECT, OWN_LOG_LIMIT);
   return data.map((row) => mapFilmLogRow(row));
 }
 
-/** Public Voyages for a member (RLS requires profile.is_public). */
+/** Public film log for a member (RLS requires profile.is_public). */
 export async function getPublicFilmLogs(
   userId: string
 ): Promise<FilmLogEntry[]> {
@@ -231,7 +194,7 @@ export async function getPublicFilmLogs(
   const data = await loadFilmLogRows(
     userId,
     FILM_LOG_SELECT,
-    PUBLIC_VOYAGE_LIMIT
+    PUBLIC_LOG_LIMIT
   );
   return data.map((row) => mapFilmLogRow(row));
 }

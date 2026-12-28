@@ -11,7 +11,7 @@ import type { User } from '@supabase/supabase-js';
  * Signed-in but never joined → /membership.
  */
 export async function requireOwnAccount(
-  nextPath = '/account/voyages'
+  nextPath = '/account/film-log'
 ): Promise<{ user: User; profile: ScoutProfile }> {
   const supabase = await createClient();
   const {

@@ -32,7 +32,7 @@ const SCRUB_SEEK_INTERVAL_MS = 80;
 
 const TheaterPlusPanel = dynamic(() => import('@/components/TheaterPlusPanel'), { ssr: false });
 const TheaterPlusInfo = dynamic(() => import('@/components/TheaterPlusInfo'), { ssr: false });
-const ViewerStampShare = dynamic(() => import('@/components/ViewerStampShare'), { ssr: false });
+const WatchedShare = dynamic(() => import('@/components/WatchedShare'), { ssr: false });
 
 interface CinemaTheaterProps {
   film: {
@@ -146,8 +146,6 @@ function CinemaTheater({
   const [plusInfoOpen, setPlusInfoOpen] = useState(false);
   const [plusStamp, setPlusStamp] = useState(0);
   const [stampShare, setStampShare] = useState<{
-    viewerNumber: number;
-    filmVersion: number;
     memberNumber: number | null;
     recordedAt: string | null;
   } | null>(null);
@@ -457,29 +455,23 @@ function CinemaTheater({
     setPlusInfoOpen(false);
   }, [isEnded]);
 
-  // First Voyageur # → member stamp ceremony.
+  // The first time a film lands in the log, offer to share it.
   useEffect(() => {
     if (isEmbed || early || !film?.id) return;
     const filmId = String(film.id);
     const onRecorded = (e: Event) => {
       const detail = (e as CustomEvent).detail as {
         filmId?: string;
-        viewerNumber?: number;
-        filmVersion?: number;
         firstStamp?: boolean;
         recorded?: boolean;
         memberNumber?: number | null;
         recordedAt?: string | null;
       };
       if (String(detail?.filmId || '') !== filmId) return;
-      const n = Number(detail?.viewerNumber);
-      const v = Number(detail?.filmVersion);
       const m = Number(detail?.memberNumber);
-      if (!detail?.firstStamp || !Number.isFinite(n) || n < 1) return;
+      if (!detail?.firstStamp) return;
       if (!detail.recorded) return;
       setStampShare({
-        viewerNumber: n,
-        filmVersion: Number.isFinite(v) && v >= 1 ? v : 1,
         memberNumber: Number.isFinite(m) && m >= 1 ? m : null,
         recordedAt: detail.recordedAt || new Date().toISOString(),
       });
@@ -1377,14 +1369,12 @@ function CinemaTheater({
       />
 
       {stampShare && film?.slug ? (
-        <ViewerStampShare
+        <WatchedShare
           open
           onClose={() => setStampShare(null)}
           filmName={String(film.name || 'Fjorr')}
           filmSlug={String(film.slug)}
           filmPoster={(film.blok_tall || film.hero_tall || null) as string | null}
-          viewerNumber={stampShare.viewerNumber}
-          filmVersion={stampShare.filmVersion}
           memberNumber={stampShare.memberNumber}
           recordedAt={stampShare.recordedAt}
         />

@@ -150,7 +150,7 @@ export default function TheaterPlusPanel({
             ) : null}
           </div>
           <div className="flex items-center gap-4 shrink-0">
-            <Link href="/account/voyages" className={textBtn}>
+            <Link href="/account/film-log" className={textBtn}>
               {t('viewLogs')}
             </Link>
             <button

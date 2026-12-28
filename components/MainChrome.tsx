@@ -44,8 +44,8 @@ export default function MainChrome({ children }: { children: React.ReactNode }) 
     path === '/partner' || path.startsWith('/partner/');
   const isAccountPage =
     path === '/account' || path.startsWith('/account/');
-  const isVoyagesPage =
-    path === '/account/voyages' || path.startsWith('/account/voyages/');
+  const isFilmLogPage =
+    path === '/account/film-log' || path.startsWith('/account/film-log/');
   const isEarlyReleasePage =
     path === '/account/early' || path.startsWith('/account/early/');
   const isEssayPage = isEssayFailurePath(pathname);
@@ -82,7 +82,7 @@ export default function MainChrome({ children }: { children: React.ReactNode }) 
     isPartnerPage ||
     (isAccountPage && !isEarlyReleasePage) ||
     isEssayPage;
-  const greyPaper = isVoyagesPage || isSlateIndex;
+  const greyPaper = isFilmLogPage || isSlateIndex;
   const heroPaperPage = isAboutRoot;
   const overHero = isAboutRoot ? aboutOverHero : false;
   const navVariant = heroPaperPage

@@ -522,7 +522,7 @@ export default function HouseHome({
           }
           visible={copyVisible}
           titleAs="h2"
-          showVoyageurChip={!cornerChip}
+          showWatchedChip={!cornerChip}
           showSend={!cornerChip}
           onWatch={() => {
             if (!copyFilm) return;

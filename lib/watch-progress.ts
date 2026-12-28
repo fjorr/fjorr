@@ -1,7 +1,7 @@
 /**
  * Local continue-watching progress (no accounts — privacy-aligned).
  * Keyed by film id in localStorage.
- * Signed-in Voyages are a separate ledger (see record-view.ts).
+ * The film log for members is a separate ledger (see record-view.ts).
  */
 
 import { maybeRecordFilmView } from '@/lib/record-view';

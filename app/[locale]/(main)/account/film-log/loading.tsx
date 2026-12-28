@@ -1,5 +1,5 @@
-/** Voyages loading — title, subhead, then a grid of poster cards. */
-export default function VoyagesLoading() {
+/** Film log loading — title, subhead, then a grid of poster cards. */
+export default function FilmLogLoading() {
   return (
     <div className="flex min-h-[calc(100dvh-56px)] w-full flex-col bg-[#F5F5F7] text-[#0B0B0C]">
       <main className="mx-auto w-full min-w-0 flex-1 px-5 py-8 sm:px-8 md:px-10 md:py-10">

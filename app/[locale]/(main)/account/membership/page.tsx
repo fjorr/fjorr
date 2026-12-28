@@ -7,6 +7,7 @@ import BureauxAccountActions from '@/components/BureauxAccountActions';
 import BureauxCancelMembership from '@/components/BureauxCancelMembership';
 import BureauxCardPill from '@/components/BureauxCardPill';
 import { Link } from '@/i18n/navigation';
+import { isFoundingMember } from '@/lib/bureaux-status';
 import { requireOwnAccount } from '@/lib/account-session';
 import {
   ensureBureauxNumber,
@@ -78,7 +79,13 @@ export default async function AccountBureauxPage({
   const active = isBureauxMembershipActive(membership);
   if (active && membership && !membership.bureaux_number) {
     const n = await ensureBureauxNumber(user.id);
-    if (n) membership = { ...membership, bureaux_number: n };
+    if (n) {
+      membership = {
+        ...membership,
+        bureaux_number: n,
+        joined_at: membership.joined_at ?? new Date().toISOString(),
+      };
+    }
   }
 
   const [lineage, card] = await Promise.all([
@@ -102,6 +109,12 @@ export default async function AccountBureauxPage({
         <h1 className="m-0 select-none font-[family-name:var(--font-circular-black)] text-3xl font-[900] leading-[1.05] tracking-[-0.03em] text-[#0B0B0C] sm:text-4xl">
           {t('bureauxTitle')}
         </h1>
+
+        {isFoundingMember(membership?.joined_at) ? (
+          <p className="-mt-6 m-0 font-sans text-[15px] font-medium tracking-tight text-page-muted">
+            {t('foundingMember')}
+          </p>
+        ) : null}
 
         <div className="flex w-full flex-col gap-3">
           <BureauxAccountActions

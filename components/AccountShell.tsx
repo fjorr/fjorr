@@ -25,24 +25,24 @@ export default async function AccountShell({
   children: React.ReactNode;
   /** Kept for call-site compatibility — identity lives in the Account poster. */
   profile: ScoutProfile;
-  /** Omit to let the child own the page title (e.g. Voyages). */
+  /** Omit to let the child own the page title (e.g. the film log). */
   title?: string;
   description?: string;
-  /** Quiet italic note under the description (e.g. Voyages etymology). */
+  /** Quiet italic note under the description . */
   descriptionNote?: string;
   /** Quiet text links under the intro (e.g. Nominate · Bounties). */
   headerLinks?: AccountHeaderLink[];
-  /** Stretch main pane content to full available width (e.g. Voyages table). */
+  /** Stretch main pane content to full available width (e.g. the film log). */
   wide?: boolean;
   /** Form pages — ~560px reading/editing column. */
   narrow?: boolean;
   /** Tighter intro column — keeps short copy from widowing. */
   introNarrow?: boolean;
-  /** Skip house footer — e.g. Voyages owns a bottom rail nav. */
+  /** Skip house footer — e.g. the film log owns a bottom rail nav. */
   hideFooter?: boolean;
   /** Center title + content column on the page. */
   centered?: boolean;
-  /** Page canvas. Grey matches the Voyages poster field. */
+  /** Page canvas. Grey matches the film log. */
   surface?: 'white' | 'grey';
 }) {
   const paneWidth = wide ? '' : narrow ? 'max-w-[560px]' : 'max-w-5xl';

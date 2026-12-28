@@ -8,7 +8,7 @@ import { storySettingDisplay } from '@/lib/story-year';
 import { resolveTitleArtColor, sanitizeTitleArtSvg } from '@/lib/sanitize-svg';
 import RatingBadge from '@/components/house/RatingBadge';
 import { Icon } from '@/components/ui/Icons';
-import { getOwnVoyageurStampForFilm } from '@/lib/film-record-actions';
+import { getOwnWatchedAt } from '@/lib/film-record-actions';
 import FilmSendSheet from '@/components/FilmSendSheet';
 
 export type HouseHeroCopyFilm = {
@@ -56,8 +56,8 @@ type Props = {
   visible: boolean;
   titleAs?: 'h1' | 'h2';
   onWatch: () => void;
-  /** Hide returning-viewer Voyageur chip (e.g. early release owns that corner). */
-  showVoyageurChip?: boolean;
+  /** Hide the date a member watched it (e.g. early release owns that corner). */
+  showWatchedChip?: boolean;
   /** Share / send CTA — off for early release (not public yet). */
   showSend?: boolean;
 };
@@ -68,7 +68,7 @@ export default function HouseHeroCopy({
   visible,
   titleAs = 'h2',
   onWatch,
-  showVoyageurChip = true,
+  showWatchedChip = true,
   showSend = true,
 }: Props) {
   const t = useTranslations('Film');
@@ -77,31 +77,31 @@ export default function HouseHeroCopy({
   const { signedIn, supporter } = useAuthPresence();
   const reduced = usePrefersReducedMotion();
   const [sendOpen, setSendOpen] = useState(false);
-  const [voyageurNumber, setVoyageurNumber] = useState<number | null>(null);
+  const [watchedAt, setWatchedAt] = useState<string | null>(null);
 
   useEffect(() => {
     setSendOpen(false);
   }, [film?.slug]);
 
   useEffect(() => {
-    setVoyageurNumber(null);
+    setWatchedAt(null);
     const filmId = film?.id ? String(film.id) : '';
     if (
       !filmId ||
       film?.kind === 'intro' ||
       signedIn !== true ||
-      !showVoyageurChip
+      !showWatchedChip
     )
       return;
 
     let cancelled = false;
-    void getOwnVoyageurStampForFilm(filmId).then((row) => {
-      if (!cancelled) setVoyageurNumber(row?.voyageurNumber ?? null);
+    void getOwnWatchedAt(filmId).then((at) => {
+      if (!cancelled) setWatchedAt(at);
     });
     return () => {
       cancelled = true;
     };
-  }, [film?.id, film?.kind, signedIn, showVoyageurChip]);
+  }, [film?.id, film?.kind, signedIn, showWatchedChip]);
 
   if (!film) return null;
 
@@ -175,12 +175,18 @@ export default function HouseHeroCopy({
           }}
         />
       ) : null}
-      {!isIntro && voyageurNumber != null ? (
+      {!isIntro && watchedAt ? (
         <div
           aria-hidden={!visible}
           className="pointer-events-none absolute left-6 top-6 z-10 rounded-[6px] bg-black/40 px-2.5 py-1 font-sans text-[12px] font-semibold tracking-normal text-white/85 backdrop-blur-sm"
         >
-          {t('voyageurBadgeTitle', { number: voyageurNumber })}
+          {t('watchedOn', {
+            date: new Intl.DateTimeFormat(locale, {
+              year: 'numeric',
+              month: 'short',
+              day: 'numeric',
+            }).format(new Date(watchedAt)),
+          })}
         </div>
       ) : null}
       <div

@@ -17,17 +17,8 @@ function formatStampDate(iso: string, locale: string) {
   }
 }
 
-function formatVoyageurNumber(n: number, locale: string) {
-  try {
-    return new Intl.NumberFormat(locale).format(n);
-  } catch {
-    return String(n);
-  }
-}
-
-function VoyagePoster({ entry }: { entry: FilmLogEntry }) {
+function LogPoster({ entry }: { entry: FilmLogEntry }) {
   const locale = useLocale();
-  const code = formatVoyageurNumber(entry.viewer_number, locale);
   const date = formatStampDate(entry.recorded_at, locale);
   const href = entry.film_slug ? `/film/${entry.film_slug}` : undefined;
 
@@ -37,9 +28,6 @@ function VoyagePoster({ entry }: { entry: FilmLogEntry }) {
   const body = (
     <>
       <div className="flex flex-col gap-1 px-6 pt-5 pb-4">
-        <p className="m-0 font-interTight text-[26px] font-bold leading-none tabular-nums tracking-tight">
-          {code}
-        </p>
         <p className="m-0 line-clamp-2 font-sans text-[15px] font-semibold leading-snug tracking-tight">
           {entry.film_name}
         </p>
@@ -74,7 +62,7 @@ function VoyagePoster({ entry }: { entry: FilmLogEntry }) {
   );
 }
 
-export default function VoyagesBoard({
+export default function FilmLogBoard({
   logs,
   title,
   emptyCtaLabel,
@@ -91,7 +79,7 @@ export default function VoyagesBoard({
         {title}
       </h1>
       <p className="m-0 max-w-[28rem] font-sans text-[16px] font-medium leading-relaxed text-black/45">
-        {t('voyagesLead')}
+        {t('filmLogsLead')}
       </p>
     </header>
   );
@@ -124,8 +112,8 @@ export default function VoyagesBoard({
           aria-label={title}
         >
           {logs.map((entry) => (
-            <li key={`${entry.film_id}-${entry.viewer_number}`} className="relative hover:z-10">
-              <VoyagePoster entry={entry} />
+            <li key={entry.film_id} className="relative hover:z-10">
+              <LogPoster entry={entry} />
             </li>
           ))}
         </ul>

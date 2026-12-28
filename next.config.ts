@@ -110,6 +110,7 @@ const nextConfig: NextConfig = {
     ];
     return [
       ...cut("/contact", "/about"),
+      ...cut("/account/voyages", "/account/film-log"),
       // Legacy sheet deep-link → real search page (keep ?q=)
       {
         source: "/",
@@ -128,7 +129,7 @@ const nextConfig: NextConfig = {
       ...cut("/slate/:edition/:story", "/", false),
       ...cut("/slate/:edition", "/", false),
       ...cut("/slate", "/", false),
-      ...cut("/account/voting", "/account/voyages", false),
+      ...cut("/account/voting", "/account/film-log", false),
       ...cut("/bounties", "/nominate", false),
       ...cut("/bounties/:slug", "/nominate", false),
       ...cut("/plus", "/"),
@@ -143,12 +144,12 @@ const nextConfig: NextConfig = {
       ...cut("/principles", "/about"),
       ...cut("/manual/principles", "/about"),
       ...cut("/help/principles", "/about"),
-      ...cut("/account/plus", "/account/voyages"),
-      ...cut("/account/cabinet", "/account/voyages"),
+      ...cut("/account/plus", "/account/film-log"),
+      ...cut("/account/cabinet", "/account/film-log"),
       ...cut("/account/profile", "/account/membership"),
-      ...cut("/account/privacy", "/account/voyages"),
-      ...cut("/account/logs", "/account/voyages"),
-      ...cut("/account/recut", "/account/voyages"),
+      ...cut("/account/privacy", "/account/film-log"),
+      ...cut("/account/logs", "/account/film-log"),
+      ...cut("/account/recut", "/account/film-log"),
       ...cut("/partner", "/about"),
       ...cut("/feed", "/subscribe"),
       ...cut("/auth/login", "/signin"),

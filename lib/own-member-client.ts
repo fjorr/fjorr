@@ -17,12 +17,12 @@ export async function fetchOwnShareIdentity(): Promise<OwnShareIdentity | null> 
     if (!user) return null;
 
     const { data } = await supabase
-      .from('profiles')
-      .select('member_number')
-      .eq('id', user.id)
+      .from('bureaux_memberships')
+      .select('bureaux_number')
+      .eq('user_id', user.id)
       .maybeSingle();
 
-    const n = Number(data?.member_number);
+    const n = Number(data?.bureaux_number);
     if (!Number.isFinite(n) || n < 1) return null;
 
     return { memberNumber: n };

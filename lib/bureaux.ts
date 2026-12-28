@@ -29,10 +29,12 @@ export type BureauxMembership = {
   source: BureauxSource;
   sponsored_by_user_id: string | null;
   comp_lifetime: boolean;
+  /** When they got their number. */
+  joined_at: string | null;
 };
 
 const MEMBERSHIP_SELECT =
-  'user_id, status, stripe_customer_id, stripe_subscription_id, current_period_end, cancel_at_period_end, bureaux_number, source, sponsored_by_user_id, comp_lifetime';
+  'user_id, status, stripe_customer_id, stripe_subscription_id, current_period_end, cancel_at_period_end, bureaux_number, source, sponsored_by_user_id, comp_lifetime, joined_at';
 
 function mapMembershipRow(data: Record<string, unknown>): BureauxMembership {
   const n = Number(data.bureaux_number);
@@ -59,6 +61,7 @@ function mapMembershipRow(data: Record<string, unknown>): BureauxMembership {
       ? String(data.sponsored_by_user_id)
       : null,
     comp_lifetime: Boolean(data.comp_lifetime),
+    joined_at: data.joined_at ? String(data.joined_at) : null,
   };
 }
 

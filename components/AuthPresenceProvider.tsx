@@ -21,6 +21,7 @@ type AuthPresence = {
   bureauxMember: boolean | null;
   /** Paying member. */
   supporter: boolean;
+  founding: boolean;
   /** Prefetched for the account sheet — avoids a jump on open. */
   displayName: string | null;
   bureauxNumber: number | null;
@@ -29,6 +30,7 @@ type AuthPresence = {
 type CachedIdentity = {
   bureauxMember: boolean;
   supporter: boolean;
+  founding: boolean;
   displayName: string | null;
   bureauxNumber: number | null;
 };
@@ -40,6 +42,7 @@ const AuthPresenceContext = createContext<AuthPresence>({
   signedIn: null,
   bureauxMember: null,
   supporter: false,
+  founding: false,
   displayName: null,
   bureauxNumber: null,
 });
@@ -52,6 +55,9 @@ export function AuthPresenceProvider({ children }: { children: ReactNode }) {
   );
   const [supporter, setSupporter] = useState(
     () => cachedIdentity?.supporter ?? false
+  );
+  const [founding, setFounding] = useState(
+    () => cachedIdentity?.founding ?? false
   );
   const [displayName, setDisplayName] = useState<string | null>(
     () => cachedIdentity?.displayName ?? null
@@ -106,6 +112,7 @@ export function AuthPresenceProvider({ children }: { children: ReactNode }) {
       cachedIdentity = null;
       setBureauxMember(false);
       setSupporter(false);
+      setFounding(false);
       setDisplayName(null);
       setBureauxNumber(null);
       return;
@@ -118,12 +125,14 @@ export function AuthPresenceProvider({ children }: { children: ReactNode }) {
       const next: CachedIdentity = {
         bureauxMember: nav.member,
         supporter: nav.supporter,
+        founding: nav.founding,
         displayName: nav.displayName,
         bureauxNumber: nav.bureauxNumber,
       };
       cachedIdentity = next;
       setBureauxMember(next.bureauxMember);
       setSupporter(next.supporter);
+      setFounding(next.founding);
       setDisplayName(next.displayName);
       setBureauxNumber(next.bureauxNumber);
     });
@@ -134,7 +143,7 @@ export function AuthPresenceProvider({ children }: { children: ReactNode }) {
 
   return (
     <AuthPresenceContext.Provider
-      value={{ signedIn, bureauxMember, supporter, displayName, bureauxNumber }}
+      value={{ signedIn, bureauxMember, supporter, founding, displayName, bureauxNumber }}
     >
       {children}
     </AuthPresenceContext.Provider>

@@ -1,11 +1,12 @@
 import { loadClient } from '@/lib/supabase/lazy-client';
-import { isBureauxMembershipActive, isMember } from '@/lib/bureaux-status';
+import { isBureauxMembershipActive, isFoundingMember, isMember } from '@/lib/bureaux-status';
 
 export type OwnBureauxNav = {
   /** Joined, free or paid. */
   member: boolean;
   /** Paying, or given a seat. */
   supporter: boolean;
+  founding: boolean;
   bureauxNumber: number | null;
   displayName: string | null;
 };
@@ -15,6 +16,7 @@ export async function fetchOwnBureauxNav(): Promise<OwnBureauxNav> {
   const empty: OwnBureauxNav = {
     member: false,
     supporter: false,
+    founding: false,
     bureauxNumber: null,
     displayName: null,
   };
@@ -27,7 +29,7 @@ export async function fetchOwnBureauxNav(): Promise<OwnBureauxNav> {
   const [{ data, error }, { data: profile }] = await Promise.all([
     supabase
       .from('bureaux_memberships')
-      .select('status, current_period_end, comp_lifetime, bureaux_number')
+      .select('status, current_period_end, comp_lifetime, bureaux_number, joined_at')
       .eq('user_id', user.id)
       .maybeSingle(),
     supabase
@@ -46,6 +48,7 @@ export async function fetchOwnBureauxNav(): Promise<OwnBureauxNav> {
   return {
     member: true,
     supporter: isBureauxMembershipActive(data),
+    founding: isFoundingMember(data.joined_at),
     bureauxNumber: Number.isFinite(n) && n >= 1 ? n : null,
     displayName,
   };

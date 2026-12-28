@@ -98,7 +98,7 @@ export function readViaCookie(filmId: string): number | null {
   return null;
 }
 
-/** Drop via cookie after a successful Voyage stamp (browser). */
+/** Drop via cookie after a film is logged (browser). */
 export function clearViaCookie(filmId: string) {
   if (typeof document === 'undefined') return;
   const id = String(filmId || '').trim();

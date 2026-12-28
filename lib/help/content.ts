@@ -90,7 +90,7 @@ article({
     headline: 'Anyone can watch, anywhere in the world.',
     lead: [
       'Free. No expiry. Open a film and press play.',
-      'Membership unlocks Voyageur numbers, nominating, and Plus — start with [membership](/manual/join).',
+      'Membership unlocks your film log, nominating, and Plus — start with [membership](/manual/join).',
     ],
     actions: both([{ href: '/', label: 'Watch a film' }]),
   }),
@@ -112,7 +112,7 @@ article({
     headline: 'Membership.',
     lead: [
       'A monthly seat that funds the films so watching stays ad-free. $4 a month — the library stays free either way.',
-      'With a seat you nominate, plus films, chase bounties, and earn Voyageur numbers. Start by [nominating a story](/manual/nominate).',
+      'With a seat you nominate, plus films, chase bounties, and keep a film log. Start by [nominating a story](/manual/nominate).',
     ],
     actions: {
       guest: [{ href: '/membership', label: 'Become a member' }],
@@ -121,18 +121,16 @@ article({
   }),
 article({
     number: '04',
-    slug: 'voyages',
-    title: 'Voyageur No.',
-    headline: "Your place in a film's history.",
+    slug: 'film-log',
+    title: 'Film log',
+    headline: 'Every film you’ve watched, and when.',
     lead: [
-      "Where you land in a film's watch order, first through thousandth. Watch at least half a film while signed in, and a number lands — permanent, yours alone, never reassigned.",
-      'This is your trail — who found it before you, who found it because of you. Open yours from [your account](/manual/account).',
+      'Watch at least half a film while signed in, and it lands in your log with the date. Open yours from [your account](/manual/account).',
     ],
     actions: {
-      guest: [{ href: '/signin?next=/account/voyages', label: 'Open Voyages' }],
-      member: [{ href: '/account/voyages', label: 'Open Voyages' }],
+      guest: [{ href: '/signin?next=/account/film-log', label: 'Open film log' }],
+      member: [{ href: '/account/film-log', label: 'Open film log' }],
     },
-    plates: [{ src: '/manual/voyages.svg', label: 'Voyageur No.' }],
   }),
 article({
     number: '05',
@@ -145,7 +143,7 @@ article({
     ],
     actions: {
       guest: [{ href: '/membership', label: 'Join to nominate' }],
-      member: [{ href: '/account/voyages', label: 'Voyages' }],
+      member: [{ href: '/account/film-log', label: 'Film log' }],
     },
     plates: [{ src: '/manual/nominate.svg', label: 'Nominate' }],
   }),
@@ -168,11 +166,11 @@ article({
     headline: 'No film is version final.',
     lead: [
       "Members flag what's not working; the Cabinet decides. If they're right, they plus it — sharper edit, better score, a braver idea. v2 goes live; v1 stays archived, credited, visible.",
-      'Every film has a Plus button. Leave a note on the exact timecode, submit a patch if you have one, and track it from [your account](/account/voyages).',
+      'Every film has a Plus button. Leave a note on the exact timecode, submit a patch if you have one, and track it from [your account](/account/film-log).',
     ],
     actions: {
       guest: [{ href: '/membership', label: 'Become a member' }],
-      member: [{ href: '/account/voyages', label: 'Your Voyages' }],
+      member: [{ href: '/account/film-log', label: 'Your film log' }],
     },
     plates: [{ src: '/manual/plus.svg', label: 'Plus' }],
   }),
@@ -196,12 +194,12 @@ article({
     title: 'Account',
     headline: 'Your record on Fjorr.',
     lead: [
-      'Voyages, nominations, your profile, and your membership — all in one place. Sign in with a magic link or Google.',
+      'Your film log, nominations, your profile, and your membership — all in one place. Sign in with a magic link or Google.',
       "Review films you've logged, manage nominations, edit your profile, and handle membership. Member tools unlock with [membership](/manual/join).",
     ],
     actions: {
       guest: [{ href: '/signin', label: 'Open account' }],
-      member: [{ href: '/account/voyages', label: 'Open account' }],
+      member: [{ href: '/account/film-log', label: 'Open account' }],
     },
   }),
 article({
@@ -211,7 +209,7 @@ article({
     headline: "You can leave. What you've built stays.",
     lead: [
       'Cancel anytime from the [Membership page](/membership). Access runs through the period you\'ve paid for, then member tools stop.',
-      'Your member number and past Voyages stay on record. The library stays free either way.',
+      'Your member number and film log stay on record. The library stays free either way.',
     ],
     actions: {
       guest: [{ href: '/signin?next=/account/membership', label: 'Manage membership' }],
@@ -265,7 +263,7 @@ export const MANUAL_MENU_GROUPS: {
       'nominate',
       'bounties',
       'plus',
-      'voyages',
+      'film-log',
       'cabinet',
       'contact',
     ],
