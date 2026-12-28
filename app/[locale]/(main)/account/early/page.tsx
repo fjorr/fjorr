@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
-import { getTranslations } from 'next-intl/server';
+import { getLocale, getTranslations } from 'next-intl/server';
+import { parseLocale } from '@/i18n/config';
 import HouseHome, { type HouseFilm } from '@/components/house/HouseHome';
 import { requireSupporter } from '@/lib/account-session';
 import {
@@ -73,7 +74,7 @@ export default async function AccountEarlyReleasePage({
 }) {
   await requireSupporter('/account/early');
   const params = (await searchParams) || {};
-  const real = await getEarlyReleaseFilms();
+  const real = await getEarlyReleaseFilms(parseLocale(await getLocale()));
   const films =
     params.preview === 'rail'
       ? await previewEarlyFilms()
@@ -94,6 +95,7 @@ export default async function AccountEarlyReleasePage({
   return (
     <HouseHome
       films={films.map(toHouseFilm)}
+      early
       cornerChip={t('earlyReleaseChip')}
       includeIntro={false}
     />

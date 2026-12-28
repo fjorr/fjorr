@@ -64,6 +64,8 @@ interface CinemaTheaterProps {
   mode?: 'theater' | 'embed';
   /** Open already in Plus (plaque craft desk). */
   initialTheaterMode?: 'watch' | 'plus';
+  /** Not public yet: no link to its page, and nothing to share. */
+  early?: boolean;
 }
 
 /** Rams timecode — fixed-width, zero-padded, no flourish. */
@@ -119,6 +121,7 @@ function CinemaTheater({
   onEnded,
   mode = 'theater',
   initialTheaterMode = 'watch',
+  early = false,
 }: CinemaTheaterProps) {
   const router = useRouter();
   const pathname = usePathname();
@@ -456,7 +459,7 @@ function CinemaTheater({
 
   // First Voyageur # → member stamp ceremony.
   useEffect(() => {
-    if (isEmbed || !film?.id) return;
+    if (isEmbed || early || !film?.id) return;
     const filmId = String(film.id);
     const onRecorded = (e: Event) => {
       const detail = (e as CustomEvent).detail as {
@@ -483,7 +486,7 @@ function CinemaTheater({
     };
     window.addEventListener(FILM_RECORDED_EVENT, onRecorded);
     return () => window.removeEventListener(FILM_RECORDED_EVENT, onRecorded);
-  }, [isEmbed, film?.id]);
+  }, [isEmbed, early, film?.id]);
 
   const togglePlay = useCallback(() => {
     const player = isPlayingLogo ? logoPlayerRef.current : filmPlayerRef.current;
@@ -1341,15 +1344,17 @@ function CinemaTheater({
           )}
 
           <div className="flex flex-wrap items-center justify-center gap-2.5">
-            <button
-              type="button"
-              onClick={handleArtifacts}
-              className={`inline-flex h-9 items-center rounded-full px-4 font-sans text-[14px] font-semibold tracking-tight transition-opacity hover:opacity-90 ${
-                isLight ? 'bg-[#0B0B0C] text-white' : 'bg-white text-[#0B0B0C]'
-              }`}
-            >
-              {t('artifacts')}
-            </button>
+            {!early ? (
+              <button
+                type="button"
+                onClick={handleArtifacts}
+                className={`inline-flex h-9 items-center rounded-full px-4 font-sans text-[14px] font-semibold tracking-tight transition-opacity hover:opacity-90 ${
+                  isLight ? 'bg-[#0B0B0C] text-white' : 'bg-white text-[#0B0B0C]'
+                }`}
+              >
+                {t('artifacts')}
+              </button>
+            ) : null}
             <button
               type="button"
               onClick={handleRewatch}

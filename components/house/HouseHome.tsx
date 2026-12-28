@@ -119,6 +119,7 @@ export default function HouseHome({
   cornerChip = null,
   includeIntro = true,
   emptyMessage = null,
+  early = false,
 }: {
   films: HouseFilm[];
   /**
@@ -132,6 +133,8 @@ export default function HouseHome({
   includeIntro?: boolean;
   /** Shown in the stage when there are no films (and no intro). */
   emptyMessage?: string | null;
+  /** These films aren't public, so nothing may link to their own page yet. */
+  early?: boolean;
 }) {
   const router = useRouter();
   const { active, setShortcutHandler, isOpen, toggle } =
@@ -286,7 +289,7 @@ export default function HouseHome({
       } else if (event.key.toLowerCase() === 'i') {
         event.preventDefault();
         const film = stageFilms[index];
-        if (!film || film.kind === 'intro') return;
+        if (!film || film.kind === 'intro' || early) return;
         if (film.slug) router.push(`/film/${film.slug}#info`);
       } else if (event.key.toLowerCase() === 's') {
         event.preventDefault();
@@ -299,6 +302,7 @@ export default function HouseHome({
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [
+    early,
     enterFromIntro,
     goTo,
     index,
@@ -333,11 +337,11 @@ export default function HouseHome({
         return;
       }
       if (action === 'info') {
-        if (!film || film.kind === 'intro') return;
+        if (!film || film.kind === 'intro' || early) return;
         if (film.slug) router.push(`/film/${film.slug}#info`);
       }
     },
-    [enterFromIntro, goTo, index, openFilm, router, stageFilms]
+    [early, enterFromIntro, goTo, index, openFilm, router, stageFilms]
   );
 
   useEffect(() => {
@@ -575,6 +579,7 @@ export default function HouseHome({
             runtime: selectedFilm.runtime ?? null,
             language_subtitle: selectedFilm.language_subtitle,
           }}
+          early={early}
           startAt={startAt}
           onTimeUpdate={handleTimeUpdate}
           onEnded={() => {

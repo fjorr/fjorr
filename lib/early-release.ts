@@ -1,3 +1,6 @@
+import type { AppLocale } from '@/i18n/config';
+import { defaultLocale } from '@/i18n/config';
+import { localizeFilmsWithThemes } from '@/lib/content/film-i18n';
 import { createClient } from '@/lib/supabase/server';
 
 const EARLY_FILM_SELECT = `
@@ -81,34 +84,33 @@ function mapEarlyFilmRow(row: Record<string, unknown> | null): EarlyReleaseFilm 
 }
 
 /**
- * Bureaux early premieres — films members can watch before public release.
- * Wired to `film.early_release` when that flag is set; otherwise empty.
+ * Films supporters can watch before they're public: status 'early', set in the Fjorr app.
+ * The database only returns them to a signed-in supporter.
  */
-export async function getEarlyReleaseFilms(): Promise<EarlyReleaseFilm[]> {
+export async function getEarlyReleaseFilms(
+  locale: AppLocale = defaultLocale
+): Promise<EarlyReleaseFilm[]> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from('film')
     .select(EARLY_FILM_SELECT)
-    .eq('early_release', true)
+    .eq('status', 'early')
     .order('release_date', { ascending: true })
     .limit(24);
 
   if (error) {
-    // Column may not exist yet — treat as empty rather than break the page.
-    if (!/early_release/i.test(error.message)) {
-      console.error('getEarlyReleaseFilms failed:', error.message);
-    }
+    console.error('getEarlyReleaseFilms failed:', error.message);
     return [];
   }
 
-  return (data || [])
+  const films = (data || [])
     .map((row) => mapEarlyFilmRow(row as Record<string, unknown>))
     .filter((row): row is EarlyReleaseFilm => row != null);
+  return localizeFilmsWithThemes(supabase, films, locale);
 }
 
 /**
- * Temporary stand-ins with real hero assets — for layout testing until
- * early_release rows exist.
+ * Public films standing in, to check the layout: /account/early?preview=rail
  */
 export async function getTemporaryEarlyReleaseFilms(
   limit = 2
@@ -118,6 +120,7 @@ export async function getTemporaryEarlyReleaseFilms(
   const { data, error } = await supabase
     .from('film')
     .select(EARLY_FILM_SELECT)
+    .eq('status', 'live')
     .not('hero_wide', 'is', null)
     .order('release_date', { ascending: false })
     .limit(limit);

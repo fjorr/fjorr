@@ -59,7 +59,8 @@ function mapFilmLogRow(
       Number.isFinite(via) && via >= 1 ? via : null,
     passed_on_count: passCounts[filmId] || 0,
     film_name: String(film?.name || 'Film'),
-    film_slug: String(film?.slug || ''),
+    // An early film has no public page to link to yet.
+    film_slug: film?.status === 'live' ? String(film.slug || '') : '',
     film_poster: film?.blok_tall ? String(film.blok_tall) : null,
     voyage_poster: film?.voyage_poster ? String(film.voyage_poster) : null,
     film_runtime: Number.isFinite(runtime) && runtime > 0 ? runtime : null,
@@ -83,7 +84,7 @@ async function loadFilmLogRows(
       .limit(limit);
 
   const first = await run(select);
-  if (!first.error) return first.data || [];
+  if (!first.error) return first.data.filter(hasFilm);
   if (!/voyage_poster/i.test(first.error.message)) {
     console.error('film logs failed:', first.error.message);
     return [];
@@ -94,8 +95,12 @@ async function loadFilmLogRows(
     console.error('film logs failed:', second.error.message);
     return [];
   }
-  return second.data || [];
+  return second.data.filter(hasFilm);
 }
+
+/** The reader can't see a film that isn't public to them, so its entry is left out. */
+const hasFilm = (row: unknown) => Boolean((row as { film?: unknown }).film);
+
 const ACCOUNT_FILM_LOG_SELECT = `
   film_id,
   viewer_number,
@@ -106,6 +111,7 @@ const ACCOUNT_FILM_LOG_SELECT = `
   film:film_id (
     name,
     slug,
+    status,
     blok_tall,
     voyage_poster
   )
@@ -127,6 +133,7 @@ const FILM_LOG_SELECT = `
   film:film_id (
     name,
     slug,
+    status,
     blok_tall,
     voyage_poster,
     runtime,
