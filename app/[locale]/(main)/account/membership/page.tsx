@@ -6,6 +6,7 @@ import AccountShell from '@/components/AccountShell';
 import BureauxAccountActions from '@/components/BureauxAccountActions';
 import BureauxCancelMembership from '@/components/BureauxCancelMembership';
 import BureauxCardPill from '@/components/BureauxCardPill';
+import { Link } from '@/i18n/navigation';
 import { requireOwnAccount } from '@/lib/account-session';
 import {
   ensureBureauxNumber,
@@ -70,6 +71,7 @@ export default async function AccountBureauxPage({
   const { joined } = await searchParams;
   const locale = await getLocale();
   const t = await getTranslations('Account');
+  const tj = await getTranslations('Join');
   const justJoined = joined === '1';
 
   let membership = await getOwnBureauxMembership(user.id);
@@ -91,9 +93,9 @@ export default async function AccountBureauxPage({
   return (
     <AccountShell profile={profile} narrow centered>
       <div className="mx-auto flex w-full max-w-sm flex-col items-center gap-10 text-center">
-        {justJoined ? (
-          <p className="font-sans text-[14px] text-page-muted leading-relaxed">
-            {t('bureauxJoined')}
+        {justJoined || joined === 'free' ? (
+          <p role="status" className="font-sans text-[14px] text-page-muted leading-relaxed">
+            {justJoined ? t('bureauxJoined') : tj('welcome')}
           </p>
         ) : null}
 
@@ -106,7 +108,7 @@ export default async function AccountBureauxPage({
             currentName={profile.display_name?.trim() || ''}
             currentEmail={user.email || ''}
           />
-          <InfoPill label={t('bureauxStatus')} value={t('bureauxStatusActive')} />
+          <InfoPill label={t('bureauxStatus')} value={active ? tj('supporter') : tj('freeMember')} />
           {membership?.bureaux_number != null ? (
             <InfoPill
               label={t('bureauxNo')}
@@ -119,7 +121,7 @@ export default async function AccountBureauxPage({
               label={t('bureauxLifetime')}
               value={t('bureauxLifetimeYes')}
             />
-          ) : renews ? (
+          ) : active && renews ? (
             <InfoPill
               label={
                 membership?.cancel_at_period_end
@@ -130,7 +132,7 @@ export default async function AccountBureauxPage({
               numeric
             />
           ) : null}
-          {!membership?.comp_lifetime ? (
+          {active && !membership?.comp_lifetime ? (
             <BureauxCardPill
               label={t('bureauxCard')}
               value={
@@ -160,8 +162,22 @@ export default async function AccountBureauxPage({
           ) : null}
         </div>
 
+        {!active ? (
+          <div className="flex w-full flex-col items-center gap-4">
+            <p className="m-0 text-balance font-sans text-[15px] font-medium leading-relaxed text-black/55">
+              {tj('supportLead')}
+            </p>
+            <Link
+              href="/membership"
+              className="inline-flex h-12 items-center rounded-full bg-[#0B0B0C] px-7 font-sans text-[15px] font-bold tracking-tight text-white transition-opacity hover:opacity-90"
+            >
+              {tj('supportCta')}
+            </Link>
+          </div>
+        ) : null}
+
         <div className="flex w-full flex-col items-center gap-2">
-          {!membership?.comp_lifetime ? (
+          {active && !membership?.comp_lifetime ? (
             <BureauxCancelMembership
               cancelAtPeriodEnd={Boolean(membership?.cancel_at_period_end)}
             />

@@ -4,7 +4,7 @@ import { redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import SignInPageClient from './SignInPageClient';
 import { createClient } from '@/lib/supabase/server';
-import { isOwnBureauxActive } from '@/lib/bureaux';
+import { isOwnMember } from '@/lib/bureaux';
 import { safeInternalPath } from '@/lib/site-gate';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -48,7 +48,7 @@ export default async function SignInPage({
     typeof data?.claims?.sub === 'string' ? data.claims.sub : null;
 
   if (userId) {
-    const active = await isOwnBureauxActive(userId);
+    const active = await isOwnMember(userId);
     const path = nextPath.split('?')[0];
     const joining = path === '/membership' || path.startsWith('/membership/');
     if (!active && !joining) {

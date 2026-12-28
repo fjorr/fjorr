@@ -21,11 +21,12 @@ type NavItem = {
     | 'navEarlyRelease'
     | 'navNominations';
   membersOnly?: boolean;
+  supportersOnly?: boolean;
 };
 
 const ITEMS: NavItem[] = [
   { href: '/account/voyages', labelKey: 'navLogs' },
-  { href: '/account/early', labelKey: 'navEarlyRelease', membersOnly: true },
+  { href: '/account/early', labelKey: 'navEarlyRelease', supportersOnly: true },
   { href: '/account/nominations', labelKey: 'navNominations', membersOnly: true },
   { href: '/account/membership', labelKey: 'navBureaux' },
 ];
@@ -46,7 +47,7 @@ export default function HouseAccountSheet({
   const tNav = useTranslations('Nav');
   const pathname = usePathname() || '';
   const router = useRouter();
-  const { displayName, bureauxNumber, bureauxMember } = useAuthPresence();
+  const { displayName, bureauxNumber, bureauxMember, supporter } = useAuthPresence();
   const [signingOut, setSigningOut] = useState(false);
   const isMember = bureauxMember === true;
   const unpaid = bureauxMember === false;
@@ -65,7 +66,8 @@ export default function HouseAccountSheet({
   };
 
   const visibleItems = ITEMS.filter(
-    (item) => !item.membersOnly || isMember
+    (item) =>
+      (!item.membersOnly || isMember) && (!item.supportersOnly || supporter)
   );
 
   return (

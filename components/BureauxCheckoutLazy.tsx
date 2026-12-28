@@ -31,8 +31,8 @@ type Props = {
   accountEmail: string | null;
   price: string;
   nextPath?: string;
-  /** Skip the outer Join CTA (stage already showed Join). */
-  autoStart?: boolean;
+  /** Already a free member, so only supporting is offered. */
+  upgrade?: boolean;
 };
 
 /** Code-split Stripe + checkout; warm the chunk + Stripe.js on idle. */

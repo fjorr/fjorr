@@ -32,6 +32,7 @@ export default function BureauxJoinClaim({
   autoSend = true,
   bureauxNumber: bureauxNumberProp = null,
   payment = null,
+  free = false,
 }: {
   email: string;
   /** Post-auth destination — stashed in fjorr_auth_next. */
@@ -42,11 +43,14 @@ export default function BureauxJoinClaim({
   bureauxNumber?: number | null;
   /** The payment just made — proof needed to look the number up. */
   payment?: { paymentIntent: string; clientSecret: string } | null;
+  /** Joining free, so nothing was paid and nobody is in until they open the link. */
+  free?: boolean;
 }) {
   const t = useTranslations('Bureaux');
   const paymentIntent = payment?.paymentIntent;
   const clientSecret = payment?.clientSecret;
   const tAccount = useTranslations('Account');
+  const tJoin = useTranslations('Join');
   const [status, setStatus] = useState<'sending' | 'sent' | 'error'>(
     autoSend ? 'sending' : 'sent'
   );
@@ -154,10 +158,12 @@ export default function BureauxJoinClaim({
 
   return (
     <div className="flex w-full max-w-[22rem] flex-col items-center text-center">
-      <h1 className={HEAD}>{t('joinCheckEmailTitle')}</h1>
+      <h1 className={HEAD}>{free ? tJoin('checkEmail') : t('joinCheckEmailTitle')}</h1>
       <p className={LEAD}>
         {status === 'error'
-          ? error || t('joinCheckEmailError')
+          ? free
+            ? tJoin('sendError')
+            : error || t('joinCheckEmailError')
           : t('joinCheckEmailBody', { email })}
       </p>
       {bureauxNumber != null ? (

@@ -14,6 +14,7 @@ import {
   getBureauxNumberForPayment,
   getOwnBureauxMembership,
   isBureauxMembershipActive,
+  isMember,
 } from '@/lib/bureaux';
 import { syncBureauxGiftFromCheckoutSession } from '@/lib/bureaux-gift';
 
@@ -123,7 +124,7 @@ export default async function BureauxPage({
   const active = isBureauxMembershipActive(membership);
   const justJoined = joined === '1';
 
-  // Members manage billing / gift seat under Account → The Bureaux.
+  // Supporters manage billing under Account → Membership. Free members stay, to start supporting.
   if (user && active && preview !== 'claim') {
     redirect({
       href: justJoined ? '/account/membership?joined=1' : '/account/membership',
@@ -153,7 +154,7 @@ export default async function BureauxPage({
       accountEmail={user?.email || null}
       price={price}
       nextPath={nextPath}
-      autoStart
+      upgrade={isMember(membership)}
     />
   );
 

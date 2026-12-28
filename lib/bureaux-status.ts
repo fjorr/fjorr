@@ -24,6 +24,25 @@ export function isBureauxActive(
   return false;
 }
 
+/**
+ * Everyone who joined, free or paid, has a permanent number, and it never goes away.
+ * Paying (isBureauxMembershipActive) makes a member a supporter; stopping leaves them a member.
+ */
+export function isMember(
+  membership:
+    | (NonNullable<Parameters<typeof isBureauxMembershipActive>[0]> & {
+        bureaux_number?: number | null;
+      })
+    | null
+) {
+  if (!membership) return false;
+  return (
+    Number(membership.bureaux_number) >= 1 ||
+    isBureauxMembershipActive(membership)
+  );
+}
+
+/** Paying supporter, or given a seat. */
 export function isBureauxMembershipActive(
   membership: {
     status: BureauxStatus | string | null | undefined;

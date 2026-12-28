@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { createClient as createSupabaseJsClient } from '@supabase/supabase-js';
 import { createClient as createCookieClient } from '@/lib/supabase/server';
-import { isBureauxMembershipActive } from '@/lib/bureaux-status';
+import { isMember } from '@/lib/bureaux-status';
 import { parseViaMemberNumber } from '@/lib/voyage-via';
 import {
   allowRate,
@@ -37,6 +37,7 @@ type MembershipClient = {
           data: {
             status?: string;
             current_period_end?: string | null;
+            bureaux_number?: number | null;
             member_number?: number;
           } | null;
         }>;
@@ -55,20 +56,21 @@ type FilmViewClient = MembershipClient & {
   }>;
 };
 
-async function isBureauxActiveForUser(
+async function isMemberUser(
   supabase: MembershipClient,
   userId: string
 ): Promise<boolean> {
   const { data } = await supabase
     .from('bureaux_memberships')
-    .select('status, current_period_end')
+    .select('status, current_period_end, bureaux_number')
     .eq('user_id', userId)
     .maybeSingle();
-  return isBureauxMembershipActive(
+  return isMember(
     data
       ? {
           status: data.status ?? null,
           current_period_end: data.current_period_end ?? null,
+          bureaux_number: data.bureaux_number ?? null,
         }
       : null
   );
@@ -194,8 +196,8 @@ export async function POST(request: Request) {
     user = cookieUser;
   }
 
-  // Unpaid signed-in: no Voyageur stamp (don't burn anonymous counter either).
-  if (user && !(await isBureauxActiveForUser(supabase as MembershipClient, user.id))) {
+  // Signed in but never joined: no Voyageur stamp (don't burn anonymous counter either).
+  if (user && !(await isMemberUser(supabase as MembershipClient, user.id))) {
     return NextResponse.json({
       viewer_number: null,
       recorded: false,

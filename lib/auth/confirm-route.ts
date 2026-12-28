@@ -1,6 +1,7 @@
 import { createServerClient } from '@supabase/ssr';
-import { isOwnBureauxActive } from '@/lib/bureaux';
+import { grantFreeMembership, isOwnMember } from '@/lib/bureaux';
 import { syncStripeCustomerEmail } from '@/lib/bureaux-actions';
+import { FREE_JOIN_NEXT } from '@/lib/free-join';
 import { safeInternalPath } from '@/lib/site-gate';
 import { type EmailOtpType } from '@supabase/supabase-js';
 import { NextResponse, type NextRequest } from 'next/server';
@@ -12,12 +13,12 @@ function supabaseAnonKey() {
   );
 }
 
-function resolvePostAuthPath(next: string, bureauxActive: boolean) {
+function resolvePostAuthPath(next: string, member: boolean) {
   const path = next.split('?')[0] || '/';
   const joiningBureaux = path === '/membership' || path.startsWith('/membership/');
 
-  // Unpaid sessions may only land on Bureaux join/checkout.
-  if (!bureauxActive && !joiningBureaux) {
+  // People who haven't joined may only land on the join page.
+  if (!member && !joiningBureaux) {
     return '/membership';
   }
 
@@ -80,8 +81,19 @@ export async function handleAuthConfirm(request: NextRequest) {
     if (syncStripeEmail && user?.id && user.email) {
       await syncStripeCustomerEmail(user.id, user.email);
     }
-    const bureauxActive = user ? await isOwnBureauxActive(user.id) : false;
-    const next = resolvePostAuthPath(requestedNext, bureauxActive);
+    let member = user ? await isOwnMember(user.id) : false;
+    let next = requestedNext;
+    // Opening the link proves the email is theirs, which finishes joining free.
+    // The account remembers too, in case they opened it on another device.
+    const joiningFree =
+      requestedNext === FREE_JOIN_NEXT || user?.user_metadata?.join_via === 'free';
+    if (user && !member && joiningFree) {
+      member = Boolean(await grantFreeMembership(user.id, user.email));
+      if (member) next = '/account/membership?joined=free';
+    } else if (member && next === FREE_JOIN_NEXT) {
+      next = '/account/membership';
+    }
+    next = resolvePostAuthPath(next, member);
     const response = NextResponse.redirect(
       new URL(next, request.nextUrl.origin)
     );

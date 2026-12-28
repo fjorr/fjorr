@@ -15,10 +15,12 @@ type AuthPresence = {
   /** null while first session check is in flight */
   signedIn: boolean | null;
   /**
-   * Active Bureaux seat — null while unknown.
+   * Joined, free or paid — null while unknown.
    * Cached across navigations so Account/Join don’t flash out of the nav.
    */
   bureauxMember: boolean | null;
+  /** Paying member. */
+  supporter: boolean;
   /** Prefetched for the account sheet — avoids a jump on open. */
   displayName: string | null;
   bureauxNumber: number | null;
@@ -26,6 +28,7 @@ type AuthPresence = {
 
 type CachedIdentity = {
   bureauxMember: boolean;
+  supporter: boolean;
   displayName: string | null;
   bureauxNumber: number | null;
 };
@@ -36,6 +39,7 @@ let cachedIdentity: CachedIdentity | null = null;
 const AuthPresenceContext = createContext<AuthPresence>({
   signedIn: null,
   bureauxMember: null,
+  supporter: false,
   displayName: null,
   bureauxNumber: null,
 });
@@ -45,6 +49,9 @@ export function AuthPresenceProvider({ children }: { children: ReactNode }) {
   const [signedIn, setSignedIn] = useState<boolean | null>(null);
   const [bureauxMember, setBureauxMember] = useState<boolean | null>(
     () => cachedIdentity?.bureauxMember ?? null
+  );
+  const [supporter, setSupporter] = useState(
+    () => cachedIdentity?.supporter ?? false
   );
   const [displayName, setDisplayName] = useState<string | null>(
     () => cachedIdentity?.displayName ?? null
@@ -98,6 +105,7 @@ export function AuthPresenceProvider({ children }: { children: ReactNode }) {
     if (signedIn === false) {
       cachedIdentity = null;
       setBureauxMember(false);
+      setSupporter(false);
       setDisplayName(null);
       setBureauxNumber(null);
       return;
@@ -108,12 +116,14 @@ export function AuthPresenceProvider({ children }: { children: ReactNode }) {
     fetchOwnBureauxNav().then((nav) => {
       if (cancelled) return;
       const next: CachedIdentity = {
-        bureauxMember: nav.active,
+        bureauxMember: nav.member,
+        supporter: nav.supporter,
         displayName: nav.displayName,
         bureauxNumber: nav.bureauxNumber,
       };
       cachedIdentity = next;
       setBureauxMember(next.bureauxMember);
+      setSupporter(next.supporter);
       setDisplayName(next.displayName);
       setBureauxNumber(next.bureauxNumber);
     });
@@ -124,7 +134,7 @@ export function AuthPresenceProvider({ children }: { children: ReactNode }) {
 
   return (
     <AuthPresenceContext.Provider
-      value={{ signedIn, bureauxMember, displayName, bureauxNumber }}
+      value={{ signedIn, bureauxMember, supporter, displayName, bureauxNumber }}
     >
       {children}
     </AuthPresenceContext.Provider>

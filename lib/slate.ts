@@ -2,7 +2,7 @@ import 'server-only';
 
 import { createClient } from '@/lib/supabase/server';
 import { createServiceClient } from '@/lib/supabase/service';
-import { isOwnBureauxActive } from '@/lib/bureaux';
+import { isOwnMember } from '@/lib/bureaux';
 import { nominationQuarter, type SlateStory } from '@/lib/slate-text';
 
 export type { SlateStory };
@@ -60,7 +60,7 @@ export async function loadNominate(): Promise<NominateData> {
   }
 
   const [isMember, { count }] = await Promise.all([
-    isOwnBureauxActive(user.id),
+    isOwnMember(user.id),
     supabase
       .from('slate_prompt')
       .select('id', { count: 'exact', head: true })
@@ -174,7 +174,7 @@ export async function loadSlateEdition(edition: number): Promise<SlateBoardData 
     let canVote = false;
     let selectedId: string | null = null;
     if (user) {
-      if (cycle.open) canVote = await isOwnBureauxActive(user.id);
+      if (cycle.open) canVote = await isOwnMember(user.id);
       const { data: vote } = await supabase
         .from('slate_vote')
         .select('story_id')

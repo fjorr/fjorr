@@ -4,14 +4,16 @@ import { cache } from 'react';
 import { createClient } from '@/lib/supabase/server';
 import { createServiceClient } from '@/lib/supabase/service';
 import { getStripe } from '@/lib/stripe';
+import { newsletterIdentity } from '@/lib/abuse-guard';
 import {
   isBureauxActive,
   isBureauxMembershipActive,
+  isMember,
   type BureauxStatus,
 } from '@/lib/bureaux-status';
 
 export type { BureauxStatus };
-export { isBureauxActive, isBureauxMembershipActive };
+export { isBureauxActive, isBureauxMembershipActive, isMember };
 
 export type BureauxSource = 'stripe' | 'gift' | 'comp';
 
@@ -126,6 +128,11 @@ export async function isOwnBureauxActive(userId?: string): Promise<boolean> {
   return isBureauxMembershipActive(row);
 }
 
+/** Joined, free or paid. */
+export async function isOwnMember(userId?: string): Promise<boolean> {
+  return isMember(await getOwnBureauxMembership(userId));
+}
+
 const BUREAUX_NUMBER_MIN = 10000;
 const BUREAUX_NUMBER_MAX = 99999;
 
@@ -177,24 +184,65 @@ export async function ensureBureauxNumber(userId: string): Promise<number | null
     return null;
   }
 
+  return assignBureauxNumber(db, userId);
+}
+
+/** Give a membership row its number, once. Returns whichever number it ends up with. */
+async function assignBureauxNumber(
+  db: ReturnType<typeof createServiceClient>,
+  userId: string
+): Promise<number | null> {
   const next = await allocateBureauxNumber(db);
-  const { error } = await db
+  await db
     .from('bureaux_memberships')
     .update({ bureaux_number: next })
     .eq('user_id', userId)
     .is('bureaux_number', null);
 
-  if (error) {
-    const { data: again } = await db
-      .from('bureaux_memberships')
-      .select('bureaux_number')
-      .eq('user_id', userId)
-      .maybeSingle();
-    const n = Number(again?.bureaux_number);
-    return Number.isFinite(n) && n >= 1 ? n : null;
+  const { data } = await db
+    .from('bureaux_memberships')
+    .select('bureaux_number')
+    .eq('user_id', userId)
+    .maybeSingle();
+  const n = Number(data?.bureaux_number);
+  return Number.isFinite(n) && n >= 1 ? n : null;
+}
+
+/**
+ * Make a signed-in person a free member: a permanent number and the newsletter.
+ * Safe to repeat. Only call it once they have proved the email is theirs.
+ */
+export async function grantFreeMembership(
+  userId: string,
+  email: string | null | undefined
+): Promise<number | null> {
+  const existing = await getBureauxMembershipByUserId(userId);
+  if (isMember(existing)) {
+    return existing?.bureaux_number ?? ensureBureauxNumber(userId);
   }
 
-  return next;
+  const db = createServiceClient();
+  const { error } = await db
+    .from('bureaux_memberships')
+    .upsert({ user_id: userId }, { onConflict: 'user_id', ignoreDuplicates: true });
+  if (error) {
+    console.error('grantFreeMembership failed:', error.message);
+    return null;
+  }
+  const number = await assignBureauxNumber(db, userId);
+
+  // Already on the list, or left it: their row stays as it is.
+  if (number && email) {
+    const { error: listError } = await db.from('intel_list').insert({
+      email: newsletterIdentity(email),
+      source: 'membership',
+      status: 'subscribed',
+    });
+    if (listError && listError.code !== '23505') {
+      console.error('free member newsletter failed:', listError.message);
+    }
+  }
+  return number;
 }
 
 /** Upsert from Stripe webhook (service role). Preserves comp/gift fields. */

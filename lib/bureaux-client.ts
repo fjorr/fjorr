@@ -1,8 +1,11 @@
 import { loadClient } from '@/lib/supabase/lazy-client';
-import { isBureauxActive } from '@/lib/bureaux-status';
+import { isBureauxMembershipActive, isMember } from '@/lib/bureaux-status';
 
 export type OwnBureauxNav = {
-  active: boolean;
+  /** Joined, free or paid. */
+  member: boolean;
+  /** Paying, or given a seat. */
+  supporter: boolean;
   bureauxNumber: number | null;
   displayName: string | null;
 };
@@ -10,7 +13,8 @@ export type OwnBureauxNav = {
 /** Browser check — own row is readable via RLS. */
 export async function fetchOwnBureauxNav(): Promise<OwnBureauxNav> {
   const empty: OwnBureauxNav = {
-    active: false,
+    member: false,
+    supporter: false,
     bureauxNumber: null,
     displayName: null,
   };
@@ -35,24 +39,20 @@ export async function fetchOwnBureauxNav(): Promise<OwnBureauxNav> {
 
   if (error || !data) return empty;
 
-  const active = isBureauxActive(
-    data.status,
-    data.current_period_end,
-    data.comp_lifetime
-  );
-  if (!active) return empty;
+  if (!isMember(data)) return empty;
 
   const n = Number(data.bureaux_number);
   const displayName = String(profile?.display_name || '').trim() || null;
   return {
-    active: true,
+    member: true,
+    supporter: isBureauxMembershipActive(data),
     bureauxNumber: Number.isFinite(n) && n >= 1 ? n : null,
     displayName,
   };
 }
 
-/** Browser check — own row is readable via RLS. */
+/** Supporters only — free members get false. */
 export async function fetchOwnBureauxActive(): Promise<boolean> {
   const nav = await fetchOwnBureauxNav();
-  return nav.active;
+  return nav.supporter;
 }

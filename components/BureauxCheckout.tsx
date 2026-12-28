@@ -11,7 +11,10 @@ import {
 } from '@stripe/react-stripe-js';
 import { loadStripe, type Appearance, type StripeElementsOptions } from '@stripe/stripe-js';
 import { useLocale, useTranslations } from 'next-intl';
-import { Link } from '@/i18n/navigation';
+import { Link, useRouter } from '@/i18n/navigation';
+import BureauxJoinClaim from '@/components/BureauxJoinClaim';
+import { FREE_JOIN_NEXT } from '@/lib/free-join';
+import { joinFree } from '@/lib/free-join-actions';
 import SheetEnter from '@/components/house/SheetEnter';
 import { useColorScheme } from '@/components/ColorSchemeProvider';
 import {
@@ -249,16 +252,17 @@ const HEAD =
 const PRICE =
   "m-0 mt-3 font-sans text-[15px] font-medium text-black/45";
 const LEAD =
-  'm-0 mt-4 max-w-[32rem] text-pretty font-sans text-[16px] font-medium leading-relaxed text-black/55 md:text-[17px]';
+  'm-0 mt-4 text-balance font-sans text-[16px] font-medium leading-relaxed text-black/55 md:text-[17px]';
 
 export default function BureauxCheckout({
   signedIn = false,
   accountEmail = null,
   price,
   nextPath,
+  upgrade = false,
 }: {
-  /** Accepted from the page; the form opens immediately. */
-  autoStart?: boolean;
+  /** Already a free member, so only supporting is offered. */
+  upgrade?: boolean;
   /** Session present (unpaid member finishing join). */
   signedIn?: boolean;
   accountEmail?: string | null;
@@ -268,7 +272,14 @@ export default function BureauxCheckout({
   nextPath?: string;
 }) {
   const t = useTranslations('Bureaux');
+  const tj = useTranslations('Join');
+  const router = useRouter();
   const { isLight } = useColorScheme();
+  const [plan, setPlan] = useState<'free' | 'support'>(
+    upgrade ? 'support' : 'free'
+  );
+  const supporting = plan === 'support';
+  const [linkSentTo, setLinkSentTo] = useState<string | null>(null);
   const claimNext = safeNextPath(nextPath);
   const emailKnown = Boolean(signedIn && accountEmail);
   const [fieldOpen, setFieldOpen] = useState(emailKnown);
@@ -290,9 +301,9 @@ export default function BureauxCheckout({
   const blockedEmail = useRef<string | null>(null);
 
   const stripePromise = useMemo(() => {
-    if (!publishableKey) return null;
+    if (!supporting || !publishableKey) return null;
     return loadStripe(publishableKey);
-  }, []);
+  }, [supporting]);
 
   useEffect(() => {
     setReduced(
@@ -330,9 +341,9 @@ export default function BureauxCheckout({
     window.setTimeout(() => inputRef.current?.focus(), 0);
   };
 
-  // Warm Stripe.js + DNS as soon as the join chrome mounts.
+  // Warm Stripe.js + DNS once someone picks supporting.
   useEffect(() => {
-    if (!publishableKey) return;
+    if (!supporting || !publishableKey) return;
     const links: HTMLLinkElement[] = [];
     for (const href of ['https://js.stripe.com', 'https://api.stripe.com']) {
       const link = document.createElement('link');
@@ -346,7 +357,7 @@ export default function BureauxCheckout({
     return () => {
       for (const link of links) link.remove();
     };
-  }, []);
+  }, [supporting]);
 
   const prefetchCheckout = (rawEmail: string) => {
     const nextEmail = rawEmail.trim().toLowerCase();
@@ -435,7 +446,45 @@ export default function BureauxCheckout({
     }
   };
 
+  const choosePlan = (next: 'free' | 'support') => {
+    if (next === plan) return;
+    blockedEmail.current = null;
+    setError(null);
+    setPlan(next);
+  };
+
+  const startFree = async (nextEmail: string) => {
+    if (loading) return;
+    setLoading(true);
+    setError(null);
+    try {
+      const result = await joinFree(nextEmail);
+      if (!result.ok) {
+        setError(
+          result.error === 'emailRequired'
+            ? t('joinEmailRequired')
+            : result.error === 'emailRejected'
+              ? t('joinEmailRejected')
+              : tj('joinError')
+        );
+        return;
+      }
+      if (result.joined) {
+        router.push('/account/membership?joined=free');
+        router.refresh();
+        return;
+      }
+      setLinkSentTo(nextEmail);
+    } catch {
+      setError(tj('joinError'));
+    } finally {
+      setLoading(false);
+    }
+  };
+
   useEffect(() => {
+    // Typing an email only opens a payment for people who chose to support.
+    if (!supporting) return;
     const nextEmail = (signedIn ? accountEmail || email : email)
       .trim()
       .toLowerCase();
@@ -450,7 +499,7 @@ export default function BureauxCheckout({
     return () => window.clearTimeout(id);
     // startCheckout closes over the latest secret; listed via checkoutEmail.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [email, accountEmail, signedIn, clientSecret, checkoutEmail]);
+  }, [supporting, email, accountEmail, signedIn, clientSecret, checkoutEmail]);
 
   const fieldError =
     error === t('joinEmailRequired') || error === t('checkoutAlready');
@@ -464,46 +513,55 @@ export default function BureauxCheckout({
     return () => window.clearTimeout(id);
   }, [fieldError, error]);
   const options: StripeElementsOptions | null =
-    clientSecret && checkoutEmail
+    supporting && clientSecret && checkoutEmail
       ? { clientSecret, appearance: fjorrAppearance(isLight) }
       : null;
 
-  if (!publishableKey || !stripePromise) {
-    return (
-      <p className="m-0 max-w-[22rem] text-center font-sans text-[16px] font-medium leading-relaxed text-black/55">
-        {t('checkoutConfig')}
-      </p>
-    );
+  if (linkSentTo) {
+    return <BureauxJoinClaim email={linkSentTo} nextPath={FREE_JOIN_NEXT} free />;
   }
 
   return (
     <div className="flex w-full max-w-[40rem] flex-col items-center text-center">
       <SheetEnter>
-        <h1 className={HEAD}>{t('joinHeadline')}</h1>
+        <h1 className={HEAD}>{upgrade ? tj('supportHeadline') : t('joinHeadline')}</h1>
       </SheetEnter>
-      <SheetEnter delay={60}>
-        <p className={PRICE}>
-          <span className="text-[22px] font-bold leading-none text-[#0B0B0C]">
-            {t('joinPriceAside', { price })}
-          </span>
-          <span aria-hidden className="px-2 text-black/25">
-            ·
-          </span>
-          {t('cancelAnytime')}
-        </p>
-      </SheetEnter>
-      <SheetEnter delay={100}>
-        <p className={LEAD}>
-          {t.rich('joinPayLead', {
-            mission: (chunks) => (
-              <Link
-                href="/about"
-                className="text-[#0B0B0C] underline decoration-[1px] underline-offset-[3px] transition-opacity hover:opacity-70"
+      {upgrade ? (
+        <SheetEnter delay={60}>
+          <p className={PRICE}>
+            <span className="text-[22px] font-bold leading-none text-[#0B0B0C]">
+              {t('joinPriceAside', { price })}
+            </span>
+          </p>
+        </SheetEnter>
+      ) : (
+        <SheetEnter delay={60}>
+          <div
+            role="group"
+            aria-label={tj('chooseLabel')}
+            className="mt-6 inline-flex items-center gap-1 rounded-full bg-[#F5F5F7] p-1"
+          >
+            {(['free', 'support'] as const).map((option) => (
+              <button
+                key={option}
+                type="button"
+                aria-pressed={plan === option}
+                onClick={() => choosePlan(option)}
+                className={`h-10 whitespace-nowrap rounded-full border-0 px-5 font-sans text-[15px] font-semibold tracking-tight transition-colors ${
+                  plan === option
+                    ? 'bg-[#0B0B0C] text-white'
+                    : 'bg-transparent text-black/55 hover:text-[#0B0B0C]'
+                }`}
               >
-                {chunks}
-              </Link>
-            ),
-          })}
+                {option === 'free' ? tj('free') : t('joinPriceAside', { price })}
+              </button>
+            ))}
+          </div>
+        </SheetEnter>
+      )}
+      <SheetEnter delay={100}>
+        <p className={`${LEAD} min-h-[5.25rem] max-w-[26rem]`}>
+          {supporting ? tj('supportLead') : tj('freeLead')}
         </p>
       </SheetEnter>
 
@@ -561,7 +619,8 @@ export default function BureauxCheckout({
             return;
           }
           blockedEmail.current = null;
-          void startCheckout(nextEmail);
+          if (supporting) void startCheckout(nextEmail);
+          else void startFree(nextEmail);
         }}
       >
         <div className="flex h-12 w-full items-center">
@@ -591,7 +650,9 @@ export default function BureauxCheckout({
                 setCheckoutEmail(null);
               }
             }}
-            onBlur={() => prefetchCheckout(email)}
+            onBlur={() => {
+              if (supporting) prefetchCheckout(email);
+            }}
             placeholder={t('joinEmailPlaceholder')}
             disabled={signedIn && Boolean(accountEmail)}
             aria-invalid={fieldError ? true : undefined}
@@ -616,7 +677,9 @@ export default function BureauxCheckout({
                 ? t('clearEmail')
                 : loading
                   ? t('ctaPending')
-                  : t('joinContinue')
+                  : supporting
+                    ? t('joinContinue')
+                    : tj('joinFree')
             }
             className={`relative z-[1] inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-white transition-[background-color,transform] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none active:scale-95 ${
               fieldError
@@ -646,6 +709,12 @@ export default function BureauxCheckout({
       </div>
       </SheetEnter>
 
+      <SheetEnter delay={260}>
+        <p className="m-0 mt-4 max-w-[22rem] text-balance font-sans text-[13px] font-medium leading-relaxed text-black/45">
+          {supporting ? t('cancelAnytime') : tj('freeNote')}
+        </p>
+      </SheetEnter>
+
       {(options && checkoutEmail) || loading || (error && !fieldError) ? (
       <div className="mt-4 flex w-full flex-col gap-4">
         {options && checkoutEmail ? (
@@ -667,6 +736,10 @@ export default function BureauxCheckout({
           <p className="m-0 font-sans text-[15px] font-medium text-black/45">
             {t('ctaPending')}
           </p>
+        ) : supporting && !publishableKey ? (
+          <p className="m-0 font-sans text-[15px] font-medium text-red-600">
+            {t('checkoutConfig')}
+          </p>
         ) : error && !fieldError ? (
           <p className="m-0 font-sans text-[15px] font-medium text-red-600">
             {error}
@@ -675,6 +748,7 @@ export default function BureauxCheckout({
       </div>
       ) : null}
 
+      {!signedIn ? (
       <SheetEnter delay={320}>
         <p className="m-0 mt-8 font-sans text-[15px] font-medium text-black/45">
           {t('joinReturning')}{' '}
@@ -686,6 +760,7 @@ export default function BureauxCheckout({
           </Link>
         </p>
       </SheetEnter>
+      ) : null}
     </div>
   );
 }

@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import HouseHome, { type HouseFilm } from '@/components/house/HouseHome';
-import { requireOwnAccount } from '@/lib/account-session';
+import { requireSupporter } from '@/lib/account-session';
 import {
   getEarlyReleaseFilms,
   getTemporaryEarlyReleaseFilms,
@@ -71,15 +71,13 @@ export default async function AccountEarlyReleasePage({
 }: {
   searchParams?: Promise<{ preview?: string }>;
 }) {
-  const { profile: _profile } = await requireOwnAccount('/account/early');
+  await requireSupporter('/account/early');
   const params = (await searchParams) || {};
   const real = await getEarlyReleaseFilms();
   const films =
     params.preview === 'rail'
       ? await previewEarlyFilms()
-      : real.length > 0
-        ? real
-        : await getTemporaryEarlyReleaseFilms(2);
+      : real;
   const t = await getTranslations('Account');
 
   if (films.length === 0) {
