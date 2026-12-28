@@ -10,7 +10,7 @@ const CHOICES = [
     descKey: 'bureauxSignInDesc' as const,
   },
   {
-    href: '/bureaux',
+    href: '/membership',
     labelKey: 'bureauxJoin' as const,
     descKey: 'bureauxJoinDesc' as const,
   },

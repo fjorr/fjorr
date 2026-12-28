@@ -299,7 +299,7 @@ export default function SlatePropose({
                       >
                         {nominate('membersOnlyBody')}{' '}
                         <Link
-                          href="/bureaux"
+                          href="/membership"
                           className="pointer-events-auto underline underline-offset-2"
                         >
                           {t('joinLink')}

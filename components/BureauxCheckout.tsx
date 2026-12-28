@@ -24,7 +24,7 @@ import { routing } from '@/i18n/routing';
 const BUREAUX_CARD = '/fjorr-bureaux-breakdancing.avif';
 
 const publishableKey = process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY || '';
-const DEFAULT_NEXT = '/account/bureaux';
+const DEFAULT_NEXT = '/account/membership';
 /** Same as subscribe / Intel error pills (`bg-red-600`). */
 const ERROR_RED = '#DC2626';
 
@@ -129,7 +129,7 @@ function accountReturnUrl(
   const params = new URLSearchParams({ joined: '1' });
   if (email) params.set('email', email);
   params.set('next', safeNextPath(nextPath));
-  return `${window.location.origin}${prefix}/bureaux?${params.toString()}`;
+  return `${window.location.origin}${prefix}/membership?${params.toString()}`;
 }
 
 function CheckoutForm({

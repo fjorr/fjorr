@@ -38,7 +38,7 @@ export default function MainChrome({ children }: { children: React.ReactNode }) 
   const isSlatePage = path === '/slate' || path.startsWith('/slate/');
   const isSlateIndex = path === '/slate';
   const isNominatePage = path === '/nominate' || path.startsWith('/nominate/');
-  const isBureauxPage = path === '/bureaux' || path.startsWith('/bureaux/');
+  const isBureauxPage = path === '/membership' || path.startsWith('/membership/');
   const isSearchPage = path === '/search' || path.startsWith('/search/');
   const isPartnerPage =
     path === '/partner' || path.startsWith('/partner/');

@@ -11,10 +11,10 @@ import SheetEnter from '@/components/house/SheetEnter';
 type NavItem = {
   href:
     | '/account/voyages'
-    | '/account/bureaux'
+    | '/account/membership'
     | '/account/early'
     | '/account/nominations'
-    | '/account/bureaux';
+    | '/account/membership';
   labelKey:
     | 'navLogs'
     | 'navBureaux'
@@ -27,7 +27,7 @@ const ITEMS: NavItem[] = [
   { href: '/account/voyages', labelKey: 'navLogs' },
   { href: '/account/early', labelKey: 'navEarlyRelease', membersOnly: true },
   { href: '/account/nominations', labelKey: 'navNominations', membersOnly: true },
-  { href: '/account/bureaux', labelKey: 'navBureaux' },
+  { href: '/account/membership', labelKey: 'navBureaux' },
 ];
 
 const ACCOUNT_HEAD =

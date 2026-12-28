@@ -123,7 +123,7 @@ export default function SlateBoard({
             <div className="mt-10 flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
               {memberNotice ? (
                 <Link
-                  href="/bureaux"
+                  href="/membership"
                   className="inline-flex h-9 items-center rounded-full bg-red-600 px-4 font-sans text-[13px] font-semibold text-white"
                 >
                   {t('joinToVote')}

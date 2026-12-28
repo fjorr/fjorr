@@ -66,7 +66,7 @@ export default async function AccountBureauxPage({
 }: {
   searchParams: Promise<{ joined?: string }>;
 }) {
-  const { user, profile } = await requireOwnAccount('/account/bureaux');
+  const { user, profile } = await requireOwnAccount('/account/membership');
   const { joined } = await searchParams;
   const locale = await getLocale();
   const t = await getTranslations('Account');
@@ -141,7 +141,7 @@ export default async function AccountBureauxPage({
                     })
                   : '—'
               }
-              returnPath="/account/bureaux"
+              returnPath="/account/membership"
             />
           ) : null}
           {lineage?.sponsoredByNumber != null ? (

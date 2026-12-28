@@ -43,7 +43,7 @@ describe('P2 audit guards', () => {
       'app/[locale]/(main)/about/page.tsx',
       'app/[locale]/(main)/about/the-mark/page.tsx',
       'app/[locale]/(main)/about/100-years-of-failure/page.tsx',
-      'app/[locale]/(main)/bureaux/page.tsx',
+      'app/[locale]/(main)/membership/page.tsx',
       'app/[locale]/(main)/subscribe/page.tsx',
       'app/[locale]/(main)/slate/page.tsx',
       'app/[locale]/(main)/slate/[edition]/page.tsx',

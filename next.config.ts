@@ -133,7 +133,9 @@ const nextConfig: NextConfig = {
       ...cut("/bounties/:slug", "/nominate", false),
       ...cut("/plus", "/"),
       ...cut("/cabinet", "/"),
-      ...cut("/bureau", "/bureaux"),
+      ...cut("/bureau", "/membership"),
+      ...cut("/bureaux", "/membership"),
+      ...cut("/account/bureaux", "/account/membership"),
       ...cut("/manual", "/about"),
       ...cut("/manual/:slug", "/about"),
       ...cut("/help", "/about"),
@@ -143,7 +145,7 @@ const nextConfig: NextConfig = {
       ...cut("/help/principles", "/about"),
       ...cut("/account/plus", "/account/voyages"),
       ...cut("/account/cabinet", "/account/voyages"),
-      ...cut("/account/profile", "/account/bureaux"),
+      ...cut("/account/profile", "/account/membership"),
       ...cut("/account/privacy", "/account/voyages"),
       ...cut("/account/logs", "/account/voyages"),
       ...cut("/account/recut", "/account/voyages"),
@@ -155,8 +157,8 @@ const nextConfig: NextConfig = {
       ...cut("/auth/forgot-password", "/signin"),
       ...cut("/auth/update-password", "/signin"),
       ...cut("/auth/protected", "/signin"),
-      ...cut("/bureaux/gift/:token", "/bureaux"),
-      // Legacy account profile URLs → public Bureaux profile paths
+      ...cut("/bureaux/gift/:token", "/membership"),
+      // Legacy account profile URLs → public member profile paths
       {
         source: "/account/:memberNumber(\\d+)",
         destination: "/:memberNumber",

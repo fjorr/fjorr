@@ -33,7 +33,7 @@ export default async function SignInPage({
   searchParams: Promise<{ next?: string }>;
 }) {
   const params = await searchParams;
-  const nextPath = safeInternalPath(params.next ?? null, '/account/bureaux');
+  const nextPath = safeInternalPath(params.next ?? null, '/account/membership');
 
   // Guests: skip Supabase round-trip (same short-circuit as middleware).
   const cookieStore = await cookies();
@@ -50,9 +50,9 @@ export default async function SignInPage({
   if (userId) {
     const active = await isOwnBureauxActive(userId);
     const path = nextPath.split('?')[0];
-    const joining = path === '/bureaux' || path.startsWith('/bureaux/');
+    const joining = path === '/membership' || path.startsWith('/membership/');
     if (!active && !joining) {
-      redirect('/bureaux');
+      redirect('/membership');
     }
     redirect(nextPath);
   }

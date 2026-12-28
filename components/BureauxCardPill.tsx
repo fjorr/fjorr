@@ -18,7 +18,7 @@ const CIRCLE =
 export default function BureauxCardPill({
   label,
   value,
-  returnPath = '/account/bureaux',
+  returnPath = '/account/membership',
 }: {
   label: string;
   value: string;

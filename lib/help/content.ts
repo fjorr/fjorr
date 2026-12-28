@@ -80,7 +80,7 @@ article({
     ],
     closing: 'Fjorr. The myth engine.',
     actions: both([
-      { href: '/manual/join', label: 'Join the Bureaux' },
+      { href: '/manual/join', label: 'Become a member' },
     ]),
   }),
 article({
@@ -90,7 +90,7 @@ article({
     headline: 'Anyone can watch, anywhere in the world.',
     lead: [
       'Free. No expiry. Open a film and press play.',
-      'Membership unlocks Voyageur numbers, nominating, and Plus — start with [the Bureaux](/manual/join).',
+      'Membership unlocks Voyageur numbers, nominating, and Plus — start with [membership](/manual/join).',
     ],
     actions: both([{ href: '/', label: 'Watch a film' }]),
   }),
@@ -101,7 +101,7 @@ article({
     headline: 'There are no ads on Fjorr.',
     lead: [
       'Not before a film, not after, not in the middle — no pre-rolls, no banners.',
-      'Watching stays clean because [the Bureaux](/manual/join) funds the work.',
+      'Watching stays clean because [membership](/manual/join) funds the work.',
     ],
     actions: both([{ href: '/', label: 'Watch a film' }]),
   }),
@@ -109,14 +109,14 @@ article({
     number: '03',
     slug: 'join',
     title: 'Join',
-    headline: 'The Bureaux.',
+    headline: 'Membership.',
     lead: [
       'A monthly seat that funds the films so watching stays ad-free. $4 a month — the library stays free either way.',
       'With a seat you nominate, plus films, chase bounties, and earn Voyageur numbers. Start by [nominating a story](/manual/nominate).',
     ],
     actions: {
-      guest: [{ href: '/bureaux', label: 'Join the Bureaux' }],
-      member: [{ href: '/bureaux', label: 'Your Bureaux' }],
+      guest: [{ href: '/membership', label: 'Become a member' }],
+      member: [{ href: '/membership', label: 'Your membership' }],
     },
   }),
 article({
@@ -141,10 +141,10 @@ article({
     headline: 'Scout stories.',
     lead: [
       'Members send stories Fjorr should make — or answer an [open bounty](/manual/bounties) with a brief and a stake.',
-      'Write what the story is and why it matters. Fjorr reviews every brief; made films credit the nominator. Guests can browse — nominating needs a Bureaux seat.',
+      'Write what the story is and why it matters. Fjorr reviews every brief; made films credit the nominator. Guests can browse — nominating needs a membership.',
     ],
     actions: {
-      guest: [{ href: '/bureaux', label: 'Join to nominate' }],
+      guest: [{ href: '/membership', label: 'Join to nominate' }],
       member: [{ href: '/account/voyages', label: 'Voyages' }],
     },
     plates: [{ src: '/manual/nominate.svg', label: 'Nominate' }],
@@ -167,11 +167,11 @@ article({
     title: 'Plus Machine',
     headline: 'No film is version final.',
     lead: [
-      "Bureaux members flag what's not working; the Cabinet decides. If they're right, they plus it — sharper edit, better score, a braver idea. v2 goes live; v1 stays archived, credited, visible.",
+      "Members flag what's not working; the Cabinet decides. If they're right, they plus it — sharper edit, better score, a braver idea. v2 goes live; v1 stays archived, credited, visible.",
       'Every film has a Plus button. Leave a note on the exact timecode, submit a patch if you have one, and track it from [your account](/account/voyages).',
     ],
     actions: {
-      guest: [{ href: '/bureaux', label: 'Join the Bureaux' }],
+      guest: [{ href: '/membership', label: 'Become a member' }],
       member: [{ href: '/account/voyages', label: 'Your Voyages' }],
     },
     plates: [{ src: '/manual/plus.svg', label: 'Plus' }],
@@ -183,11 +183,11 @@ article({
     headline: 'A collective of world-class talent.',
     lead: [
       "Directors, editors, composers, and more — the people who make Fjorr's films.",
-      'Apply to join, or suggest someone who belongs, at [the Cabinet](/bureaux). Not everyone is accepted.',
+      'Apply to join, or suggest someone who belongs, at [the Cabinet](/membership). Not everyone is accepted.',
     ],
     actions: {
-      guest: [{ href: '/bureaux', label: 'Join the Bureaux' }],
-      member: [{ href: '/account/bureaux', label: 'Your Bureaux' }],
+      guest: [{ href: '/membership', label: 'Become a member' }],
+      member: [{ href: '/account/membership', label: 'Your membership' }],
     },
   }),
 article({
@@ -196,8 +196,8 @@ article({
     title: 'Account',
     headline: 'Your record on Fjorr.',
     lead: [
-      'Voyages, nominations, your profile, and your Bureaux seat — all in one place. Sign in with a magic link or Google.',
-      "Review films you've logged, manage nominations, edit your profile, and handle membership. Member tools unlock with [the Bureaux](/manual/join).",
+      'Voyages, nominations, your profile, and your membership — all in one place. Sign in with a magic link or Google.',
+      "Review films you've logged, manage nominations, edit your profile, and handle membership. Member tools unlock with [membership](/manual/join).",
     ],
     actions: {
       guest: [{ href: '/signin', label: 'Open account' }],
@@ -210,12 +210,12 @@ article({
     title: 'Cancel',
     headline: "You can leave. What you've built stays.",
     lead: [
-      'Cancel anytime from the [Bureaux page](/bureaux). Access runs through the period you\'ve paid for, then member tools stop.',
-      'Your Bureaux number and past Voyages stay on record. The library stays free either way.',
+      'Cancel anytime from the [Membership page](/membership). Access runs through the period you\'ve paid for, then member tools stop.',
+      'Your member number and past Voyages stay on record. The library stays free either way.',
     ],
     actions: {
-      guest: [{ href: '/signin?next=/account/bureaux', label: 'Manage membership' }],
-      member: [{ href: '/account/bureaux', label: 'Manage membership' }],
+      guest: [{ href: '/signin?next=/account/membership', label: 'Manage membership' }],
+      member: [{ href: '/account/membership', label: 'Manage membership' }],
     },
   }),
 article({
@@ -236,7 +236,7 @@ article({
     title: 'Terms Sheet',
     headline: 'House rules.',
     lead: [
-      'Watching is free. Membership is optional. How you’re welcome to use Fjorr — the service, accounts, the Bureaux, and the work.',
+      'Watching is free. Membership is optional. How you’re welcome to use Fjorr — the service, accounts, membership, and the work.',
     ],
     actions: both([{ href: '/terms', label: 'Read the Terms Sheet' }]),
   }),

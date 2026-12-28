@@ -65,7 +65,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     '/about',
     '/about/the-mark',
     '/about/100-years-of-failure',
-    '/bureaux',
+    '/membership',
     '/search',
     '/subscribe',
     '/nominate',

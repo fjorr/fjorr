@@ -92,7 +92,7 @@ export async function saveOwnDisplayName(input: {
 
   const profile = normalizeScoutProfile(data as ScoutProfile);
   revalidatePath('/account');
-  revalidatePath('/account/bureaux');
+  revalidatePath('/account/membership');
   revalidatePath('/account/voyages');
   await revalidatePublicProfilePath(user.id, profile.slug);
   return { ok: true, profile };
@@ -133,7 +133,7 @@ export async function updateOwnEmail(
   const { error } = await supabase.auth.updateUser(
     { email: next },
     {
-      emailRedirectTo: appUrl('/auth/confirm?next=/account/bureaux'),
+      emailRedirectTo: appUrl('/auth/confirm?next=/account/membership'),
     }
   );
 
@@ -142,7 +142,7 @@ export async function updateOwnEmail(
     return { ok: false, error: 'updateFailed' };
   }
 
-  revalidatePath('/account/bureaux');
+  revalidatePath('/account/membership');
   return { ok: true };
 }
 

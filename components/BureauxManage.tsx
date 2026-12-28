@@ -116,7 +116,7 @@ function UpdateCardForm({
 }
 
 export default function BureauxManage({
-  returnPath = '/account/bureaux',
+  returnPath = '/account/membership',
   onOpen,
   embedded = false,
 }: {

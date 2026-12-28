@@ -434,7 +434,7 @@ function CinemaTheater({
   useEffect(() => {
     if (isEmbed || initialTheaterMode !== 'plus' || plusMember === null) return;
     if (!plusMember) {
-      router.push('/bureaux');
+      router.push('/membership');
       return;
     }
     setTheaterMode('plus');

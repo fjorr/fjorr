@@ -77,7 +77,7 @@ export function isHousePath(pathname?: string | null): boolean {
   if (path === '/film' || path.startsWith('/film/')) return true;
   if (path === '/signin' || path.startsWith('/signin/')) return true;
   if (path === '/account' || path.startsWith('/account/')) return true;
-  if (path === '/bureaux' || path.startsWith('/bureaux/')) return true;
+  if (path === '/membership' || path.startsWith('/membership/')) return true;
   if (path === '/partner' || path.startsWith('/partner/')) return true;
   if (path === '/subscribe' || path.startsWith('/subscribe/')) return true;
   if (path === '/slate' || path.startsWith('/slate/')) return true;
@@ -101,7 +101,7 @@ export function hasHouseFooterChrome(pathname?: string | null): boolean {
   const path = pathname || '/';
   if (path === '/') return true;
   if (path === '/film' || path.startsWith('/film/')) return true;
-  if (path === '/bureaux' || path.startsWith('/bureaux/')) return true;
+  if (path === '/membership' || path.startsWith('/membership/')) return true;
   if (path === '/partner' || path.startsWith('/partner/')) return true;
   if (path === '/subscribe' || path.startsWith('/subscribe/')) return true;
   if (path === '/slate' || path.startsWith('/slate/')) return true;

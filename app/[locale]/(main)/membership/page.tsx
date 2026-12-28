@@ -38,11 +38,11 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title,
     description,
-    alternates: buildAlternates('/bureaux', locale),
+    alternates: buildAlternates('/membership', locale),
     openGraph: {
       title: `${title} | Fjorr`,
       description,
-      url: 'https://www.fjorr.com/bureaux',
+      url: 'https://www.fjorr.com/membership',
       type: 'website',
       images: openGraphImages,
     },
@@ -64,7 +64,7 @@ function safeNextPath(raw?: string) {
   if (typeof raw === 'string' && raw.startsWith('/') && !raw.startsWith('//')) {
     return raw;
   }
-  return '/account/bureaux';
+  return '/account/membership';
 }
 
 export default async function BureauxPage({
@@ -116,7 +116,7 @@ export default async function BureauxPage({
     } catch (err) {
       console.error('gift session sync failed:', err);
     }
-    redirect({ href: '/account/bureaux?gift=1', locale });
+    redirect({ href: '/account/membership?gift=1', locale });
   }
 
   const membership = user ? await getOwnBureauxMembership(user.id) : null;
@@ -126,7 +126,7 @@ export default async function BureauxPage({
   // Members manage billing / gift seat under Account → The Bureaux.
   if (user && active && preview !== 'claim') {
     redirect({
-      href: justJoined ? '/account/bureaux?joined=1' : '/account/bureaux',
+      href: justJoined ? '/account/membership?joined=1' : '/account/membership',
       locale,
     });
   }

@@ -30,7 +30,7 @@ function isValidEmail(value: string) {
 }
 
 export default function SignInForm({
-  nextPath = '/account/bureaux',
+  nextPath = '/account/membership',
 }: {
   nextPath?: string;
   /** @deprecated Menu dropdown removed — prop kept for call-site compatibility. */
@@ -371,7 +371,7 @@ export default function SignInForm({
         <p className={`m-0 font-sans text-[15px] font-medium text-black/45 ${fieldOpen ? 'mt-6' : 'mt-8'}`}>
           {t('createViaBureaux')}{' '}
           <Link
-            href="/bureaux"
+            href="/membership"
             className="text-[#0B0B0C] transition-opacity hover:opacity-70"
           >
             {t('createViaBureauxCta')}

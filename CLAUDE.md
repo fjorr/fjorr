@@ -1,6 +1,6 @@
 # Fjorr
 
-Short films about the world's greatest stories, plus an archive of related cultural artifacts and a paid membership ("Bureaux"). Production: www.fjorr.com.
+Short films about the world's greatest stories, plus an archive of related cultural artifacts and a paid membership ("Fjorr membership"; the code and database still say "bureaux", its old name). Production: www.fjorr.com.
 
 Stack: Next.js 16 (App Router) + React 19, TypeScript, Tailwind 3, Supabase (Postgres + auth + Edge Functions), Mux video, Stripe, next-intl, GSAP. Hosted on Vercel.
 
@@ -20,7 +20,7 @@ When adding a `*.test.ts`, add it to the `test` script — it is not globbed.
 
 ## Layout
 
-- `app/[locale]/` — all localized pages. Route groups: `(main)` (standard chrome: home, film, search, account, bureaux, slate, nominate, legal…) and `(exhibition)` (artifact pages with their own themed chrome).
+- `app/[locale]/` — all localized pages. Route groups: `(main)` (standard chrome: home, film, search, account, membership, slate, nominate, legal…) and `(exhibition)` (artifact pages with their own themed chrome).
 - `app/(gate)` site password, `app/(embed)` embeddable player, `app/(mock)` temporary pitch pages for another client (Story Inc; not part of Fjorr, remove only when Thor says), `app/api/*` route handlers (gate, stripe, bureaux, feed, film-view…).
 - `proxy.ts` (root) — Next 16's middleware: apex→www redirect, site password gate, next-intl routing, Supabase session refresh, security headers.
 - `components/` — flat list of feature components; `components/house/` is the current home/film/sheet "house" design; `components/ui/` shadcn primitives.

@@ -198,15 +198,15 @@ export async function startBureauxGiftCheckout(toEmail: string): Promise<
             unit_amount: amount,
             product_data: {
               name: 'Bureaux — one seat to pass on',
-              description: `Gift one year of The Bureaux ($4 a month) to ${email}`,
+              description: `Gift one year of Fjorr membership ($4 a month) to ${email}`,
             },
           },
         },
       ],
       success_url: appUrl(
-        `/account/bureaux?gift=1&session_id={CHECKOUT_SESSION_ID}`
+        `/account/membership?gift=1&session_id={CHECKOUT_SESSION_ID}`
       ),
-      cancel_url: appUrl('/account/bureaux?gift=canceled'),
+      cancel_url: appUrl('/account/membership?gift=canceled'),
     });
 
     if (!session.url) {
@@ -347,6 +347,6 @@ export async function prepareGiftRecipient(token: string) {
 export async function requireActiveMemberForGift() {
   const membership = await getOwnBureauxMembership();
   if (!isBureauxMembershipActive(membership)) {
-    redirect('/bureaux');
+    redirect('/membership');
   }
 }

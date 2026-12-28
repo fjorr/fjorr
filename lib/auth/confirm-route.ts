@@ -14,11 +14,11 @@ function supabaseAnonKey() {
 
 function resolvePostAuthPath(next: string, bureauxActive: boolean) {
   const path = next.split('?')[0] || '/';
-  const joiningBureaux = path === '/bureaux' || path.startsWith('/bureaux/');
+  const joiningBureaux = path === '/membership' || path.startsWith('/membership/');
 
   // Unpaid sessions may only land on Bureaux join/checkout.
   if (!bureauxActive && !joiningBureaux) {
-    return '/bureaux';
+    return '/membership';
   }
 
   return next;
@@ -53,7 +53,7 @@ export async function handleAuthConfirm(request: NextRequest) {
   const nextFromCookie = request.cookies.get('fjorr_auth_next')?.value ?? null;
   const requestedNext = safeInternalPath(
     nextFromQuery ?? nextFromCookie,
-    '/account/bureaux'
+    '/account/membership'
   );
 
   const cookiesToSet: CookieToSet[] = [];
@@ -96,7 +96,7 @@ export async function handleAuthConfirm(request: NextRequest) {
     const { error } = await supabase.auth.exchangeCodeForSession(code);
     if (!error) {
       // PKCE email-change often arrives as code; next points at Bureaux.
-      const syncStripe = requestedNext.includes('/account/bureaux');
+      const syncStripe = requestedNext.includes('/account/membership');
       return finish(syncStripe);
     }
     return errorRedirect(request, error.message);

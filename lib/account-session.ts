@@ -8,7 +8,7 @@ import type { User } from '@supabase/supabase-js';
 /**
  * Account = paid Bureaux member.
  * Guests → sign-in, then back to the account page they asked for.
- * Signed-in but unpaid → /bureaux.
+ * Signed-in but unpaid → /membership.
  */
 export async function requireOwnAccount(
   nextPath = '/account/voyages'
@@ -24,11 +24,11 @@ export async function requireOwnAccount(
 
   const profile = await ensureOwnProfile(user.id);
   if (!profile) {
-    redirect(`/signin?next=${encodeURIComponent('/bureaux')}`);
+    redirect(`/signin?next=${encodeURIComponent('/membership')}`);
   }
 
   if (!(await isOwnBureauxActive(user.id))) {
-    redirect('/bureaux');
+    redirect('/membership');
   }
 
   return { user, profile };

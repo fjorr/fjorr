@@ -106,7 +106,7 @@ export default function TheaterPlusPanel({
         <div className="flex flex-col items-start gap-3">
           <div className="flex items-center gap-4">
             <Link
-              href="/bureaux"
+              href="/membership"
               className={`h-9 px-4 inline-flex items-center justify-center rounded-[8px] ${controlType} ${sendBtn}`}
             >
               {t('joinToNote')}

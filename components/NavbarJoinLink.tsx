@@ -26,7 +26,7 @@ export default function NavbarJoinLink({
   const { signedIn } = useAuthPresence();
 
   const onBureaux =
-    pathname === '/bureaux' || pathname.startsWith('/bureaux/');
+    pathname === '/membership' || pathname.startsWith('/membership/');
   const onSignIn =
     pathname === '/signin' || pathname.startsWith('/signin/');
 
@@ -41,7 +41,7 @@ export default function NavbarJoinLink({
   return (
     <span className="inline-flex items-center gap-3 sm:gap-3.5">
       <Link
-        href="/bureaux"
+        href="/membership"
         aria-current={onBureaux ? 'page' : undefined}
         onClick={() => {
           if (onBureaux) close();
