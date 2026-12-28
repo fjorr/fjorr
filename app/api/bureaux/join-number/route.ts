@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { getBureauxNumberForEmail } from '@/lib/bureaux';
+import { getBureauxNumberForPayment } from '@/lib/bureaux';
 import {
   allowRate,
   clientIp,
@@ -12,19 +12,24 @@ export const runtime = 'nodejs';
 
 /**
  * After guest checkout — resolve the new Bureaux No. for the claim screen.
- * Body: { email: string }
+ * Body: { paymentIntent: string, clientSecret: string }, from the payment just made.
  */
 export async function POST(request: Request) {
-  let email: string | null = null;
+  let paymentIntent: string | null = null;
+  let clientSecret: string | null = null;
   try {
-    const body = (await request.json()) as { email?: unknown };
-    if (typeof body.email === 'string') email = body.email;
+    const body = (await request.json()) as {
+      paymentIntent?: unknown;
+      clientSecret?: unknown;
+    };
+    if (typeof body.paymentIntent === 'string') paymentIntent = body.paymentIntent;
+    if (typeof body.clientSecret === 'string') clientSecret = body.clientSecret;
   } catch {
     return NextResponse.json({ error: 'badRequest' }, { status: 400 });
   }
 
-  if (!email) {
-    return NextResponse.json({ error: 'emailRequired' }, { status: 400 });
+  if (!paymentIntent || !clientSecret) {
+    return NextResponse.json({ error: 'badRequest' }, { status: 400 });
   }
 
   if (!isAllowedSiteOrigin(request.headers.get('origin'))) {
@@ -36,6 +41,6 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'rateLimited' }, { status: 429 });
   }
 
-  const number = await getBureauxNumberForEmail(email);
+  const number = await getBureauxNumberForPayment(paymentIntent, clientSecret);
   return NextResponse.json({ number });
 }

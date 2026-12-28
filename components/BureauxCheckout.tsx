@@ -186,7 +186,16 @@ function CheckoutForm({
       status === 'processing' ||
       status === 'requires_capture'
     ) {
-      window.location.assign(returnUrl);
+      // Same details Stripe adds when a bank check sends people away and back.
+      const done = new URL(returnUrl);
+      if (paymentIntent?.client_secret) {
+        done.searchParams.set('payment_intent', paymentIntent.id);
+        done.searchParams.set(
+          'payment_intent_client_secret',
+          paymentIntent.client_secret
+        );
+      }
+      window.location.assign(done.toString());
       return;
     }
 

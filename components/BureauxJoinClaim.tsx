@@ -31,6 +31,7 @@ export default function BureauxJoinClaim({
   nextPath = DEFAULT_NEXT,
   autoSend = true,
   bureauxNumber: bureauxNumberProp = null,
+  payment = null,
 }: {
   email: string;
   /** Post-auth destination — stashed in fjorr_auth_next. */
@@ -39,8 +40,12 @@ export default function BureauxJoinClaim({
   autoSend?: boolean;
   /** Known Bureaux No. — otherwise fetched after payment. */
   bureauxNumber?: number | null;
+  /** The payment just made — proof needed to look the number up. */
+  payment?: { paymentIntent: string; clientSecret: string } | null;
 }) {
   const t = useTranslations('Bureaux');
+  const paymentIntent = payment?.paymentIntent;
+  const clientSecret = payment?.clientSecret;
   const tAccount = useTranslations('Account');
   const [status, setStatus] = useState<'sending' | 'sent' | 'error'>(
     autoSend ? 'sending' : 'sent'
@@ -73,7 +78,7 @@ export default function BureauxJoinClaim({
   }, [bureauxNumberProp]);
 
   useEffect(() => {
-    if (bureauxNumber != null) return;
+    if (bureauxNumber != null || !paymentIntent || !clientSecret) return;
     let cancelled = false;
     let attempts = 0;
 
@@ -86,7 +91,7 @@ export default function BureauxJoinClaim({
             'Content-Type': 'application/json',
             Accept: 'application/json',
           },
-          body: JSON.stringify({ email }),
+          body: JSON.stringify({ paymentIntent, clientSecret }),
         });
         const data = (await res.json()) as { number?: number | null };
         const n = Number(data.number);
@@ -115,7 +120,7 @@ export default function BureauxJoinClaim({
       cancelled = true;
       window.clearInterval(id);
     };
-  }, [bureauxNumber, email]);
+  }, [bureauxNumber, paymentIntent, clientSecret]);
 
   useEffect(() => {
     if (sent.current) return;

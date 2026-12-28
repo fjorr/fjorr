@@ -59,21 +59,7 @@ export async function subscribeToNewsletter(
   try {
     const supabase = createPublicClient();
 
-    const { data: existingEntry, error: fetchError } = await supabase
-      .from('intel_list')
-      .select('email')
-      .eq('email', identity)
-      .maybeSingle();
-
-    if (fetchError) {
-      console.error('Supabase fetch query error:', fetchError.message);
-      throw fetchError;
-    }
-
-    if (existingEntry) {
-      return { status: 'error', message: 'alreadyIn' };
-    }
-
+    // Visitors can add to the list but not read it, so the table's unique email catches repeats.
     const { error: insertError } = await supabase.from('intel_list').insert([
       {
         email: identity,
@@ -82,7 +68,8 @@ export async function subscribeToNewsletter(
       },
     ]);
 
-    if (insertError) {
+    // Already on the list: the same answer, so nobody can check who subscribes.
+    if (insertError && insertError.code !== '23505') {
       console.error('Supabase Insertion Rejection Error Details:', insertError.message);
       return { status: 'error', message: 'somethingWrong' };
     }

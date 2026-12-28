@@ -3,6 +3,7 @@ import 'server-only';
 import { cache } from 'react';
 import { createClient } from '@/lib/supabase/server';
 import { createServiceClient } from '@/lib/supabase/service';
+import { getStripe } from '@/lib/stripe';
 import {
   isBureauxActive,
   isBureauxMembershipActive,
@@ -240,6 +241,8 @@ export async function upsertBureauxMembership(input: {
     { onConflict: 'user_id' }
   );
 
+  // Deleting an account cancels its subscription; Stripe then reports on someone who's gone.
+  if (error?.code === '23503' && input.status === 'canceled') return;
   if (error) {
     console.error('upsertBureauxMembership failed:', error.message);
     throw error;
@@ -377,19 +380,29 @@ export async function activateGiftMembership(input: {
   await ensureBureauxNumber(input.userId);
 }
 
-/** Resolve Bureaux No. for a paid seat by email (service role). */
-export async function getBureauxNumberForEmail(
-  email: string
+/**
+ * Bureaux No. for whoever just paid. The payment's secret is the proof: only the
+ * browser that paid has it, so an email alone never shows who is a member.
+ */
+export async function getBureauxNumberForPayment(
+  paymentIntentId: string | null | undefined,
+  clientSecret: string | null | undefined
 ): Promise<number | null> {
-  const trimmed = email.trim().toLowerCase();
-  if (!trimmed || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) return null;
+  if (!paymentIntentId?.startsWith('pi_') || !clientSecret) return null;
   try {
-    const { id } = await ensureAuthUserByEmail(trimmed);
-    const existing = await getBureauxMembershipByUserId(id);
-    if (!existing) return null;
-    if (existing.bureaux_number != null) return existing.bureaux_number;
-    return await ensureBureauxNumber(id);
-  } catch {
+    const intent = await getStripe().paymentIntents.retrieve(paymentIntentId);
+    if (intent.client_secret !== clientSecret || intent.status !== 'succeeded') {
+      return null;
+    }
+    const customerId =
+      typeof intent.customer === 'string'
+        ? intent.customer
+        : intent.customer?.id;
+    if (!customerId) return null;
+    const userId = await findBureauxUserByCustomerId(customerId);
+    return userId ? await ensureBureauxNumber(userId) : null;
+  } catch (err) {
+    console.error('getBureauxNumberForPayment failed:', err);
     return null;
   }
 }

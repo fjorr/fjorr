@@ -4,12 +4,14 @@ import { revalidatePath } from 'next/cache';
 import { createClient } from '@/lib/supabase/server';
 import { createServiceClient } from '@/lib/supabase/service';
 import { getOwnBureauxMembership } from '@/lib/bureaux';
+import { cancelCustomerSubscriptions } from '@/lib/bureaux-cancel';
 import {
   normalizeScoutProfile,
   profilePath,
   type ScoutProfile,
 } from '@/lib/profile';
 import { appUrl } from '@/lib/site';
+import { getStripe } from '@/lib/stripe';
 
 export type PublicProfileLookup = {
   profile: ScoutProfile;
@@ -148,7 +150,10 @@ export type DeleteAccountResult =
   | { ok: true }
   | { ok: false; error: string };
 
-/** Permanently delete the signed-in auth user (cascades profile when configured). */
+/**
+ * Permanently delete the signed-in auth user (cascades profile when configured).
+ * Billing ends first: the membership row holds the Stripe customer, and it goes with the account.
+ */
 export async function deleteOwnAccount(): Promise<DeleteAccountResult> {
   const supabase = await createClient();
   const {
@@ -158,6 +163,19 @@ export async function deleteOwnAccount(): Promise<DeleteAccountResult> {
 
   try {
     const admin = createServiceClient();
+    const { data: membership, error: membershipError } = await admin
+      .from('bureaux_memberships')
+      .select('stripe_customer_id')
+      .eq('user_id', user.id)
+      .maybeSingle();
+    if (membershipError) throw new Error(membershipError.message);
+    if (membership?.stripe_customer_id) {
+      await cancelCustomerSubscriptions(
+        getStripe(),
+        String(membership.stripe_customer_id)
+      );
+    }
+
     const { error } = await admin.auth.admin.deleteUser(user.id);
     if (error) {
       console.error('deleteOwnAccount failed:', error.message);
@@ -167,7 +185,7 @@ export async function deleteOwnAccount(): Promise<DeleteAccountResult> {
     console.error('deleteOwnAccount failed:', err);
     return {
       ok: false,
-      error: err instanceof Error ? err.message : 'Could not delete account.',
+      error: 'Could not delete your account. Try again, or write control@fjorr.com.',
     };
   }
 

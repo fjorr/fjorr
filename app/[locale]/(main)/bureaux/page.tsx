@@ -11,7 +11,7 @@ import BureauxJoinedRefresh from '@/components/BureauxJoinedRefresh';
 import HouseScrollFooter from '@/components/HouseScrollFooter';
 import {
   getBureauxMonthlyAmountCents,
-  getBureauxNumberForEmail,
+  getBureauxNumberForPayment,
   getOwnBureauxMembership,
   isBureauxMembershipActive,
 } from '@/lib/bureaux';
@@ -78,6 +78,9 @@ export default async function BureauxPage({
     gift?: string;
     session_id?: string;
     next?: string;
+    /** Added by Stripe after payment. */
+    payment_intent?: string;
+    payment_intent_client_secret?: string;
     /** Design preview — claim confirmation without sending OTP. */
     preview?: string;
   }>;
@@ -89,6 +92,8 @@ export default async function BureauxPage({
     gift,
     session_id: giftSessionId,
     next: nextRaw,
+    payment_intent: paymentIntent,
+    payment_intent_client_secret: paymentSecret,
     preview,
   } = await searchParams;
   const nextPath = safeNextPath(nextRaw);
@@ -139,7 +144,7 @@ export default async function BureauxPage({
     preview === 'claim'
       ? 10482
       : claimEmail
-        ? await getBureauxNumberForEmail(claimEmail)
+        ? await getBureauxNumberForPayment(paymentIntent, paymentSecret)
         : null;
 
   const checkout = (
@@ -163,6 +168,11 @@ export default async function BureauxPage({
             nextPath={nextPath}
             autoSend={preview !== 'claim'}
             bureauxNumber={claimNumber}
+            payment={
+              paymentIntent && paymentSecret
+                ? { paymentIntent, clientSecret: paymentSecret }
+                : null
+            }
           />
         ) : waitingOnWebhook ? (
           <div className="flex w-full max-w-[22rem] flex-col items-center text-center">
