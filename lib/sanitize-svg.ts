@@ -19,6 +19,8 @@ export function sanitizeTitleArtSvg(html: string | null | undefined): string | n
     .replace(/\son\w+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, '')
     .replace(/(href|xlink:href|src)\s*=\s*("|')\s*javascript:[^"']*\2/gi, '$1=$2$2')
     .replace(/data:\s*text\/html/gi, 'data:blocked')
+    // Browsers complain about height="auto"; leaving it out means the same.
+    .replace(/(<svg\b[^>]*?)\sheight\s*=\s*("auto"|'auto')/gi, '$1')
     .replace(/expression\s*\(/gi, '');
 
   if (!/<svg[\s>]/i.test(cleaned)) return null;

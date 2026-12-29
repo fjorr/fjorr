@@ -19,7 +19,7 @@ export default function ArtifactMoreRail({
   const [edges, setEdges] = useState({ start: true, end: true });
 
   const ink = isDarkBg ? 'text-white' : 'text-[#0B0B0C]';
-  const inkSoft = isDarkBg ? 'text-white/55' : 'text-black/45';
+  const inkSoft = isDarkBg ? 'text-white/55' : 'text-black/55';
   const well = isDarkBg ? 'bg-white/[0.06]' : 'bg-black/[0.06]';
 
   const sync = () => {
@@ -80,6 +80,8 @@ export default function ArtifactMoreRail({
                   {artifact.image ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
+                      loading="lazy"
+                      decoding="async"
                       src={artifact.image}
                       alt=""
                       className="h-full w-full object-cover transition-opacity duration-300 group-hover:opacity-90"

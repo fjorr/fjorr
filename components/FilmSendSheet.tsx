@@ -193,14 +193,14 @@ export default function FilmSendSheet({
         onClick={(event) => event.stopPropagation()}
       >
         <div className="flex flex-col items-start text-left">
-          <p className="m-0 font-sans text-[13px] font-medium leading-none tracking-tight text-black/45">
+          <p className="m-0 font-sans text-[13px] font-medium leading-none tracking-tight text-black/55">
             {t('send')}
           </p>
           <p className="m-0 mt-1.5 font-[family-name:var(--font-circular-black)] text-[22px] font-[900] leading-none tracking-[-0.03em] text-[#0B0B0C] md:text-[24px]">
             {film.name}
           </p>
           {metaLine || timeLabel ? (
-            <p className="m-0 mt-1 max-w-[14rem] font-sans text-[12px] font-medium leading-snug text-black/40">
+            <p className="m-0 mt-1 max-w-[14rem] font-sans text-[12px] font-medium leading-snug text-black/55">
               {timeLabel
                 ? [metaLine, t('sendMomentMeta', { time: timeLabel })]
                     .filter(Boolean)

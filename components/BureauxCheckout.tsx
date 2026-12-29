@@ -250,7 +250,7 @@ function CheckoutForm({
 const HEAD =
   "m-0 text-balance font-[family-name:var(--font-circular-black)] text-[clamp(2.25rem,5.5vw,3rem)] font-[900] leading-[1.05] tracking-[-0.03em] text-[#0B0B0C] md:whitespace-nowrap md:text-[3rem]";
 const PRICE =
-  "m-0 mt-3 font-sans text-[15px] font-medium text-black/45";
+  "m-0 mt-3 font-sans text-[15px] font-medium text-black/55";
 const LEAD =
   'm-0 mt-4 text-balance font-sans text-[16px] font-medium leading-relaxed text-black/55 md:text-[17px]';
 
@@ -713,7 +713,7 @@ export default function BureauxCheckout({
       </SheetEnter>
 
       <SheetEnter delay={260}>
-        <p className="m-0 mt-4 max-w-[22rem] text-balance font-sans text-[13px] font-medium leading-relaxed text-black/45">
+        <p className="m-0 mt-4 max-w-[22rem] text-balance font-sans text-[13px] font-medium leading-relaxed text-black/55">
           {supporting ? t('cancelAnytime') : tj('freeNote')}
         </p>
       </SheetEnter>
@@ -736,7 +736,7 @@ export default function BureauxCheckout({
             </Elements>
           </div>
         ) : loading ? (
-          <p className="m-0 font-sans text-[15px] font-medium text-black/45">
+          <p className="m-0 font-sans text-[15px] font-medium text-black/55">
             {t('ctaPending')}
           </p>
         ) : supporting && !publishableKey ? (
@@ -753,7 +753,7 @@ export default function BureauxCheckout({
 
       {!signedIn ? (
       <SheetEnter delay={320}>
-        <p className="m-0 mt-8 font-sans text-[15px] font-medium text-black/45">
+        <p className="m-0 mt-8 font-sans text-[15px] font-medium text-black/55">
           {t('joinReturning')}{' '}
           <Link
             href={`/signin?next=${encodeURIComponent(claimNext)}`}

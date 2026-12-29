@@ -178,7 +178,7 @@ export default function SlatePropose({
             <button
               type="button"
               onClick={nominateAnother}
-              className="mt-6 border-0 bg-transparent p-0 font-sans text-[15px] font-medium text-black/45 transition-colors hover:text-[#0B0B0C]"
+              className="mt-6 border-0 bg-transparent p-0 font-sans text-[15px] font-medium text-black/55 transition-colors hover:text-[#0B0B0C]"
             >
               {t('nominateAnother')}
             </button>
@@ -258,7 +258,7 @@ export default function SlatePropose({
                 />
                 <span
                   aria-hidden
-                  className="pointer-events-none absolute top-1/2 right-5 -translate-y-1/2 font-sans text-[13px] font-medium tabular-nums text-black/35"
+                  className="pointer-events-none absolute top-1/2 right-5 -translate-y-1/2 font-sans text-[13px] font-medium tabular-nums text-black/55"
                 >
                   {t('titleCounter', { n: titleLength })}
                 </span>
@@ -318,7 +318,7 @@ export default function SlatePropose({
                     <span
                       aria-hidden
                       className={`pointer-events-none absolute right-3 bottom-3 inline-flex h-6 items-center rounded-full bg-white/75 px-2.5 font-sans text-[13px] font-medium tabular-nums shadow-[0_1px_2px_rgba(0,0,0,0.04)] ring-1 ring-black/[0.05] backdrop-blur-md ${
-                        length < PROMPT_MIN ? 'text-red-600' : 'text-black/45'
+                        length < PROMPT_MIN ? 'text-red-600' : 'text-black/55'
                       }`}
                     >
                       {t('counter', { n: length })}
@@ -328,11 +328,11 @@ export default function SlatePropose({
                 <div className="mt-3 flex items-center justify-between gap-4">
                   <div className="min-w-0">
                     {length < PROMPT_MIN ? (
-                      <p className="m-0 font-sans text-[13px] font-medium leading-snug text-black/35">
+                      <p className="m-0 font-sans text-[13px] font-medium leading-snug text-black/55">
                         {t('storyMin')}
                       </p>
                     ) : null}
-                    <p className="m-0 font-sans text-[13px] font-medium leading-snug text-black/35">
+                    <p className="m-0 font-sans text-[13px] font-medium leading-snug text-black/55">
                       {t('sourceHint')}
                     </p>
                   </div>
@@ -346,7 +346,7 @@ export default function SlatePropose({
                   </button>
                 </div>
                 {promptError ? (
-                  <p className="m-0 mt-3 text-center font-sans text-[14px] font-medium text-black/45">
+                  <p className="m-0 mt-3 text-center font-sans text-[14px] font-medium text-black/55">
                     {promptError}
                   </p>
                 ) : null}

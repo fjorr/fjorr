@@ -167,7 +167,7 @@ export default function BureauxJoinClaim({
           : t('joinCheckEmailBody', { email })}
       </p>
       {bureauxNumber != null ? (
-        <p className="m-0 mt-6 font-sans text-[13px] font-medium tabular-nums text-black/35">
+        <p className="m-0 mt-6 font-sans text-[13px] font-medium tabular-nums text-black/55">
           {tAccount('bureauxNo')} {bureauxNumber}
         </p>
       ) : null}
@@ -175,14 +175,14 @@ export default function BureauxJoinClaim({
         type="button"
         onClick={resend}
         disabled={status === 'sending'}
-        className="mt-8 border-0 bg-transparent p-0 font-sans text-[15px] font-medium text-black/45 transition-colors hover:text-[#0B0B0C] disabled:opacity-40"
+        className="mt-8 border-0 bg-transparent p-0 font-sans text-[15px] font-medium text-black/55 transition-colors hover:text-[#0B0B0C] disabled:opacity-40"
       >
         {t('joinResend')}
       </button>
       {status === 'error' ? (
         <a
           href="mailto:hello@fjorr.com"
-          className="mt-3 font-sans text-[15px] font-medium text-black/45 underline underline-offset-2 transition-colors hover:text-[#0B0B0C]"
+          className="mt-3 font-sans text-[15px] font-medium text-black/55 underline underline-offset-2 transition-colors hover:text-[#0B0B0C]"
         >
           {t('joinSupport')}
         </a>

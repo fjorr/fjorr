@@ -67,15 +67,15 @@ export default function HouseFooter({
   };
 
   const idleText = onDark
-    ? 'text-white/40 hover:text-white/70'
-    : 'text-black/40 hover:text-black/70';
+    ? 'text-white/50 hover:text-white/80'
+    : 'text-black/55 hover:text-black/80';
   const activeText = onDark ? 'text-white' : 'text-[#0B0B0C]';
-  const mutedStatic = onDark ? 'text-white/30' : 'text-black/30';
+  const mutedStatic = onDark ? 'text-white/50' : 'text-black/55';
   const iconIdle = onDark
-    ? 'text-white/30 hover:text-white/60'
-    : 'text-black/30 hover:text-black/60';
+    ? 'text-white/45 hover:text-white/70'
+    : 'text-black/55 hover:text-black/70';
   const iconActive = onDark ? 'text-white' : 'text-black';
-  const iconStatic = onDark ? 'text-white/20' : 'text-black/20';
+  const iconStatic = onDark ? 'text-white/45' : 'text-black/55';
 
   const textLinkClass = (active: boolean) =>
     `inline-flex shrink-0 items-center bg-transparent p-0 font-sans text-[14px] font-medium leading-tight tracking-normal transition-colors ${
@@ -101,7 +101,7 @@ export default function HouseFooter({
   ) : onLanguage ? (
     <button
       type="button"
-      aria-label={tNav('language')}
+      aria-label={`${tNav('language')}: ${label}`}
       aria-expanded={langOpen}
       onClick={onLanguage}
       className={languageClass}

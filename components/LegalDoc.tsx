@@ -32,7 +32,7 @@ export default function LegalDoc({
           <h1 className="m-0 max-w-[36rem] text-balance font-[family-name:var(--font-circular-black)] text-[clamp(2.5rem,7vw,3.75rem)] font-[900] leading-[1.05] tracking-[-0.04em] text-[#0B0B0C]">
             {title}
           </h1>
-          <p className="m-0 mt-5 font-sans text-[13px] font-medium tabular-nums text-black/35">
+          <p className="m-0 mt-5 font-sans text-[13px] font-medium tabular-nums text-black/55">
             {lastUpdatedLabel} · {date}
           </p>
           {lead ? (

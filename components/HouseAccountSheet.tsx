@@ -86,7 +86,7 @@ export default function HouseAccountSheet({
               <span className="font-sans text-[15px] font-semibold tracking-tight text-[#0B0B0C]">
                 {t('bureauxNo')}
               </span>
-              <span className="font-sans text-[13px] font-medium tabular-nums tracking-[0.08em] text-black/35">
+              <span className="font-sans text-[13px] font-medium tabular-nums tracking-[0.08em] text-black/55">
                 {bureauxNumber}
               </span>
             </p>
@@ -99,7 +99,7 @@ export default function HouseAccountSheet({
           )}
 
           {isMember && (founding || supporter) ? (
-            <p className="m-0 mt-3 font-sans text-[13px] font-medium tracking-tight text-black/45">
+            <p className="m-0 mt-3 font-sans text-[13px] font-medium tracking-tight text-black/55">
               {[founding && t('foundingMember'), supporter && tJoin('supporter')]
                 .filter(Boolean)
                 .join(' · ')}
@@ -121,7 +121,7 @@ export default function HouseAccountSheet({
                         onNavigate(item.href);
                       }}
                       className={`bg-transparent p-0 font-sans text-[15px] font-medium tracking-tight transition-colors hover:text-[#0B0B0C] ${
-                        active ? 'text-[#0B0B0C]' : 'text-black/45'
+                        active ? 'text-[#0B0B0C]' : 'text-black/55'
                       }`}
                     >
                       {t(item.labelKey)}
@@ -136,7 +136,7 @@ export default function HouseAccountSheet({
             type="button"
             disabled={signingOut}
             onClick={() => void handleSignOut()}
-            className="mt-8 inline-flex items-center gap-1.5 border-0 bg-transparent p-0 font-sans text-[15px] font-medium tracking-tight text-black/30 transition-colors hover:text-[#0B0B0C] disabled:opacity-40"
+            className="mt-8 inline-flex items-center gap-1.5 border-0 bg-transparent p-0 font-sans text-[15px] font-medium tracking-tight text-black/55 transition-colors hover:text-[#0B0B0C] disabled:opacity-40"
           >
             <LogOut className="h-3.5 w-3.5" strokeWidth={2.25} aria-hidden />
             {t('signOut')}

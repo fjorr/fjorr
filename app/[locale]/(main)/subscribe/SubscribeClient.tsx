@@ -224,7 +224,7 @@ export default function SubscribeClient({ feedUrl }: Props) {
 
         <SheetEnter delay={140}>
           <div className="flex h-12 items-center gap-3 rounded-full bg-[#F5F5F7] pl-8 pr-1.5">
-            <p className="m-0 shrink-0 font-sans text-[16px] font-medium text-black/35">
+            <p className="m-0 shrink-0 font-sans text-[16px] font-medium text-black/55">
               {t('rssEyebrow')}
             </p>
             <p className="m-0 min-w-0 flex-1 truncate font-sans text-[16px] font-medium text-black/55">

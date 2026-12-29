@@ -4,6 +4,7 @@ import FilmStage, { type FilmStageRailItem } from '@/components/house/FilmStage'
 import FilmSeoCopy from '@/components/house/FilmSeoCopy';
 import type { Metadata } from 'next';
 import { buildAlternates, absoluteLocalizedUrl } from '@/lib/seo/alternates';
+import { clean, searchDescription } from '@/lib/seo/description';
 import { resolveSocialOgImage, socialOgImageUrl } from '@/lib/og';
 import {
   getFilmMetadata,
@@ -114,7 +115,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const ogImageUrl = await resolveSocialOgImage(film.blok_ogrf);
   return {
     title: titleText,
-    description: descriptionText,
+    description: searchDescription(film.teaser, film.description) || descriptionText,
     alternates: buildAlternates(path, locale),
     openGraph: {
       title: `${titleText} | Fjorr`,
@@ -203,7 +204,7 @@ export default async function FilmDetailPage({ params }: PageProps) {
             __html: JSON.stringify(
               buildFilmVideoObject({
                 name: filmData.name || 'Untitled',
-                description: filmData.teaser || filmData.description,
+                description: clean(filmData.description) || filmData.teaser,
                 slug: currentSlug,
                 thumbnailUrl,
                 uploadDate: filmData.release_date || null,

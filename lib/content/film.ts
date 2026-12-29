@@ -21,6 +21,7 @@ export const FILM_REVALIDATE_SECONDS = 60;
 export type FilmMetadataRow = {
   name: string | null;
   teaser: string | null;
+  description: string | null;
   slug: string;
   blok_ogrf: string | null;
 };
@@ -72,6 +73,7 @@ export async function getFilmMetadata(
   return {
     name: filmData.name ?? null,
     teaser: filmData.teaser ?? null,
+    description: filmData.description ?? null,
     slug: filmData.slug,
     blok_ogrf: filmData.blok_ogrf ?? null,
   };

@@ -12,6 +12,7 @@ export async function generateMetadata({ params }: LocaleParams): Promise<Metada
   const title = t('legalAria');
   return {
     title,
+    description: `${t('privacyShort')} · ${t('termsShort')} | Fjorr`,
     alternates: buildAlternates('/legal', locale),
   };
 }
@@ -28,6 +29,7 @@ export default async function LegalPage({ params }: LocaleParams) {
   return (
     <div className="flex min-h-[calc(100dvh-56px)] w-full flex-col bg-white text-[#0B0B0C]">
       <div className="flex w-full flex-1 flex-col items-center justify-center px-6">
+        <h1 className="sr-only">{t('legalAria')}</h1>
         <div className="flex w-full max-w-[22rem] flex-col items-center">
           <ul className="m-0 grid w-full list-none grid-cols-2 gap-2.5 p-0">
             {LINKS.map((item) => (

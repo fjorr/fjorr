@@ -18,6 +18,7 @@ export const ARTIFACT_REVALIDATE_SECONDS = 300;
 export type ArtifactMetadataRow = {
   name: string | null;
   teaser: string | null;
+  description: string | null;
   slug: string;
   blok_ogrf: string | null;
 };
@@ -73,7 +74,7 @@ export const getArtifactMetadata = unstable_cache(
     const supabase = createPublicClient();
     const { data } = await supabase
       .from('artifact')
-      .select('id, name, teaser, slug, blok_ogrf')
+      .select('id, name, teaser, description, slug, blok_ogrf')
       .eq('slug', slug)
       .maybeSingle();
 
@@ -88,11 +89,12 @@ export const getArtifactMetadata = unstable_cache(
     return {
       name: merged.name,
       teaser: merged.teaser,
+      description: merged.description,
       slug: merged.slug,
       blok_ogrf: merged.blok_ogrf,
     };
   },
-  ['artifact-metadata-i18n'],
+  ['artifact-metadata-i18n-v2'],
   { revalidate: ARTIFACT_REVALIDATE_SECONDS, tags: ['artifact'] }
 );
 

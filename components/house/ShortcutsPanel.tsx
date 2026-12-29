@@ -54,7 +54,7 @@ export default function ShortcutsPanel() {
                 <div className="flex h-12 w-full items-center justify-between gap-3 rounded-full bg-[#F5F5F7] px-4 font-sans text-[15px] font-medium tracking-tight text-[#0B0B0C]">
                   <span>{t(command.labelKey)}</span>
                   {command.id === 'browse' ? (
-                    <span className="inline-flex items-center gap-1 text-black/45">
+                    <span className="inline-flex items-center gap-1 text-black/55">
                       <ArrowLeft
                         className="h-3.5 w-3.5"
                         strokeWidth={2.25}
@@ -67,7 +67,7 @@ export default function ShortcutsPanel() {
                       />
                     </span>
                   ) : (
-                    <span className="font-sans text-[13px] font-medium tracking-[0.04em] text-black/40">
+                    <span className="font-sans text-[13px] font-medium tracking-[0.04em] text-black/55">
                       {command.keys}
                     </span>
                   )}

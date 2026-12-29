@@ -9,7 +9,7 @@ const LEVELS = [270, 360, 480, 720, 1080, 2160];
 test('a preview gets the smallest version that fills its box', () => {
   assert.equal(LEVELS[previewLevelCap(LEVELS, 1430, 804)], 720); // a laptop
   assert.equal(LEVELS[previewLevelCap(LEVELS, 1910, 1000)], 1080); // a large screen
-  assert.equal(LEVELS[previewLevelCap(LEVELS, 342, 738)], 720); // tall phone box, sides cropped
+  assert.equal(LEVELS[previewLevelCap(LEVELS, 342, 738)], 480); // a phone
   assert.equal(previewLevelCap([270, 480], 1430, 804), -1); // nothing big enough: no limit
   assert.equal(previewLevelCap(LEVELS, 0, 0), -1);
 });

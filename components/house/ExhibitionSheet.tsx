@@ -125,6 +125,8 @@ export function FilmArtifactRail({ film }: { film: ExhibitionFilm }) {
                 {artifact.image ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
+                    loading="lazy"
+                    decoding="async"
                     src={artifact.image}
                     alt=""
                     className="h-full w-full object-cover transition-opacity duration-300 group-hover:opacity-90"
@@ -132,7 +134,7 @@ export function FilmArtifactRail({ film }: { film: ExhibitionFilm }) {
                 ) : null}
               </div>
               {artifact.meta ? (
-                <p className="mt-2 truncate font-sans text-[12px] font-medium leading-snug tracking-tight text-black/45">
+                <p className="mt-2 truncate font-sans text-[12px] font-medium leading-snug tracking-tight text-black/55">
                   {artifact.meta}
                 </p>
               ) : null}
@@ -226,6 +228,8 @@ function CreditPortrait({
       {showImage ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img
+          loading="lazy"
+          decoding="async"
           src={image!}
           alt=""
           className="h-full w-full object-cover"
@@ -325,15 +329,15 @@ export default function ExhibitionSheet({
   /** Locked type scale — eyebrow / section / subhead / body / caption. */
   const type = {
     eyebrow:
-      'font-sans text-[13px] font-medium tracking-tight text-black/50',
+      'font-sans text-[13px] font-medium tracking-tight text-black/55',
     section:
       'font-[family-name:var(--font-circular-black)] text-[1.25rem] font-[900] leading-normal tracking-[-0.03em] text-[#0B0B0C]',
     body: 'font-sans text-[16px] font-normal leading-[1.65] tracking-[-0.005em] text-black/65',
-    caption: 'font-sans text-[13px] font-medium leading-snug text-black/40',
+    caption: 'font-sans text-[13px] font-medium leading-snug text-black/55',
     creditName:
       'font-sans text-[14px] font-semibold leading-snug tracking-[-0.01em] text-[#0B0B0C]',
     creditRole:
-      'font-sans text-[12px] font-medium leading-snug text-black/40',
+      'font-sans text-[12px] font-medium leading-snug text-black/55',
   };
   const sectionGap = 'mt-8 md:mt-10';
 
@@ -442,7 +446,7 @@ export default function ExhibitionSheet({
             >
               <span>{t('transcript')}</span>
               <span
-                className={`text-[16px] font-normal leading-none ${transcriptOpen ? 'text-white/70' : 'text-black/40'}`}
+                className={`text-[16px] font-normal leading-none ${transcriptOpen ? 'text-white/70' : 'text-black/55'}`}
                 aria-hidden
               >
                 {transcriptOpen ? '–' : '+'}
@@ -494,7 +498,7 @@ export default function ExhibitionSheet({
                         onClick={() => onSeek(cue.startSeconds)}
                         className="group -mx-3 flex w-[calc(100%+1.5rem)] gap-4 rounded-[6px] px-3 py-1 text-left transition-colors hover:bg-black/[0.03] sm:gap-5"
                       >
-                        <span className="w-11 shrink-0 pt-0.5 font-mono text-[11px] tabular-nums text-black/30 transition-colors group-hover:text-black/55">
+                        <span className="w-11 shrink-0 pt-0.5 font-mono text-[11px] tabular-nums text-black/55 transition-colors group-hover:text-black/55">
                           {clock(cue.startSeconds)}
                         </span>
                         <span className="font-sans text-[15px] font-normal leading-[1.5] text-black/65 transition-colors group-hover:text-[#0B0B0C] sm:text-[16px]">
@@ -520,7 +524,7 @@ export default function ExhibitionSheet({
             }`}
             aria-label={t('specs')}
           >
-            <h2 className="mb-2 font-sans text-[12px] font-medium tracking-tight text-black/40">
+            <h2 className="mb-2 font-sans text-[12px] font-medium tracking-tight text-black/55">
               {t('specs')}
             </h2>
             <ul className="m-0 list-none space-y-1 p-0">
@@ -529,7 +533,7 @@ export default function ExhibitionSheet({
                   key={row.label}
                   className="text-left font-sans text-[12px] leading-snug"
                 >
-                  <span className="font-medium text-black/35">{row.label}</span>
+                  <span className="font-medium text-black/55">{row.label}</span>
                   <span className="font-medium text-black/55"> {row.value}</span>
                 </li>
               ))}

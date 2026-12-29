@@ -223,7 +223,7 @@ function renderBody(blocks: EssayBlock[]) {
             />
           </div>
           {block.caption ? (
-            <figcaption className="mt-3 px-1 text-center font-sans text-[13px] font-medium leading-[1.45] tracking-[-0.01em] text-black/45 sm:mt-3.5 sm:text-[14px]">
+            <figcaption className="mt-3 px-1 text-center font-sans text-[13px] font-medium leading-[1.45] tracking-[-0.01em] text-black/55 sm:mt-3.5 sm:text-[14px]">
               {renderInline(block.caption)}
             </figcaption>
           ) : null}
@@ -343,7 +343,7 @@ export default function EssayClient({
         <p className="m-0 mb-10 text-center sm:mb-12">
           <Link
             href="/about"
-            className="inline-flex items-center gap-1.5 font-sans text-[13px] font-semibold text-black/35 transition-colors hover:text-black/60"
+            className="inline-flex items-center gap-1.5 font-sans text-[13px] font-semibold text-black/55 transition-colors hover:text-black/60"
           >
             <ArrowLeft className="size-[14px] shrink-0" strokeWidth={2.25} aria-hidden />
             {backLabel}
@@ -355,7 +355,7 @@ export default function EssayClient({
         <p className="m-0 mt-10 sm:mt-12">
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 font-sans text-[14px] font-semibold text-black/45 transition-colors hover:text-black/80"
+            className="inline-flex items-center gap-1.5 font-sans text-[14px] font-semibold text-black/55 transition-colors hover:text-black/80"
           >
             {exploreLabel}
             <ArrowRight className="size-[15px] shrink-0" strokeWidth={2.25} aria-hidden />

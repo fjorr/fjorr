@@ -46,7 +46,7 @@ export default function CatalogPosterGrid({
 
   if (items.length === 0) {
     return (
-      <p className="py-1.5 font-sans text-[13px] text-black/40">—</p>
+      <p className="py-1.5 font-sans text-[13px] text-black/55">—</p>
     );
   }
 
@@ -65,7 +65,7 @@ export default function CatalogPosterGrid({
         className="m-0 grid list-none grid-cols-2 gap-x-3 gap-y-5 p-0 sm:grid-cols-3 sm:gap-x-3.5 md:grid-cols-4 md:gap-x-4 md:gap-y-6 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-7"
         aria-label={t('browseHeadline')}
       >
-        {items.map((item) => {
+        {items.map((item, position) => {
           const year = item.captionYear || null;
           const detail = item.captionDetail || null;
           const yearLeads = highlightYear || item.yearFirst !== false;
@@ -86,19 +86,23 @@ export default function CatalogPosterGrid({
                 {item.thumb ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
+                    // The first row shows at once; the rest load as they come near.
+                    loading={position < 4 ? 'eager' : 'lazy'}
+                    fetchPriority={position < 2 ? 'high' : 'auto'}
+                    decoding="async"
                     src={item.thumb}
                     alt=""
                     className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.02]"
                     draggable={false}
                   />
                 ) : (
-                  <span className="flex h-full items-center justify-center px-3 text-center font-sans text-[12px] font-semibold text-black/30">
+                  <span className="flex h-full items-center justify-center px-3 text-center font-sans text-[12px] font-semibold text-black/55">
                     {item.name}
                   </span>
                 )}
               </span>
               {caption ? (
-                <span className="mt-2 flex min-w-0 items-center gap-1 font-sans text-[12px] font-medium leading-snug tracking-tight text-black/45">
+                <span className="mt-2 flex min-w-0 items-center gap-1 font-sans text-[12px] font-medium leading-snug tracking-tight text-black/55">
                   {(yearLeads ? ['year', 'detail'] : ['detail', 'year']).map((part, i, order) => {
                     const node =
                       part === 'year' ? (

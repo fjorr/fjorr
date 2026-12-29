@@ -95,8 +95,8 @@ export function ArtifactMasthead({
   const t = useTranslations('Artifact');
   const meta = [creatorName, label, dateLabel].filter(Boolean).join(' · ');
   const ink = isDarkBg ? 'text-white' : 'text-[#0B0B0C]';
-  const inkSoft = isDarkBg ? 'text-white/55' : 'text-black/45';
-  const inkMute = isDarkBg ? 'text-white/35' : 'text-black/35';
+  const inkSoft = isDarkBg ? 'text-white/55' : 'text-black/55';
+  const inkMute = isDarkBg ? 'text-white/35' : 'text-black/55';
 
   return (
     <header className={`mx-auto w-full max-w-[720px] shrink-0 px-6 pb-6 text-center md:px-10 md:pb-8 ${ink}`}>
@@ -136,9 +136,9 @@ export default function ArtifactSheet({
   const sources = artifact.sources.filter((source) => source.title.trim());
 
   const ink = isDarkBg ? 'text-white' : 'text-[#0B0B0C]';
-  const inkSoft = isDarkBg ? 'text-white/55' : 'text-black/45';
-  const inkMute = isDarkBg ? 'text-white/35' : 'text-black/35';
-  const inkFoot = isDarkBg ? 'text-white/50' : 'text-black/50';
+  const inkSoft = isDarkBg ? 'text-white/55' : 'text-black/55';
+  const inkMute = isDarkBg ? 'text-white/35' : 'text-black/55';
+  const inkFoot = isDarkBg ? 'text-white/50' : 'text-black/55';
   const inkBody = isDarkBg ? 'text-white/70' : 'text-black/65';
   const posterWell = isDarkBg ? 'bg-white/[0.06]' : 'bg-black/[0.06]';
 
@@ -233,6 +233,8 @@ export default function ArtifactSheet({
                     {thumb ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
+                        loading="lazy"
+                        decoding="async"
                         src={thumb}
                         alt=""
                         className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.02]"

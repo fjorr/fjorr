@@ -51,7 +51,11 @@ export default function HouseHeroPreview({
 
   useEffect(() => {
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const apply = () => setCanPreview(!mq.matches);
+    // Data Saver means no video nobody asked for.
+    const saveData = Boolean(
+      (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData
+    );
+    const apply = () => setCanPreview(!mq.matches && !saveData);
     apply();
     mq.addEventListener('change', apply);
     return () => mq.removeEventListener('change', apply);

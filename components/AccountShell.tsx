@@ -90,7 +90,7 @@ export default async function AccountShell({
                 </p>
               ) : null}
               {descriptionNote ? (
-                <p className="font-sans text-[13px] italic leading-relaxed text-black/35">
+                <p className="font-sans text-[13px] italic leading-relaxed text-black/55">
                   {descriptionNote}
                 </p>
               ) : null}

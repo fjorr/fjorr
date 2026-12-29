@@ -53,7 +53,7 @@ export default function HouseBureauxSheet({
               <span className="font-[family-name:var(--font-circular-black)] text-[28px] font-[900] leading-none tracking-[-0.03em] text-[#0B0B0C] md:text-[32px]">
                 {t(item.labelKey)}
               </span>
-              <span className="font-sans text-[15px] font-medium leading-snug text-black/45 md:text-[16px]">
+              <span className="font-sans text-[15px] font-medium leading-snug text-black/55 md:text-[16px]">
                 {t(item.descKey)}
               </span>
             </Link>

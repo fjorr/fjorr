@@ -211,6 +211,8 @@ function FilmEndRail({
                     {src ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
+                        loading="lazy"
+                        decoding="async"
                         src={src}
                         alt=""
                         className="h-full w-full object-cover"
@@ -219,7 +221,7 @@ function FilmEndRail({
                     ) : null}
                   </span>
                   {caption ? (
-                    <span className="mt-2 flex min-w-0 items-center gap-1 font-sans text-[12px] font-medium leading-snug tracking-tight text-black/45">
+                    <span className="mt-2 flex min-w-0 items-center gap-1 font-sans text-[12px] font-medium leading-snug tracking-tight text-black/55">
                       {year ? <span className="truncate">{year}</span> : null}
                       {comingSoon ? (
                         <span className="ml-0.5 shrink-0 rounded-full border border-black/15 px-1.5 py-[3px] text-[10px] font-semibold leading-none text-black/60">

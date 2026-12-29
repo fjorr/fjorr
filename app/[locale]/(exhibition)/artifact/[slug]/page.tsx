@@ -1,3 +1,4 @@
+import { searchDescription } from '@/lib/seo/description';
 import { notFound } from 'next/navigation';
 import Navbar from '@/components/Navbar';
 import ArtifactExhibit from '@/components/ArtifactExhibit';
@@ -47,7 +48,7 @@ export async function generateMetadata({ params }: ArtifactPageProps): Promise<M
   const ogImageUrl = await resolveSocialOgImage(artifact.blok_ogrf);
   return {
     title: titleText,
-    description: descriptionText,
+    description: searchDescription(artifact.teaser, artifact.description) || descriptionText,
     alternates: buildAlternates(path, locale),
     openGraph: {
       title: `${titleText} | Fjorr`,

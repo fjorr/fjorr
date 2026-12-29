@@ -58,7 +58,7 @@ export default function HouseLegalSheet({
                 <span className="font-[family-name:var(--font-circular-black)] text-[22px] font-[900] leading-none tracking-[-0.03em] text-[#0B0B0C] sm:text-[28px] md:text-[32px]">
                   {t(item.labelKey)}
                 </span>
-                <span className="font-sans text-[13px] font-medium leading-snug text-black/45 sm:text-[15px] md:text-[16px]">
+                <span className="font-sans text-[13px] font-medium leading-snug text-black/55 sm:text-[15px] md:text-[16px]">
                   {t(item.descKey)}
                 </span>
               </Link>

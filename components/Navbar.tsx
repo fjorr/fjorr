@@ -182,7 +182,7 @@ function Navbar({
       onClick={openSearch}
       aria-keyshortcuts="Meta+K"
       aria-current={onSearchPage ? 'page' : undefined}
-      aria-label={showBackToIndex ? t('backToIndexAria') : t('openCommand')}
+      aria-label={showBackToIndex ? t('backToIndexAria') : undefined}
       className={`inline-flex h-8 items-center gap-1.5 bg-transparent p-0 font-sans text-[12px] font-medium transition-colors ${iconColor} ${controlHover}`}
     >
       {showBackToIndex ? (
@@ -191,7 +191,7 @@ function Navbar({
         <Icon name="search" className="h-3.5 w-3.5" aria-hidden />
       )}
       <span>{t('search')}</span>
-      <span className="opacity-70 [@media(pointer:coarse)]:hidden">⌘K</span>
+      <span aria-hidden className="opacity-70 [@media(pointer:coarse)]:hidden">⌘K</span>
     </button>
   );
 

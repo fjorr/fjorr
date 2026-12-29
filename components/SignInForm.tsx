@@ -184,7 +184,7 @@ export default function SignInForm({
             ),
           })}
         </p>
-        <p className="m-0 mt-6 max-w-[26rem] font-sans text-[15px] font-medium leading-relaxed text-black/45">
+        <p className="m-0 mt-6 max-w-[26rem] font-sans text-[15px] font-medium leading-relaxed text-black/55">
           {t.rich('checkEmailHint', {
             again: (chunks) => (
               <button
@@ -199,7 +199,7 @@ export default function SignInForm({
           })}
         </p>
         {error ? (
-          <p className="m-0 mt-3 font-sans text-[14px] font-medium text-black/45">
+          <p className="m-0 mt-3 font-sans text-[14px] font-medium text-black/55">
             {error}
           </p>
         ) : null}
@@ -212,7 +212,7 @@ export default function SignInForm({
             setError(null);
             setErrorOn(null);
           }}
-          className="mt-4 border-0 bg-transparent p-0 font-sans text-[15px] font-medium text-black/45 transition-colors hover:text-[#0B0B0C]"
+          className="mt-4 border-0 bg-transparent p-0 font-sans text-[15px] font-medium text-black/55 transition-colors hover:text-[#0B0B0C]"
         >
           {t('useDifferentEmail')}
         </button>
@@ -361,14 +361,14 @@ export default function SignInForm({
 
       {fieldOpen ? (
         <SheetEnter className="w-full">
-          <p className="m-0 mt-4 max-w-[22rem] text-pretty font-sans text-[13px] font-medium leading-relaxed text-black/40">
+          <p className="m-0 mt-4 max-w-[22rem] text-pretty font-sans text-[13px] font-medium leading-relaxed text-black/55">
             {t('enterClipCaption')}
           </p>
         </SheetEnter>
       ) : null}
 
       <SheetEnter delay={140}>
-        <p className={`m-0 font-sans text-[15px] font-medium text-black/45 ${fieldOpen ? 'mt-6' : 'mt-8'}`}>
+        <p className={`m-0 font-sans text-[15px] font-medium text-black/55 ${fieldOpen ? 'mt-6' : 'mt-8'}`}>
           {t('createViaBureaux')}{' '}
           <Link
             href="/membership"

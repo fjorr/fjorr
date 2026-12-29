@@ -22,7 +22,7 @@ export default function HousePosterDots({
 
   return (
     <div
-      className={`pointer-events-auto flex max-w-[min(48vw,16rem)] items-center justify-center gap-1.5 overflow-x-auto md:justify-end ${className}`}
+      className={`pointer-events-auto flex max-w-[88vw] items-center justify-center md:justify-end ${className}`}
       role="tablist"
       aria-label={t('browseHeadline')}
     >
@@ -39,12 +39,15 @@ export default function HousePosterDots({
               e.stopPropagation();
               onSelect(i);
             }}
-            className={`h-1.5 rounded-full transition-all duration-300 ${
-              active
-                ? 'w-4 bg-white'
-                : 'w-1.5 bg-white/35 hover:bg-white/60'
-            }`}
-          />
+            // The dot stays small; the button around it is big enough for a thumb.
+            className="group flex h-6 shrink-0 items-center justify-center px-[3px] [@media(pointer:coarse)]:min-w-6"
+          >
+            <span
+              className={`block h-1.5 rounded-full transition-all duration-300 ${
+                active ? 'w-4 bg-white' : 'w-1.5 bg-white/35 group-hover:bg-white/60'
+              }`}
+            />
+          </button>
         );
       })}
     </div>

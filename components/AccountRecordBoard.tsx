@@ -46,7 +46,7 @@ function RecordPill({ record }: { record: AccountRecord }) {
             {record.title}
           </span>
           {record.meta ? (
-            <span className="shrink-0 font-sans text-[13px] font-medium text-black/40 sm:text-[14px]">
+            <span className="shrink-0 font-sans text-[13px] font-medium text-black/55 sm:text-[14px]">
               {record.meta}
             </span>
           ) : null}
@@ -116,7 +116,7 @@ export default function AccountRecordBoard({
       <h1 className="m-0 select-none font-[family-name:var(--font-circular-black)] text-3xl font-[900] leading-[1.05] tracking-[-0.03em] text-[#0B0B0C] sm:text-4xl">
         {title}
       </h1>
-      <p className="m-0 max-w-[28rem] font-sans text-[16px] font-medium leading-relaxed text-black/45">
+      <p className="m-0 max-w-[28rem] font-sans text-[16px] font-medium leading-relaxed text-black/55">
         {lead}
       </p>
       {actionHref && actionLabel ? (
@@ -135,7 +135,7 @@ export default function AccountRecordBoard({
       <div className="flex w-full flex-col items-center gap-10">
         {pageHeader}
         <div className="flex flex-col items-center gap-6 py-6 text-center">
-          <p className="m-0 max-w-[28ch] font-sans text-[16px] font-medium leading-relaxed text-black/45">
+          <p className="m-0 max-w-[28ch] font-sans text-[16px] font-medium leading-relaxed text-black/55">
             {empty}
           </p>
           {actionHref && actionLabel ? null : (

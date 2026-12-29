@@ -41,7 +41,7 @@ function InfoPill({
 }) {
   return (
     <div className="flex h-12 w-full items-center justify-between gap-3 rounded-full bg-[#F5F5F7] pl-8 pr-8">
-      <span className="shrink-0 font-sans text-[16px] font-medium text-black/35">
+      <span className="shrink-0 font-sans text-[16px] font-medium text-black/60">
         {label}
       </span>
       <span

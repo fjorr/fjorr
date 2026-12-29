@@ -171,3 +171,49 @@ export const getHouseCarouselFilms = unstable_cache(
   ['house-carousel-i18n-v3'],
   { revalidate: HOME_FILM_REVALIDATE_SECONDS, tags: ['film', 'home'] }
 );
+
+/** Every film for the search page, so it arrives with them: released first, then A to Z. */
+export const getSearchFilms = unstable_cache(
+  async (locale: AppLocale = defaultLocale) => {
+    const supabase = createPublicClient();
+    const { data, error } = await supabase.from('film').select(HOUSE_FILM_SELECT);
+    if (error) {
+      console.error('Search films failed:', error.message);
+      return [];
+    }
+    const films = await localizeFilmsWithThemes(
+      supabase,
+      (data || []).map(mapHouseFilmRow).filter(Boolean),
+      locale
+    );
+    const now = Date.now();
+    return films
+      .map((film) => ({
+        id: String(film.id),
+        slug: String(film.slug),
+        name: String(film.name ?? ''),
+        teaser: film.teaser ?? null,
+        runtime: film.runtime ?? null,
+        release_date: film.release_date ?? null,
+        comingSoon: Boolean(film.release_date) && new Date(film.release_date).getTime() > now,
+        theme: text(film.theme),
+        rating: text(film.rating),
+        story_date: film.story_date ?? null,
+        blok_tall: film.blok_tall ?? null,
+        hero_clsx: film.hero_clsx ?? null,
+        hero_tall: film.hero_tall ?? null,
+        hero_wide: film.hero_wide ?? null,
+        mux_playback_id: film.mux_playback_id ?? null,
+      }))
+      .sort(
+        (a, b) => Number(a.comingSoon) - Number(b.comingSoon) || a.name.localeCompare(b.name)
+      );
+  },
+  ['search-films-v1'],
+  { revalidate: HOME_FILM_REVALIDATE_SECONDS, tags: ['film', 'home'] }
+);
+
+function text(value: unknown): string | null {
+  const one = (Array.isArray(value) ? value[0] : value) as string | { name?: string } | null;
+  return typeof one === 'string' ? one : one?.name ?? null;
+}

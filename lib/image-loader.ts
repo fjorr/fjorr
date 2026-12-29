@@ -2,9 +2,10 @@
  * media.fjorr.com via Cloudflare.
  * Vercel’s optimizer is blocked by the CDN, so we use a custom loader.
  *
- * Set NEXT_PUBLIC_CF_IMAGE_RESIZE=true once Cloudflare Image Resizing is
- * enabled on media.fjorr.com — then `/cdn-cgi/image/...` width variants apply.
- * Otherwise pass through (Cloudflare already serves AVIF).
+ * Resizing is off on purpose. Measured 2026-12-28: the files are already so
+ * well compressed that Cloudflare's phone-size copies came out bigger.
+ * NEXT_PUBLIC_CF_IMAGE_RESIZE=true (with transformations enabled in Cloudflare)
+ * would turn it on.
  */
 
 function cloudflareImageUrl(src: string, width: number, quality?: number) {

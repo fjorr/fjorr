@@ -914,7 +914,7 @@ export default function CommandLine({
                 aria-selected={selected}
                 onClick={() => setPickedKind(value)}
                 className={`relative border-0 bg-transparent px-0 pb-2 pt-1 font-sans text-[15px] font-semibold tracking-tight transition-colors md:text-[16px] ${
-                  selected ? 'text-[#0B0B0C]' : 'text-black/40 hover:text-black/70'
+                  selected ? 'text-[#0B0B0C]' : 'text-black/55 hover:text-black/70'
                 }`}
               >
                 {label}

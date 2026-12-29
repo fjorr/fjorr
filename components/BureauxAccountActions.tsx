@@ -55,7 +55,7 @@ function FieldPill({
   if (!editing) {
     return (
       <button type="button" onClick={onStart} className={PILL}>
-        <span className="shrink-0 font-sans text-[16px] font-medium text-black/35">
+        <span className="shrink-0 font-sans text-[16px] font-medium text-black/60">
           {label}
         </span>
         <span className="min-w-0 flex-1 truncate px-3 font-sans text-[16px] font-medium text-[#0B0B0C]">
@@ -208,7 +208,7 @@ export default function BureauxAccountActions({
         onSubmit={saveEmail}
       />
       {editing === 'email' && !error ? (
-        <p className="m-0 px-8 text-left font-sans text-[13px] font-medium leading-snug text-black/45">
+        <p className="m-0 px-8 text-left font-sans text-[13px] font-medium leading-snug text-black/60">
           {t('updateEmailHint')}
         </p>
       ) : null}
@@ -218,7 +218,7 @@ export default function BureauxAccountActions({
         </p>
       ) : null}
       {emailSentTo && editing !== 'email' ? (
-        <p className="m-0 px-8 text-left font-sans text-[13px] font-medium leading-snug text-black/45">
+        <p className="m-0 px-8 text-left font-sans text-[13px] font-medium leading-snug text-black/60">
           {t('updateEmailSent', { email: emailSentTo })}
         </p>
       ) : null}

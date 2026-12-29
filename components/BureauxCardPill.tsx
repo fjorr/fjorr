@@ -31,7 +31,7 @@ export default function BureauxCardPill({
   return (
     <div className="flex w-full flex-col gap-3">
       <div className={PILL}>
-        <span className="shrink-0 font-sans text-[16px] font-medium text-black/35">
+        <span className="shrink-0 font-sans text-[16px] font-medium text-black/60">
           {label}
         </span>
         <span className="min-w-0 flex-1 truncate px-3 font-sans text-[16px] font-medium tabular-nums text-[#0B0B0C]">

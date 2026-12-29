@@ -36,7 +36,7 @@ export default function LanguagePanel({
             <span className="font-sans text-[15px] font-semibold tracking-tight text-[#0B0B0C]">
               {localeLabels[locale]}
             </span>
-            <span className="font-sans text-[13px] font-medium tracking-[0.08em] text-black/35">
+            <span className="font-sans text-[13px] font-medium tracking-[0.08em] text-black/55">
               {localeCode(locale)}
             </span>
           </p>
@@ -47,7 +47,7 @@ export default function LanguagePanel({
                 <button
                   type="button"
                   onClick={() => onConfirm(code)}
-                  className="bg-transparent px-2 py-1 font-sans text-[15px] font-medium leading-none tracking-tight text-black/45 transition-colors hover:text-[#0B0B0C] md:px-0 md:py-0 md:leading-normal"
+                  className="bg-transparent px-2 py-1 font-sans text-[15px] font-medium leading-none tracking-tight text-black/55 transition-colors hover:text-[#0B0B0C] md:px-0 md:py-0 md:leading-normal"
                 >
                   {localeLabels[code]}
                 </button>
