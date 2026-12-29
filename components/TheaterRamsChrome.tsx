@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { useTranslations } from 'next-intl';
 
 type IdentityProps = {
   isLight?: boolean;
@@ -127,6 +128,7 @@ export function TheaterRamsScrubber({
   onScrubChange,
   onScrubEnd,
 }: ScrubberProps) {
+  const t = useTranslations('Theater');
   const hatch = '#F5F5F7';
   const stacked = Boolean(stackBelow);
   const clockClass =
@@ -223,7 +225,7 @@ export function TheaterRamsScrubber({
         onChange={onScrubChange}
         onMouseUp={onScrubEnd}
         onTouchEnd={onScrubEnd}
-        aria-label="Seek"
+        aria-label={t('seek')}
         className="fjorr-rams-scrub absolute inset-0 z-30 m-0 h-full w-full cursor-pointer touch-none appearance-none bg-transparent outline-none focus:outline-none focus:ring-0"
         style={{
           WebkitAppearance: 'none',
@@ -307,6 +309,7 @@ export function TheaterControlChip({
   plusMode = false,
   onKeepAwake,
 }: ControlChipProps) {
+  const t = useTranslations('Theater');
   const [seekOpen, setSeekOpen] = useState(false);
   const [pillWidth, setPillWidth] = useState<number | null>(null);
   const collapseTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -437,7 +440,7 @@ export function TheaterControlChip({
             <button
               type="button"
               onClick={openSeek}
-              aria-label="Show scrubber"
+              aria-label={t('seek')}
               className="mx-0.5 inline-flex h-8 min-w-[4.75rem] items-center justify-center gap-1 rounded-full px-2.5 font-sans text-[12px] font-medium tabular-nums leading-none tracking-normal text-[#F5F5F7]/90 transition-colors hover:bg-white/10 hover:text-[#F5F5F7] sm:h-9 sm:min-w-[5.25rem] sm:text-[13px]"
             >
               <span ref={elapsedRef} />

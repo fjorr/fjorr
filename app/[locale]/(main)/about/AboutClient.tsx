@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
+import { useTranslations } from 'next-intl';
 import { ArrowDown, ArrowLeft, ArrowRight } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import HouseScrollFooter from '@/components/HouseScrollFooter';
@@ -358,6 +359,8 @@ function MakeEmFeelPoster({
  * Dispatches `fjorr:about-hero` so MainChrome can flip nav at the seam.
  */
 export default function AboutClient({ copy }: { copy: AboutCopy }) {
+  const tNav = useTranslations('Nav');
+  const tFilm = useTranslations('Film');
   const {
     manifestoBeats,
     scrollLabel,
@@ -460,7 +463,7 @@ export default function AboutClient({ copy }: { copy: AboutCopy }) {
           !asParagraph && canNext ? 'cursor-pointer' : ''
         }`}
         aria-roledescription={asParagraph ? undefined : 'carousel'}
-        aria-label="About Fjorr"
+        aria-label={tNav('about')}
         onClick={onStageClick}
         {...swipe}
       >
@@ -514,7 +517,7 @@ export default function AboutClient({ copy }: { copy: AboutCopy }) {
                   type="button"
                   onClick={() => go(-1)}
                   disabled={!canPrev}
-                  aria-label="Previous"
+                  aria-label={tFilm('keysPrevious')}
                   className="flex h-9 w-9 items-center justify-center border-0 bg-transparent p-0 text-white transition-opacity hover:enabled:opacity-80 disabled:cursor-default disabled:opacity-35"
                 >
                   <Icon
@@ -535,7 +538,7 @@ export default function AboutClient({ copy }: { copy: AboutCopy }) {
                   type="button"
                   onClick={() => go(1)}
                   disabled={!canNext}
-                  aria-label="Next"
+                  aria-label={tFilm('keysNext')}
                   className="flex h-9 w-9 items-center justify-center border-0 bg-transparent p-0 text-white transition-opacity hover:enabled:opacity-80 disabled:cursor-default disabled:opacity-35"
                 >
                   <Icon

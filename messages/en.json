@@ -55,7 +55,8 @@
     "bureauxJoinDesc": "Membership",
     "languagesChange": "Change",
     "languagesPrevious": "Previous languages",
-    "languagesNext": "Next languages"
+    "languagesNext": "Next languages",
+    "homeAria": "Fjorr home"
   },
   "DisplayMode": {
     "cinematic": "Cine",
@@ -231,7 +232,14 @@
     "earlyRelease": "Early release",
     "earlyJoin": "Watch now as a paid member",
     "earlyWatch": "Watch now",
-    "watchedOn": "Watched {date}"
+    "watchedOn": "Watched {date}",
+    "moreFilmsShort": "More films",
+    "themeLabel": "Theme",
+    "overviewLabel": "Overview",
+    "directorNoteLabel": "Director’s note",
+    "searchLabel": "Describe a mood, director, or cinematic intent",
+    "searchPlaceholder": "A title, director, or a short phrase",
+    "searchClear": "Clear search"
   },
   "Theater": {
     "watchOnFjorr": "Watch on Fjorr",
@@ -258,7 +266,8 @@
     "onward": "Onward",
     "rewatch": "Rewatch",
     "linkCopied": "Link copied to clipboard",
-    "artifacts": "Artifacts"
+    "artifacts": "Artifacts",
+    "seek": "Seek"
   },
   "Artifact": {
     "label": "Film Artifact",
@@ -484,7 +493,8 @@
     "noAccount": "No email found.",
     "clearEmail": "Clear",
     "foundingMember": "Founding member",
-    "filmLogsLead": "Every film you’ve watched, and when."
+    "filmLogsLead": "Every film you’ve watched, and when.",
+    "deleteAccountError": "Couldn’t delete your account. Try again, or write hello@fjorr.com."
   },
   "Auth": {
     "errorTitle": "Sign-in didn’t work",
@@ -600,7 +610,10 @@
     "description": "The story of why short films never found a home.",
     "lead": "The story of why short films never found a home.",
     "back": "About",
-    "exploreFjorr": "Explore Fjorr"
+    "exploreFjorr": "Explore Fjorr",
+    "casesLabel": "Broken models through cinema history",
+    "previousCase": "Previous case",
+    "nextCase": "Next case"
   },
   "AboutMark": {
     "title": "The mark",

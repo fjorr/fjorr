@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
+import { useTranslations } from 'next-intl';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import HouseScrollFooter from '@/components/HouseScrollFooter';
@@ -62,6 +63,7 @@ function renderInline(text: string) {
  * first and last settle centered ("in the middle").
  */
 function EssayCaseRail({ items }: { items: TimelineItem[] }) {
+  const t = useTranslations('EssayFailure');
   const measureRef = useRef<HTMLDivElement>(null);
   const scrollerRef = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(0);
@@ -124,7 +126,7 @@ function EssayCaseRail({ items }: { items: TimelineItem[] }) {
           paddingLeft: sidePad,
           paddingRight: sidePad,
         }}
-        aria-label="Broken models through cinema history"
+        aria-label={t('casesLabel')}
       >
         {items.map((item) => (
           <article
@@ -154,12 +156,12 @@ function EssayCaseRail({ items }: { items: TimelineItem[] }) {
           type="button"
           onClick={() => goTo(index - 1)}
           disabled={index <= 0}
-          aria-label="Previous case"
+          aria-label={t('previousCase')}
           className="inline-flex size-9 shrink-0 items-center justify-center rounded-full border border-black/10 text-[#0B0B0C] transition-opacity enabled:hover:bg-black/[0.04] disabled:opacity-25"
         >
           <ArrowLeft className="size-[15px]" strokeWidth={2.25} aria-hidden />
         </button>
-        <div className="flex items-center gap-1.5" role="tablist" aria-label="Cases">
+        <div className="flex items-center gap-1.5" role="tablist" aria-label={t('casesLabel')}>
           {items.map((item, i) => (
             <button
               key={item.year + item.title}
@@ -178,7 +180,7 @@ function EssayCaseRail({ items }: { items: TimelineItem[] }) {
           type="button"
           onClick={() => goTo(index + 1)}
           disabled={index >= items.length - 1}
-          aria-label="Next case"
+          aria-label={t('nextCase')}
           className="inline-flex size-9 shrink-0 items-center justify-center rounded-full border border-black/10 text-[#0B0B0C] transition-opacity enabled:hover:bg-black/[0.04] disabled:opacity-25"
         >
           <ArrowRight className="size-[15px]" strokeWidth={2.25} aria-hidden />

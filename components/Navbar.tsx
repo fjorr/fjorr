@@ -202,7 +202,7 @@ function Navbar({
         if (pathname === '/') close();
       }}
       className={`flex shrink-0 items-center ${textColor}`}
-      aria-label="Fjorr home"
+      aria-label={t('homeAria')}
     >
       <FjorrWordmark className="h-[20px] w-[33px]" />
     </Link>

@@ -36,7 +36,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('Meta');
   const title = t('bureauxTitle');
   const description = t('bureauxDescription');
-  const { openGraphImages, twitterImages } = marketingShareImages(title);
+  const { openGraphImages, twitterImages } = marketingShareImages(title, 'membership');
   return {
     title,
     description,

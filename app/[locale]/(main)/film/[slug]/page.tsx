@@ -1,4 +1,5 @@
 import { notFound } from 'next/navigation';
+import { getTranslations } from 'next-intl/server';
 import FilmStage, { type FilmStageRailItem } from '@/components/house/FilmStage';
 import FilmSeoCopy from '@/components/house/FilmSeoCopy';
 import type { Metadata } from 'next';
@@ -104,9 +105,10 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const { slug: urlSlug } = await params;
   const locale = await pageLocale(params);
   const film = await getFilmMetadata(urlSlug, locale);
-  if (!film) return { title: 'Film Not Found' };
+  const t = await getTranslations({ locale, namespace: 'Film' });
+  if (!film) return { title: t('notFound') };
   const titleText = film.name;
-  const descriptionText = film.teaser || 'Watch this short film on Fjorr.';
+  const descriptionText = film.teaser || t('watchOnFjorrMeta');
   const path = `/film/${film.slug}`;
   const canonical = absoluteLocalizedUrl(locale, path);
   const ogImageUrl = await resolveSocialOgImage(film.blok_ogrf);
@@ -125,7 +127,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
           url: ogImageUrl,
           width: 1200,
           height: 630,
-          alt: `Short film poster for ${film.name}`,
+          alt: `${film.name} | Fjorr`,
         },
       ],
     },
@@ -215,6 +217,7 @@ export default async function FilmDetailPage({ params }: PageProps) {
       ) : null}
 
       <FilmSeoCopy
+        locale={locale}
         name={filmData.name || 'Untitled'}
         teaser={filmData.teaser || null}
         description={filmData.description || null}
@@ -222,7 +225,11 @@ export default async function FilmDetailPage({ params }: PageProps) {
         directorName={directorName}
       />
 
-      <FilmTranscriptSeo filmId={String(filmData.id)} name={filmData.name || 'Untitled'} />
+      <FilmTranscriptSeo
+        filmId={String(filmData.id)}
+        name={filmData.name || 'Untitled'}
+        locale={locale}
+      />
 
       <FilmStage
         id={String(filmData.id)}
@@ -235,7 +242,15 @@ export default async function FilmDetailPage({ params }: PageProps) {
 }
 
 /** Search-engine transcript. */
-async function FilmTranscriptSeo({ filmId, name }: { filmId: string; name: string }) {
+async function FilmTranscriptSeo({
+  filmId,
+  name,
+  locale,
+}: {
+  filmId: string;
+  name: string;
+  locale: string;
+}) {
   const transcripts = await getFilmTranscripts(filmId);
   const preferred =
     (transcripts || []).find((row: { language_code?: string | null }) =>
@@ -245,9 +260,10 @@ async function FilmTranscriptSeo({ filmId, name }: { filmId: string; name: strin
     ? vttToPlainText(String(preferred.content))
     : '';
   if (!transcriptText.trim()) return null;
+  const t = await getTranslations({ locale, namespace: 'Film' });
   return (
-    <section className="sr-only" aria-label={`${name} transcript`}>
-      <h2>Transcript</h2>
+    <section className="sr-only" aria-label={`${name} — ${t('transcript')}`}>
+      <h2>{t('transcript')}</h2>
       <pre>{transcriptText}</pre>
     </section>
   );

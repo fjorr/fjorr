@@ -1,6 +1,7 @@
 'use client';
 
 import { Suspense } from 'react';
+import { useTranslations } from 'next-intl';
 import CommandLine from '@/components/house/CommandLine';
 import { useRouter } from '@/i18n/navigation';
 
@@ -24,8 +25,9 @@ function HomeBrowseInner() {
 
 /** Browse under the home hero. */
 export default function HomeBrowse() {
+  const t = useTranslations('Nav');
   return (
-    <section className="pb-20 pt-6 md:pb-32 md:pt-10" aria-label="Browse">
+    <section className="pb-20 pt-6 md:pb-32 md:pt-10" aria-label={t('search')}>
       <Suspense fallback={null}>
         <HomeBrowseInner />
       </Suspense>

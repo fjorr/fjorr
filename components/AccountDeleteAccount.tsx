@@ -19,14 +19,14 @@ export default function AccountDeleteAccount() {
     try {
       const result = await deleteOwnAccount();
       if (!result.ok) {
-        setDeleteError(result.error);
+        setDeleteError(t('deleteAccountError'));
         setDeleting(false);
         return;
       }
       router.push('/');
       router.refresh();
-    } catch (err: unknown) {
-      setDeleteError(err instanceof Error ? err.message : t('errorGeneric'));
+    } catch {
+      setDeleteError(t('deleteAccountError'));
       setDeleting(false);
     }
   };

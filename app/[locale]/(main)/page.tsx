@@ -4,7 +4,8 @@ import HomeFilmCrawlLinks from '@/components/HomeFilmCrawlLinks';
 import { getHouseCarouselFilms } from '@/lib/content/home';
 import { defaultLocale } from '@/i18n/config';
 import { SITE_ORIGIN, absoluteUrl } from '@/lib/site';
-import { buildAlternates } from '@/lib/seo/alternates';
+import { buildAlternates, absoluteLocalizedUrl } from '@/lib/seo/alternates';
+import { marketingShareImages } from '@/lib/seo/og';
 import { pageLocale, type LocaleParams } from '@/i18n/page-locale';
 import { getTranslations } from 'next-intl/server';
 
@@ -14,10 +15,27 @@ export const revalidate = 60;
 export async function generateMetadata({ params }: LocaleParams): Promise<Metadata> {
   const locale = await pageLocale(params);
   const t = await getTranslations({ locale });
+  const title = homeTitle(t('Home.srTitle'));
+  const description = t('Footer.blurb');
+  const { openGraphImages, twitterImages } = marketingShareImages('Fjorr', 'home');
   return {
-    title: { absolute: homeTitle(t('Home.srTitle')) },
-    description: t('Footer.blurb'),
+    title: { absolute: title },
+    description,
     alternates: buildAlternates('/', locale),
+    openGraph: {
+      title,
+      description,
+      url: absoluteLocalizedUrl(locale, '/'),
+      siteName: 'Fjorr',
+      type: 'website',
+      images: openGraphImages,
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      description,
+      images: twitterImages,
+    },
   };
 }
 
@@ -130,7 +148,7 @@ export default async function Home({ params }: LocaleParams) {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(siteJsonLd) }}
       />
       <h1 className="sr-only">{homeTitle(t('srTitle'))}</h1>
-      <HomeFilmCrawlLinks films={crawlFilms} />
+      <HomeFilmCrawlLinks films={crawlFilms} locale={locale} />
       <HouseHome films={films} browse />
     </>
   );

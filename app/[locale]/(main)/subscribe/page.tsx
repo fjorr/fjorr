@@ -13,7 +13,7 @@ export async function generateMetadata({ params }: LocaleParams): Promise<Metada
   const t = await getTranslations('Meta');
   const title = t('subscribeTitle');
   const description = t('subscribeDescription');
-  const { openGraphImages, twitterImages } = marketingShareImages(title);
+  const { openGraphImages, twitterImages } = marketingShareImages(title, 'subscribe');
   return {
     title,
     description,

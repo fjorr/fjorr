@@ -152,7 +152,7 @@ export default function BureauxAccountActions({
       const result = await saveOwnDisplayName({ displayName: next });
       setPending(false);
       if (!result.ok) {
-        setError(result.error || t('errorGeneric'));
+        setError(t('errorGeneric'));
         return;
       }
       setEditing(null);

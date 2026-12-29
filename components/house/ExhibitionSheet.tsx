@@ -7,6 +7,7 @@ import { parseLocale } from '@/i18n/config';
 import { parseVttCues, type VttCue } from '@/lib/vtt';
 import { storySettingDisplay } from '@/lib/story-year';
 import RatingBadge from '@/components/house/RatingBadge';
+import { languageName } from '@/lib/language-name';
 import FilmCopy from '@/components/house/FilmCopy';
 import {
   FILM_FRAME_CLASS,
@@ -91,6 +92,7 @@ const ARTIFACT_CARD_CLASS =
  * scrolled to its middle so posters run off both edges (like More films).
  */
 export function FilmArtifactRail({ film }: { film: ExhibitionFilm }) {
+  const t = useTranslations('Film');
   const scrollerRef = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {
@@ -105,7 +107,7 @@ export function FilmArtifactRail({ film }: { film: ExhibitionFilm }) {
       <h2
         className={`${FILM_FRAME_CLASS} mb-4 text-center font-[family-name:var(--font-circular-black)] text-[1.25rem] font-[900] leading-normal tracking-[-0.03em]`}
       >
-        Artifacts
+        {t('browseFilterArtifact')}
       </h2>
       <div
         ref={scrollerRef}
@@ -362,12 +364,12 @@ export default function ExhibitionSheet({
   ];
   const year = releaseYear(film.releaseDate);
   const specRows: Array<{ label: string; value: string }> = [];
-  if (audio.length) specRows.push({ label: t('audioLabel'), value: audio.join(' · ') });
+  if (audio.length) specRows.push({ label: t('audioLabel'), value: audio.map((name) => languageName(name, locale)).join(' · ') });
   if (subtitles.length)
-    specRows.push({ label: t('subtitlesLabel'), value: subtitles.join(' · ') });
+    specRows.push({ label: t('subtitlesLabel'), value: subtitles.map((name) => languageName(name, locale)).join(' · ') });
   if (duration) specRows.push({ label: t('runtimeLabel'), value: duration });
   if (year) specRows.push({ label: t('releasedLabel'), value: year });
-  if (film.theme) specRows.push({ label: 'Theme', value: film.theme });
+  if (film.theme) specRows.push({ label: t('themeLabel'), value: film.theme });
 
   const dossierAnchor = film.artifacts.length > 0 ? undefined : 'film-info';
   const hasCredits = creditCards.length > 0;
@@ -404,7 +406,7 @@ export default function ExhibitionSheet({
 
         {hasOverview ? (
           <section className={`max-w-[34rem] ${hasCredits ? sectionGap : ''}`}>
-            <h2 className={`mb-4 ${type.section}`}>Overview</h2>
+            <h2 className={`mb-4 ${type.section}`}>{t('overviewLabel')}</h2>
             <FilmCopy text={overview} className={type.body} />
             {metaNodes.length > 0 ? (
               <div className="mt-3 flex flex-wrap items-center justify-start gap-x-2 gap-y-1.5">

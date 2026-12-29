@@ -168,9 +168,9 @@ function FilmEndRail({
   };
 
   return (
-    <section className="w-full pb-6 pt-10 md:pt-12" aria-label="More films">
+    <section className="w-full pb-6 pt-10 md:pt-12" aria-label={t('moreFilmsShort')}>
       <h2 className={`${FILM_FRAME_CLASS} mb-4 text-center font-[family-name:var(--font-circular-black)] text-[1.25rem] font-[900] leading-normal tracking-[-0.03em] text-[#0B0B0C]`}>
-        More films
+        {t('moreFilmsShort')}
       </h2>
       <div className="relative">
         <div

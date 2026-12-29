@@ -889,7 +889,7 @@ export default function CommandLine({
   return (
     <div
       className="relative flex w-full flex-1 flex-col bg-white px-5 text-[#0B0B0C] md:px-10"
-      aria-label="Search"
+      aria-label={tFilm('keysSearch')}
     >
       {/* Stays in flow: collapsing it on scroll shortened the page and made the grid jump / jitter. */}
       <div className="mx-auto w-full max-w-[44rem] shrink-0 px-0 pt-2">
@@ -936,7 +936,7 @@ export default function CommandLine({
           }}
         >
           <label className="sr-only" htmlFor="fjorr-command">
-            Describe a mood, director, or cinematic intent
+            {tFilm('searchLabel')}
           </label>
           <div className="flex w-full items-center gap-3 rounded-[10px] bg-black/[0.05] px-4 py-3 md:py-4">
             <span className="inline-flex shrink-0 text-black/40" aria-hidden>
@@ -978,7 +978,7 @@ export default function CommandLine({
                   meta.setAttribute('content', prev);
                 }, 120);
               }}
-              placeholder="A title, director, or a short phrase"
+              placeholder={tFilm('searchPlaceholder')}
               // ≥16px is the threshold that stops iOS from auto-zooming inputs.
               className="h-[1.4em] w-full min-w-0 bg-transparent font-sans text-base font-semibold leading-none tracking-tight text-[#0B0B0C] outline-none placeholder:text-black/35 md:text-[17px]"
             />
@@ -990,7 +990,7 @@ export default function CommandLine({
                   setActive(0);
                   inputRef.current?.focus();
                 }}
-                aria-label="Clear search"
+                aria-label={tFilm('searchClear')}
                 className="-my-0.5 inline-flex size-7 shrink-0 items-center justify-center border-0 bg-transparent p-0 text-black/35 transition-colors hover:text-[#0B0B0C]"
               >
                 <X className="size-[18px]" strokeWidth={2} aria-hidden />
