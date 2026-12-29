@@ -1,6 +1,6 @@
 Confirm your new email.
 
-You asked to change your Fjorr email from {{ .Email }} to {{ .NewEmail }}. Your membership, number and film log stay the same.
+You asked to change your Fjorr email from {{ .Email }} to {{ .NewEmail }}. We sent this to both addresses, and it changes once you’ve confirmed in each. Your membership, number and film log stay the same.
 
 Confirm: {{ .RedirectTo }}&amp;token_hash={{ .TokenHash }}&amp;type=email_change
 

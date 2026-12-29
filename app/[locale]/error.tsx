@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import Navbar from '@/components/Navbar';
 import HouseScrollFooter from '@/components/HouseScrollFooter';
 import { Link } from '@/i18n/navigation';
+import { reportCrash } from '@/lib/report-crash';
 
 /** A page crashed. Same look as "LOST?". */
 export default function PageCrash({
@@ -20,6 +21,7 @@ export default function PageCrash({
 
   useEffect(() => {
     console.error('[fjorr] page crashed:', error);
+    reportCrash(error);
   }, [error]);
 
   const action =

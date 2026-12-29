@@ -49,12 +49,12 @@ export const EMAILS = [
     when: 'A member changes their email address. In Supabase: Change Email Address',
     kind: 'auth',
     subject: 'Confirm your new email',
-    preview: 'One click and it’s changed.',
+    preview: 'Confirm in both inboxes and it’s changed.',
     footer: ['You’re getting this because someone asked to change the email on an account at ', '.'],
     sample: { RedirectTo: `${SITE}?next=/`, TokenHash: 'x', Email: 'old@example.com', NewEmail: 'new@example.com' },
     body: [
       { h1: 'Confirm your new email.' },
-      { p: 'You asked to change your Fjorr email from **{{ .Email }}** to **{{ .NewEmail }}**. Your membership, number and film log stay the same.' },
+      { p: 'You asked to change your Fjorr email from **{{ .Email }}** to **{{ .NewEmail }}**. We sent this to both addresses, and it changes once you’ve confirmed in each. Your membership, number and film log stay the same.' },
       // The site asks for this one with ?next= already on the address.
       { button: 'Confirm', url: '{{ .RedirectTo }}&amp;token_hash={{ .TokenHash }}&amp;type=email_change' },
       { small: 'If you didn’t ask for this, don’t click. Reply and tell us.' },

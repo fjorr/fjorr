@@ -3,6 +3,7 @@
 import { useEffect } from 'react';
 import './globals.css';
 import { fontVariables } from '@/lib/fonts';
+import { reportCrash } from '@/lib/report-crash';
 
 /** The whole site shell crashed, so this page leans on nothing else, translations included. */
 export default function SiteCrash({
@@ -13,6 +14,7 @@ export default function SiteCrash({
 }) {
   useEffect(() => {
     console.error('[fjorr] site crashed:', error);
+    reportCrash(error);
   }, [error]);
 
   const action =

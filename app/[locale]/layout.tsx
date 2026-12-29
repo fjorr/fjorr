@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { ColorSchemeProvider } from '@/components/ColorSchemeProvider';
 import { AuthPresenceProvider } from '@/components/AuthPresenceProvider';
 import { HouseOverlayProvider } from '@/components/HouseOverlayProvider';
+import VisitorAnalytics from '@/components/VisitorAnalytics';
 import { fontVariables, preloadFonts } from '@/lib/fonts';
 import { routing } from '@/i18n/routing';
 import type { Viewport } from 'next';
@@ -65,6 +66,7 @@ export default async function LocaleLayout({
             </AuthPresenceProvider>
           </ColorSchemeProvider>
         </NextIntlClientProvider>
+        {process.env.VERCEL ? <VisitorAnalytics /> : null}
       </body>
     </html>
   );
