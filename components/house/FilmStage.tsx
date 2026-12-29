@@ -20,6 +20,7 @@ import { useSwipeNav } from '@/lib/use-swipe-nav';
 import HousePosterDots from '@/components/house/HousePosterDots';
 import HouseHeroPreview from '@/components/house/HouseHeroPreview';
 import { useAfterLoad } from '@/lib/use-after-load';
+import { heroPosters, isNearSlide } from '@/lib/hero-frame';
 import HouseHeroCopy from '@/components/house/HouseHeroCopy';
 import { useHeroCopyFade } from '@/components/house/useHeroCopyFade';
 import ExhibitionSheet, {
@@ -42,8 +43,6 @@ import {
   FILM_FRAME_CLASS,
   HOUSE_STAGE_SIDE_CLASS,
   HOUSE_STAGE_VERTICAL_CLASS,
-  filmPosterWidthPx,
-  houseStageVerticalPx,
 } from '@/components/house/house-stage-margins';
 import { useHouseStageBleed } from '@/components/house/use-house-stage-bleed';
 import { storySettingDisplay } from '@/lib/story-year';
@@ -88,8 +87,6 @@ export type FilmStageProps = {
   exhibition: ExhibitionFilm;
   rail: FilmStageRailItem[];
 };
-
-type HeroFrame = 'wide' | 'clsx' | 'tall';
 
 /** Vertical titled poster — same art as Browse. */
 function tallPoster(item: FilmStageRailItem) {
@@ -263,28 +260,6 @@ function FilmEndRail({
   );
 }
 
-function heroSrc(item: FilmStageRailItem, frame: HeroFrame) {
-  if (frame === 'wide') return item.heroWide || item.heroClsx || item.heroTall;
-  if (frame === 'clsx') return item.heroClsx || item.heroWide || item.heroTall;
-  return item.heroTall || item.heroClsx || item.heroWide;
-}
-
-function useHeroFrame(): HeroFrame {
-  const [frame, setFrame] = useState<HeroFrame>('wide');
-  useEffect(() => {
-    const apply = () => {
-      const width = filmPosterWidthPx(window.innerWidth);
-      const vertical = houseStageVerticalPx(window.innerWidth);
-      const aspect = width / Math.max(window.innerHeight - vertical * 2, 1);
-      setFrame(aspect >= 1.5 ? 'wide' : aspect >= 0.75 ? 'clsx' : 'tall');
-    };
-    apply();
-    window.addEventListener('resize', apply);
-    return () => window.removeEventListener('resize', apply);
-  }, []);
-  return frame;
-}
-
 function filmHref(slug: string, locale: AppLocale) {
   return getPathname({ href: `/film/${slug}`, locale });
 }
@@ -292,7 +267,6 @@ function filmHref(slug: string, locale: AppLocale) {
 export default function FilmStage({ id, slug, exhibition, rail: railProp }: FilmStageProps) {
   const locale = useLocale() as AppLocale;
   const router = useRouter();
-  const frame = useHeroFrame();
   const { active, setShortcutHandler, isOpen, toggle } =
     useHouseOverlay();
   const sheetOpen = active != null;
@@ -309,7 +283,7 @@ export default function FilmStage({ id, slug, exhibition, rail: railProp }: Film
   const stageBleed = useHouseStageBleed();
   const [phase, setPhase] = useState<'idle' | 'from' | 'to'>('idle');
   const leavingRef = useRef<number | null>(null);
-  const loadHiddenPosters = useAfterLoad();
+  const loadNextDoor = useAfterLoad();
   const softNavRef = useRef(false);
 
   const [showTheater, setShowTheater] = useState(false);
@@ -715,7 +689,7 @@ export default function FilmStage({ id, slug, exhibition, rail: railProp }: Film
         <div
           ref={bindPosterScroll}
           data-film-poster=""
-          className="relative h-full w-full touch-pan-y rounded-[8px] [clip-path:inset(0_round_8px)]"
+          className="relative h-full w-full touch-pan-y overflow-clip rounded-[8px] [clip-path:inset(0_round_8px)]"
           {...swipe}
         >
         <HouseFrameNav
@@ -741,7 +715,11 @@ export default function FilmStage({ id, slug, exhibition, rail: railProp }: Film
                   : -shift;
           // Keep posters opaque — only slide. Extended bleed so a 72px nudge never gaps.
           const visible = active || leaving;
-          const poster = active || leaving || loadHiddenPosters ? heroSrc(item, frame) : null;
+          // Films next door load once the page has; the rest wait until they are next door.
+          const posters =
+            visible || (loadNextDoor && isNearSlide(slide, index, rail.length))
+              ? heroPosters(item.heroWide, item.heroClsx, item.heroTall)
+              : null;
 
           return (
             <article
@@ -765,8 +743,7 @@ export default function FilmStage({ id, slug, exhibition, rail: railProp }: Film
               }}
             >
               <HouseHeroPreview
-                key={`${item.id}-${frame}`}
-                poster={poster}
+                posters={posters}
                 playbackId={item.comingSoon ? null : item.muxPlaybackId}
                 runtime={item.runtime}
                 active={active && phase !== 'from'}

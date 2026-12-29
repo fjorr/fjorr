@@ -1,7 +1,7 @@
 'use client';
 
-import Image from 'next/image';
 import { useEffect, useRef, useState } from 'react';
+import { HERO_CLSX_MEDIA, HERO_WIDE_MEDIA, type HeroPosters } from '@/lib/hero-frame';
 import { previewLevelCap } from '@/lib/preview-level';
 
 const POSTER_HOLD_MS = 2800;
@@ -17,7 +17,7 @@ export function previewStartSeconds(runtime?: number | null): number {
 }
 
 type Props = {
-  poster: string | null;
+  posters: HeroPosters | null;
   playbackId?: string | null;
   runtime?: number | null;
   active: boolean;
@@ -30,10 +30,10 @@ type Props = {
 /**
  * Poster → muted tease from the same Mux HLS stream (no extra asset).
  * Uses hls.js on Chromium; native HLS only when MSE/hls.js is unavailable (Safari).
- * Poster goes through next/image + Cloudflare loader for LCP width variants.
+ * The poster is a <picture>, so the browser downloads only the shape that fits.
  */
 export default function HouseHeroPreview({
-  poster,
+  posters,
   playbackId,
   runtime,
   active,
@@ -286,19 +286,20 @@ export default function HouseHeroPreview({
 
   return (
     <div className={`absolute inset-0 bg-black ${className}`}>
-      {poster ? (
-        <Image
-          src={poster}
-          alt=""
-          fill
-          sizes="100vw"
-          priority={eager}
-          fetchPriority={eager ? 'high' : 'auto'}
-          loading={eager ? 'eager' : 'lazy'}
-          decoding="async"
-          draggable={false}
-          className="absolute inset-0 h-full w-full overflow-visible object-cover"
-        />
+      {posters ? (
+        <picture>
+          <source media={HERO_WIDE_MEDIA} srcSet={posters.wide} />
+          <source media={HERO_CLSX_MEDIA} srcSet={posters.clsx} />
+          <img
+            alt=""
+            fetchPriority={eager ? 'high' : 'low'}
+            loading={eager ? 'eager' : 'lazy'}
+            decoding="async"
+            draggable={false}
+            src={posters.tall}
+            className="absolute inset-0 h-full w-full overflow-visible object-cover"
+          />
+        </picture>
       ) : null}
       <video
         ref={videoRef}

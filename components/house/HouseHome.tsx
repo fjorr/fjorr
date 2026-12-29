@@ -10,6 +10,7 @@ import { useSwipeNav } from '@/lib/use-swipe-nav';
 import HousePosterDots from '@/components/house/HousePosterDots';
 import HouseHeroPreview from '@/components/house/HouseHeroPreview';
 import { useAfterLoad } from '@/lib/use-after-load';
+import { heroPosters, isNearSlide } from '@/lib/hero-frame';
 import HouseHeroCopy from '@/components/house/HouseHeroCopy';
 import HomeBrowse from '@/components/house/HomeBrowse';
 import { useHeroCopyFade } from '@/components/house/useHeroCopyFade';
@@ -28,8 +29,6 @@ import {
 import {
   HOUSE_STAGE_SIDE_CLASS,
   HOUSE_STAGE_VERTICAL_CLASS,
-  houseStageSidePx,
-  houseStageVerticalPx,
 } from '@/components/house/house-stage-margins';
 import { useHouseStageBleed } from '@/components/house/use-house-stage-bleed';
 
@@ -80,41 +79,6 @@ const HOUSE_INTRO_FILM: HouseFilm = {
   comingSoon: false,
 };
 
-function marginsForViewport(width: number) {
-  return {
-    top: houseStageVerticalPx(width),
-    side: houseStageSidePx(width),
-    bottom: houseStageVerticalPx(width),
-  };
-}
-
-type HeroFrame = 'wide' | 'clsx' | 'tall';
-
-function useHeroFrame(): HeroFrame {
-  const [frame, setFrame] = useState<HeroFrame>('wide');
-
-  useEffect(() => {
-    const apply = () => {
-      const margin = marginsForViewport(window.innerWidth);
-      const width = window.innerWidth - margin.side * 2;
-      const height = window.innerHeight - margin.top - margin.bottom;
-      const aspect = width / Math.max(height, 1);
-      setFrame(aspect >= 1.5 ? 'wide' : aspect >= 0.75 ? 'clsx' : 'tall');
-    };
-    apply();
-    window.addEventListener('resize', apply);
-    return () => window.removeEventListener('resize', apply);
-  }, []);
-
-  return frame;
-}
-
-function heroSrc(item: HouseFilm, frame: HeroFrame) {
-  if (frame === 'wide') return item.hero_wide || item.hero_clsx || item.hero_tall || null;
-  if (frame === 'clsx') return item.hero_clsx || item.hero_wide || item.hero_tall || null;
-  return item.hero_tall || item.hero_clsx || item.hero_wide || null;
-}
-
 export default function HouseHome({
   films,
   browse = false,
@@ -156,11 +120,10 @@ export default function HouseHome({
   const [selectedFilm, setSelectedFilm] = useState<TheaterFilmPayload | null>(null);
   const [startAt, setStartAt] = useState<number | undefined>(undefined);
   const leavingRef = useRef<number | null>(null);
-  const loadHiddenPosters = useAfterLoad();
+  const loadNextDoor = useAfterLoad();
   const posterScrollCleanup = useRef<(() => void) | null>(null);
   const posterFooterRef = useRef<HTMLDivElement>(null);
   const [posterOff, setPosterOff] = useState(false);
-  const frame = useHeroFrame();
   const scrolls = browse;
   /** Permanent brand title card while the library grows. */
   const stageFilms = includeIntro ? [HOUSE_INTRO_FILM, ...films] : films;
@@ -454,7 +417,11 @@ export default function HouseHome({
                 : -shift;
           // Keep posters opaque — only slide. Extended bleed so a 72px nudge never gaps.
           const visible = active || leaving;
-          const poster = active || leaving || loadHiddenPosters ? heroSrc(item, frame) : null;
+          // Films next door load once the page has; the rest wait until they are next door.
+          const posters =
+            visible || (loadNextDoor && isNearSlide(slide, index, stageFilms.length))
+              ? heroPosters(item.hero_wide, item.hero_clsx, item.hero_tall)
+              : null;
           const isIntro = item.kind === 'intro';
 
           return (
@@ -484,8 +451,7 @@ export default function HouseHome({
               }}
             >
               <HouseHeroPreview
-                key={`${item.id}-${frame}`}
-                poster={poster}
+                posters={posters}
                 playbackId={isIntro || item.comingSoon ? null : item.mux_playback_id}
                 runtime={item.runtime}
                 active={active && phase !== 'from'}
