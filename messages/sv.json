@@ -711,6 +711,7 @@
     "copyright": "© 2026 Fjorr. Alla rättigheter förbehållna.",
     "emailPlaceholder": "Ange e-post för nyheter",
     "subscribeAria": "Prenumerera på nyhetsbrev",
+    "letters": "Brev",
     "welcome": "Välkommen till Fjorr. Du är med.",
     "emailRequired": "E-post krävs",
     "emailInvalid": "Den e-postadressen ser lite fel ut.",
@@ -1196,9 +1197,9 @@
     "exitAria": "Tillbaka till Fjorr"
   },
   "Subscribe": {
-    "eyebrow": "Prenumerera",
+    "eyebrow": "Brev från Fjorr",
     "headline": "Vi matar inte algoritmer.",
-    "lead": "Internet måste inte vara så här. Vi försöker något annat. Sociala medier är byggda för brus och hyrd uppmärksamhet. Vi föredrar direkt kontakt. Gör vi jobbet rätt sprids ordet utan cirkusen.",
+    "lead": "Nya filmer och berättelser, via mejl. Internet måste inte vara så här. Vi försöker något annat. Sociala medier är byggda för brus och hyrd uppmärksamhet. Vi föredrar direkt kontakt. Gör vi jobbet rätt sprids ordet utan cirkusen.",
     "emailEyebrow": "Mejl",
     "emailLead": "Filmer och anteckningar, rakt till inkorgen.",
     "rssEyebrow": "RSS",

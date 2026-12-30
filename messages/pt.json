@@ -711,6 +711,7 @@
     "copyright": "© 2026 Fjorr. Todos os direitos reservados.",
     "emailPlaceholder": "Digite seu e-mail para novidades",
     "subscribeAria": "Assinar newsletter",
+    "letters": "Newsletter",
     "welcome": "Bem-vindo ao Fjorr. Você está dentro.",
     "emailRequired": "E-mail obrigatório",
     "emailInvalid": "Esse e-mail parece estar errado.",
@@ -1196,9 +1197,9 @@
     "exitAria": "Voltar à Fjorr"
   },
   "Subscribe": {
-    "eyebrow": "Assinar",
+    "eyebrow": "A newsletter do Fjorr",
     "headline": "Não alimentamos algoritmos.",
-    "lead": "A internet não tem de ser assim. Estamos a tentar algo diferente. As redes são feitas para ruído e atenção alugada. Preferimos a ligação direta. Se fizermos o trabalho direito, a voz corre sem o circo.",
+    "lead": "Novos filmes e histórias, por e-mail. A internet não tem de ser assim. Estamos a tentar algo diferente. As redes são feitas para ruído e atenção alugada. Preferimos a ligação direta. Se fizermos o trabalho direito, a voz corre sem o circo.",
     "emailEyebrow": "E-mail",
     "emailLead": "Filmes e notas, direto na sua caixa de entrada.",
     "rssEyebrow": "RSS",

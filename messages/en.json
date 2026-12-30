@@ -711,6 +711,7 @@
     "copyright": "© 2026 Fjorr. All rights reserved.",
     "emailPlaceholder": "Enter email",
     "subscribeAria": "Subscribe to newsletter",
+    "letters": "Letters",
     "welcome": "Welcome to Fjorr. You're in.",
     "emailRequired": "Email required",
     "emailInvalid": "That email looks a bit off.",
@@ -1196,9 +1197,9 @@
     "priceSlideTitle": "Claim your member number."
   },
   "Subscribe": {
-    "eyebrow": "Subscribe",
+    "eyebrow": "Letters from Fjorr",
     "headline": "We don’t feed algorithms.",
-    "lead": "The internet doesn’t have to be this way. We’re trying something different. We’re not on social media, so this is how you hear from us. If we do our job right, we hope word spreads without the circus.",
+    "lead": "New films and stories, by email. The internet doesn’t have to be this way. We’re trying something different. We’re not on social media, so this is how you hear from us. If we do our job right, we hope word spreads without the circus.",
     "emailEyebrow": "Email",
     "emailLead": "Films and notes, delivered straight to your inbox.",
     "rssEyebrow": "RSS",

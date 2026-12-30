@@ -711,6 +711,7 @@
     "copyright": "© 2026 Fjorr. 保留所有權利。",
     "emailPlaceholder": "輸入電子郵件以接收更新",
     "subscribeAria": "訂閱電子報",
+    "letters": "電子報",
     "welcome": "歡迎來到 Fjorr，您已加入。",
     "emailRequired": "需要電子郵件",
     "emailInvalid": "這個電子郵件看起來不太對。",
@@ -1196,9 +1197,9 @@
     "exitAria": "返回 Fjorr"
   },
   "Subscribe": {
-    "eyebrow": "訂閱",
+    "eyebrow": "Fjorr 電子報",
     "headline": "我們不餵演算法。",
-    "lead": "網路不必是這樣。我們在試一件不一樣的事。社群媒體為了噪音和租來的注意力而建。我們要的是直接的連結。如果工作做對了，話會傳開，不必靠馬戲。",
+    "lead": "新的電影與故事，用電子郵件寄給你。網路不必是這樣。我們在試一件不一樣的事。社群媒體為了噪音和租來的注意力而建。我們要的是直接的連結。如果工作做對了，話會傳開，不必靠馬戲。",
     "emailEyebrow": "電子郵件",
     "emailLead": "電影與筆記，直接送到你的收件匣。",
     "rssEyebrow": "RSS",

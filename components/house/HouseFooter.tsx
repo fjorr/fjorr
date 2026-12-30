@@ -66,7 +66,7 @@ export default function HouseFooter({
   const handleSubscribeClick = (
     event: React.MouseEvent<HTMLAnchorElement>
   ) => {
-    // Same-route Link is a no-op — close the open sheet so the icon works.
+    // Same-route Link is a no-op — close the open sheet so the link works.
     if (onSubscribe) event.preventDefault();
     if (overlay?.active) overlay.close();
   };
@@ -120,7 +120,7 @@ export default function HouseFooter({
   const paperIcon = <Icon name="doc" className="!h-3.5 !w-3.5" />;
 
   const cluster = (
-    <div className="flex min-w-0 max-w-full items-center gap-2.5 overflow-hidden sm:gap-3">
+    <div className="flex min-w-0 max-w-full items-center gap-2.5 overflow-hidden max-[340px]:gap-1 sm:gap-3">
       {staticLanguage ? (
         <>
           <span className={wordClass} aria-hidden>
@@ -129,13 +129,13 @@ export default function HouseFooter({
           <span className={wordClass} aria-hidden>
             {tNav('nominate')}
           </span>
-          {languageControl}
-          <span
-            className={`flex h-6 w-6 items-center justify-center ${iconStatic}`}
-            aria-hidden
-          >
-            <Icon name="rss" className="!h-3.5 !w-3.5" />
+          <span className={wordClass} aria-hidden>
+            {tFooter('letters')}
           </span>
+          <span className={`${wordClass} max-sm:hidden`} aria-hidden>
+            {tFooter('legalAria')}
+          </span>
+          {languageControl}
           <span
             className={`flex h-6 w-6 items-center justify-center [@media(pointer:coarse)]:hidden ${iconStatic}`}
             aria-hidden
@@ -143,7 +143,7 @@ export default function HouseFooter({
             <Icon name="command" className="!h-3.5 !w-3.5" />
           </span>
           <span
-            className={`flex h-6 w-6 items-center justify-center ${iconStatic}`}
+            className={`flex h-6 w-6 items-center justify-center sm:hidden ${iconStatic}`}
             aria-hidden
           >
             {paperIcon}
@@ -167,16 +167,25 @@ export default function HouseFooter({
           >
             {tNav('nominate')}
           </Link>
-          {languageControl}
           <Link
             href="/subscribe"
-            aria-label={tFooter('subscribeAria')}
+            aria-label={`${tFooter('letters')}: ${tFooter('subscribeAria')}`}
             aria-current={onSubscribe ? 'page' : undefined}
             onClick={handleSubscribeClick}
-            className={iconBtn(subscribeActive)}
+            className={textLinkClass(subscribeActive)}
           >
-            <Icon name="rss" className="!h-3.5 !w-3.5" />
+            {tFooter('letters')}
           </Link>
+          {/* A word where there is room, the paper icon on phones: "Rechtliches" would not fit. */}
+          <Link
+            href="/legal"
+            onClick={closeSheetIfHere('/legal')}
+            aria-current={onLegalPages ? 'page' : undefined}
+            className={`${textLinkClass(onLegalPages)} max-sm:hidden`}
+          >
+            {tFooter('legalAria')}
+          </Link>
+          {languageControl}
           {onShortcuts ? (
             <button
               type="button"
@@ -194,7 +203,7 @@ export default function HouseFooter({
             onClick={closeSheetIfHere('/legal')}
             aria-label={tFooter('legalAria')}
             aria-current={onLegalPages ? 'page' : undefined}
-            className={iconBtn(onLegalPages)}
+            className={`${iconBtn(onLegalPages)} sm:hidden`}
           >
             {paperIcon}
           </Link>
@@ -205,7 +214,7 @@ export default function HouseFooter({
 
   return (
     <div className="relative z-50 w-full shrink-0">
-      <div className="relative flex h-[54px] w-full items-center justify-center gap-3 overflow-hidden px-6">
+      <div className="relative flex h-[54px] w-full items-center justify-center gap-3 overflow-hidden px-6 max-[379px]:px-2">
         {left ? (
           <div className="relative z-[1] flex min-w-0 items-center">{left}</div>
         ) : null}

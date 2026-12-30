@@ -711,6 +711,7 @@
     "copyright": "© 2026 Fjorr. Alle Rechte vorbehalten.",
     "emailPlaceholder": "E-Mail für Neuigkeiten eingeben",
     "subscribeAria": "Newsletter abonnieren",
+    "letters": "Newsletter",
     "welcome": "Willkommen bei Fjorr. Du bist dabei.",
     "emailRequired": "E-Mail erforderlich",
     "emailInvalid": "Diese E-Mail sieht etwas seltsam aus.",
@@ -1196,9 +1197,9 @@
     "exitAria": "Zurück zu Fjorr"
   },
   "Subscribe": {
-    "eyebrow": "Abonnieren",
+    "eyebrow": "Der Fjorr-Newsletter",
     "headline": "Wir füttern keine Algorithmen.",
-    "lead": "Das Internet muss nicht so sein. Wir versuchen etwas anderes. Social Media ist für Lärm und gemietete Aufmerksamkeit gebaut. Wir wollen die direkte Verbindung. Wenn wir unsere Arbeit richtig machen, verbreitet sich das Wort ohne den Zirkus.",
+    "lead": "Neue Filme und Geschichten, per E-Mail. Das Internet muss nicht so sein. Wir versuchen etwas anderes. Social Media ist für Lärm und gemietete Aufmerksamkeit gebaut. Wir wollen die direkte Verbindung. Wenn wir unsere Arbeit richtig machen, verbreitet sich das Wort ohne den Zirkus.",
     "emailEyebrow": "E-Mail",
     "emailLead": "Filme und Notizen, direkt in dein Postfach.",
     "rssEyebrow": "RSS",
