@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, useTransition } from 'react';
-import { ArrowRight, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import SheetEnter from '@/components/house/SheetEnter';
 import { Link } from '@/i18n/navigation';
@@ -242,7 +242,7 @@ export default function SlatePropose({
               <button
                 type="button"
                 onClick={openField}
-                aria-label={t('titlePlaceholder')}
+                aria-label={t('proposeHeadline')}
                 tabIndex={fieldOpen ? -1 : 0}
                 className={`absolute inset-0 border-0 p-0 transition-opacity duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
                   fieldOpen ? 'pointer-events-none opacity-0' : 'cursor-pointer opacity-100'
@@ -261,9 +261,9 @@ export default function SlatePropose({
                 />
                 <span
                   aria-hidden
-                  className="pointer-events-none absolute bottom-3.5 right-3.5 z-[1] inline-flex h-8 w-8 items-center justify-center rounded-full bg-white text-[#0B0B0C]"
+                  className="pointer-events-none absolute bottom-4 left-1/2 z-[1] inline-flex h-10 -translate-x-1/2 items-center whitespace-nowrap rounded-full bg-white px-5 font-sans text-[14px] font-bold tracking-tight text-[#0B0B0C]"
                 >
-                  <ArrowRight className="h-3.5 w-3.5" strokeWidth={2.25} />
+                  {t('proposeHeadline')}
                 </span>
               </button>
               <div
