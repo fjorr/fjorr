@@ -71,6 +71,25 @@ function LogPoster({ entry, position }: { entry: FilmLogEntry; position: number 
   );
 }
 
+/** Shared with the loader, so the words are there from the start. */
+export function FilmLogHeader() {
+  const t = useTranslations('Account');
+  return (
+    <header className="flex w-full flex-col items-center gap-3 text-center">
+      <h1 className="m-0 select-none font-[family-name:var(--font-circular-black)] text-3xl font-[900] leading-[1.05] tracking-[-0.03em] text-[#0B0B0C] sm:text-4xl">
+        {t('filmLogsTitle')}
+      </h1>
+      <p className="m-0 max-w-[28rem] font-sans text-[16px] font-medium leading-relaxed text-black/55">
+        {t('filmLogsLead')}
+      </p>
+    </header>
+  );
+}
+
+/** Same grid for the posters and their placeholders. */
+export const FILM_LOG_GRID =
+  'm-0 grid w-full list-none grid-cols-2 gap-x-3 gap-y-5 p-0 md:grid-cols-4 md:gap-x-4 md:gap-y-6 xl:grid-cols-6';
+
 export default function FilmLogBoard({
   logs,
   title,
@@ -82,21 +101,10 @@ export default function FilmLogBoard({
 }) {
   const t = useTranslations('Account');
 
-  const pageHeader = (
-    <header className="flex w-full flex-col items-center gap-3 text-center">
-      <h1 className="m-0 select-none font-[family-name:var(--font-circular-black)] text-3xl font-[900] leading-[1.05] tracking-[-0.03em] text-[#0B0B0C] sm:text-4xl">
-        {title}
-      </h1>
-      <p className="m-0 max-w-[28rem] font-sans text-[16px] font-medium leading-relaxed text-black/55">
-        {t('filmLogsLead')}
-      </p>
-    </header>
-  );
-
   if (logs.length === 0) {
     return (
       <div className="flex w-full flex-col items-center gap-10">
-        {pageHeader}
+        <FilmLogHeader />
         <div className="flex flex-col items-center gap-6 py-6 text-center">
           <p className="m-0 max-w-[28ch] font-sans text-[16px] font-medium leading-relaxed text-black/55">
             {t('filmLogsEmpty')}
@@ -114,10 +122,10 @@ export default function FilmLogBoard({
 
   return (
     <div className="flex w-full flex-col items-center gap-8">
-      {pageHeader}
+      <FilmLogHeader />
       <SheetEnter className="w-full">
         <ul
-          className="m-0 grid w-full list-none grid-cols-2 gap-x-3 gap-y-5 p-0 md:grid-cols-4 md:gap-x-4 md:gap-y-6 xl:grid-cols-6"
+          className={FILM_LOG_GRID}
           aria-label={title}
         >
           {logs.map((entry, position) => (
