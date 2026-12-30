@@ -551,7 +551,7 @@
     "eyebrow": "推薦",
     "rateLimited": "本日の上限に達しました。明日またお越しください。",
     "openCap": "You have too many open nominations. Wait for one to close, or check Nominations.",
-    "joinToNominate": "Join to nominate",
+    "joinToNominate": "参加して推薦する",
     "bureauxRequired": "推薦するにはメンバーになってください。"
   },
   "Partner": {
@@ -1231,6 +1231,7 @@
     "proposeHeadline": "推薦する",
     "proposePill": "物語を推薦する",
     "proposeLead": "Fjorrで短編にすべき物語を知っていますか。推薦してください。制作すれば、あなたの名前が作品に入ります。",
+    "memberNote": "推薦できるのはメンバーだけです。参加は無料です。",
     "titleLabel": "題名",
     "titlePlaceholder": "物語に名前をつけて",
     "titleCounter": "{n}/50",

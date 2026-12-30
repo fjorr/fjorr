@@ -42,6 +42,7 @@ function mapStory(row: Record<string, unknown>): SlateStory {
 }
 
 export type NominateData = {
+  signedIn: boolean;
   isMember: boolean;
   nominationsLeft: number;
   /** When this member's next two nominations open. */
@@ -56,7 +57,12 @@ export async function loadNominate(): Promise<NominateData> {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) {
-    return { isMember: false, nominationsLeft: NOMINATIONS_PER_QUARTER, nextOpensAt: endsAt };
+    return {
+      signedIn: false,
+      isMember: false,
+      nominationsLeft: NOMINATIONS_PER_QUARTER,
+      nextOpensAt: endsAt,
+    };
   }
 
   const [isMember, { count }] = await Promise.all([
@@ -68,6 +74,7 @@ export async function loadNominate(): Promise<NominateData> {
       .gte('created_at', startsAt),
   ]);
   return {
+    signedIn: true,
     isMember,
     nominationsLeft: unlimitedPrompts(user.email)
       ? 1

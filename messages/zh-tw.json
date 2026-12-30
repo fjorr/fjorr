@@ -551,7 +551,7 @@
     "eyebrow": "推薦",
     "rateLimited": "今天的提名已達上限。明天再來。",
     "openCap": "You have too many open nominations. Wait for one to close, or check Nominations.",
-    "joinToNominate": "Join to nominate",
+    "joinToNominate": "加入即可提名",
     "bureauxRequired": "成為會員即可提名。"
   },
   "Partner": {
@@ -1231,6 +1231,7 @@
     "proposeHeadline": "提名",
     "proposePill": "提名一個故事",
     "proposeLead": "知道一個值得在 Fjorr 拍成短片的故事嗎？提名它。如果我們拍了，你的名字會出現在影片上。",
+    "memberNote": "只有會員可以提名。加入是免費的。",
     "titleLabel": "標題",
     "titlePlaceholder": "為故事取個名字",
     "titleCounter": "{n}/50",

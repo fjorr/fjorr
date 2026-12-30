@@ -4,11 +4,14 @@ import { useEffect, useRef, useState, useTransition } from 'react';
 import { X } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import SheetEnter from '@/components/house/SheetEnter';
-import { Link } from '@/i18n/navigation';
+import { Link, useRouter } from '@/i18n/navigation';
 import { submitSlatePrompt } from '@/lib/slate-actions';
 import { PROMPT_MAX, PROMPT_MIN, TITLE_MAX, promptLength } from '@/lib/slate-text';
 
 const POSTER = '/nominate-mask.jpg';
+/** Joining brings them back here to write the story. */
+const JOIN_HREF = '/membership?next=/nominate';
+const SIGN_IN_HREF = '/signin?next=/nominate';
 
 const MORPH =
   '[transition:height_700ms_cubic-bezier(0.22,1,0.36,1),border-radius_700ms_cubic-bezier(0.22,1,0.36,1),background-color_480ms_cubic-bezier(0.22,1,0.36,1)]';
@@ -30,16 +33,20 @@ function roundOpens(iso: string, locale: string) {
 }
 
 export default function SlatePropose({
+  signedIn,
   isMember,
   promptsLeft,
   nextOpensAt,
 }: {
+  signedIn: boolean;
   isMember: boolean;
   promptsLeft: number;
   nextOpensAt: string;
 }) {
   const t = useTranslations('Slate');
   const nominate = useTranslations('Nominate');
+  const join = useTranslations('Bureaux');
+  const router = useRouter();
   const locale = useLocale();
   const [memberError, setMemberError] = useState(false);
   const [title, setTitle] = useState('');
@@ -94,6 +101,11 @@ export default function SlatePropose({
   }, [fieldOpen, reduced]);
 
   const openField = () => {
+    // Nobody writes a story only to learn at the end that they had to join first.
+    if (!isMember) {
+      router.push(JOIN_HREF);
+      return;
+    }
     if (fieldOpen) return;
     videoRef.current?.pause();
     const el = shellRef.current;
@@ -217,6 +229,11 @@ export default function SlatePropose({
             <p className="m-0 mt-4 text-balance font-sans text-[16px] font-medium leading-relaxed text-black/55 md:text-[17px]">
               {t('proposeLead')}
             </p>
+            {!isMember ? (
+              <p className="m-0 mt-3 text-balance font-sans text-[16px] font-semibold leading-relaxed text-[#0B0B0C] md:text-[17px]">
+                {t('memberNote')}
+              </p>
+            ) : null}
           </SheetEnter>
 
           <form
@@ -242,7 +259,7 @@ export default function SlatePropose({
               <button
                 type="button"
                 onClick={openField}
-                aria-label={t('proposeHeadline')}
+                aria-label={isMember ? t('proposeHeadline') : nominate('joinToNominate')}
                 tabIndex={fieldOpen ? -1 : 0}
                 className={`absolute inset-0 border-0 p-0 transition-opacity duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
                   fieldOpen ? 'pointer-events-none opacity-0' : 'cursor-pointer opacity-100'
@@ -263,7 +280,7 @@ export default function SlatePropose({
                   aria-hidden
                   className="pointer-events-none absolute bottom-4 left-1/2 z-[1] inline-flex h-10 -translate-x-1/2 items-center whitespace-nowrap rounded-full bg-white px-5 font-sans text-[14px] font-bold tracking-tight text-[#0B0B0C]"
                 >
-                  {t('proposeHeadline')}
+                  {isMember ? t('proposeHeadline') : nominate('joinToNominate')}
                 </span>
               </button>
               <div
@@ -330,7 +347,7 @@ export default function SlatePropose({
                       >
                         {nominate('membersOnlyBody')}{' '}
                         <Link
-                          href="/membership"
+                          href={JOIN_HREF}
                           className="pointer-events-auto underline underline-offset-2"
                         >
                           {t('joinLink')}
@@ -384,6 +401,17 @@ export default function SlatePropose({
               </div>
             </div>
           </form>
+          {!isMember && !signedIn ? (
+            <p className="m-0 mt-6 font-sans text-[15px] font-medium text-black/55">
+              {join('joinReturning')}{' '}
+              <Link
+                href={SIGN_IN_HREF}
+                className="text-[#0B0B0C] transition-opacity hover:opacity-70"
+              >
+                {join('ctaSignIn')}
+              </Link>
+            </p>
+          ) : null}
         </>
       )}
     </div>

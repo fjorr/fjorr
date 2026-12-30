@@ -13,7 +13,7 @@ import { loadStripe, type Appearance, type StripeElementsOptions } from '@stripe
 import { useLocale, useTranslations } from 'next-intl';
 import { Link, useRouter } from '@/i18n/navigation';
 import BureauxJoinClaim from '@/components/BureauxJoinClaim';
-import { FREE_JOIN_NEXT } from '@/lib/free-join';
+import { freeJoinNext } from '@/lib/free-join';
 import { joinFree } from '@/lib/free-join-actions';
 import SheetEnter from '@/components/house/SheetEnter';
 import { useColorScheme } from '@/components/ColorSchemeProvider';
@@ -473,7 +473,7 @@ export default function BureauxCheckout({
         return;
       }
       if (result.joined) {
-        router.push('/account/membership?joined=free');
+        router.push(claimNext === DEFAULT_NEXT ? '/account/membership?joined=free' : claimNext);
         router.refresh();
         return;
       }
@@ -521,7 +521,7 @@ export default function BureauxCheckout({
       : null;
 
   if (linkSentTo) {
-    return <BureauxJoinClaim email={linkSentTo} nextPath={FREE_JOIN_NEXT} free />;
+    return <BureauxJoinClaim email={linkSentTo} nextPath={freeJoinNext(claimNext)} free />;
   }
 
   return (

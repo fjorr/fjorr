@@ -1231,6 +1231,7 @@
     "proposeHeadline": "Nominate",
     "proposePill": "Nominate a story",
     "proposeLead": "Know a story that deserves a short film on Fjorr? Nominate it. If we make it, your name goes on the film.",
+    "memberNote": "Nominations are for members. Joining is free.",
     "titleLabel": "Title",
     "titlePlaceholder": "Name the story",
     "titleCounter": "{n}/50",

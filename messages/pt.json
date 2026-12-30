@@ -551,7 +551,7 @@
     "eyebrow": "Indicar",
     "rateLimited": "Limite de hoje atingido. Volte amanhã.",
     "openCap": "You have too many open nominations. Wait for one to close, or check Nominations.",
-    "joinToNominate": "Join to nominate",
+    "joinToNominate": "Participar para indicar",
     "bureauxRequired": "Torne-se membro para indicar."
   },
   "Partner": {
@@ -1231,6 +1231,7 @@
     "proposeHeadline": "Indicar",
     "proposePill": "Indicar uma história",
     "proposeLead": "Conhece uma história que mereça um curta na Fjorr? Indique-a. Se a fizermos, o seu nome entra no filme.",
+    "memberNote": "As indicações são para membros. Participar é grátis.",
     "titleLabel": "Título",
     "titlePlaceholder": "Dê um nome à história",
     "titleCounter": "{n}/50",

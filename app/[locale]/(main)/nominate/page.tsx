@@ -42,6 +42,7 @@ export default async function NominatePage() {
     <div className="relative flex min-h-[calc(100dvh-56px)] w-full flex-col bg-white text-[#0B0B0C]">
       <div className="flex w-full flex-1 flex-col px-6 py-16 md:px-10 md:py-12">
         <SlatePropose
+          signedIn={nominate.signedIn}
           isMember={nominate.isMember}
           promptsLeft={nominate.nominationsLeft}
           nextOpensAt={nominate.nextOpensAt}

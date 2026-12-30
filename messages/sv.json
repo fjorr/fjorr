@@ -551,7 +551,7 @@
     "eyebrow": "Nominera",
     "rateLimited": "Dagens gräns är nådd. Kom tillbaka i morgon.",
     "openCap": "You have too many open nominations. Wait for one to close, or check Nominations.",
-    "joinToNominate": "Join to nominate",
+    "joinToNominate": "Gå med för att nominera",
     "bureauxRequired": "Bli medlem för att nominera."
   },
   "Partner": {
@@ -1231,6 +1231,7 @@
     "proposeHeadline": "Nominera",
     "proposePill": "Nominera en berättelse",
     "proposeLead": "Känner du till en berättelse som förtjänar en kortfilm på Fjorr? Nominera den. Om vi gör den står ditt namn på filmen.",
+    "memberNote": "Nomineringar är för medlemmar. Det är gratis att gå med.",
     "titleLabel": "Titel",
     "titlePlaceholder": "Namnge berättelsen",
     "titleCounter": "{n}/50",

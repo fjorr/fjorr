@@ -1,7 +1,7 @@
 import { createServerClient } from '@supabase/ssr';
 import { grantFreeMembership, isOwnMember } from '@/lib/bureaux';
 import { syncStripeCustomerEmail } from '@/lib/bureaux-actions';
-import { FREE_JOIN_NEXT } from '@/lib/free-join';
+import { freeJoinDestination, isFreeJoinNext } from '@/lib/free-join';
 import { safeInternalPath } from '@/lib/site-gate';
 import { type EmailOtpType } from '@supabase/supabase-js';
 import { NextResponse, type NextRequest } from 'next/server';
@@ -86,12 +86,12 @@ export async function handleAuthConfirm(request: NextRequest) {
     // Opening the link proves the email is theirs, which finishes joining free.
     // The account remembers too, in case they opened it on another device.
     const joiningFree =
-      requestedNext === FREE_JOIN_NEXT || user?.user_metadata?.join_via === 'free';
+      isFreeJoinNext(requestedNext) || user?.user_metadata?.join_via === 'free';
     if (user && !member && joiningFree) {
       member = Boolean(await grantFreeMembership(user.id, user.email));
-      if (member) next = '/account/membership?joined=free';
-    } else if (member && next === FREE_JOIN_NEXT) {
-      next = '/account/membership';
+      if (member) next = freeJoinDestination(requestedNext) ?? '/account/membership?joined=free';
+    } else if (member && isFreeJoinNext(next)) {
+      next = freeJoinDestination(next) ?? '/account/membership';
     }
     next = resolvePostAuthPath(next, member);
     const response = NextResponse.redirect(

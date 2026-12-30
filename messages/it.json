@@ -551,7 +551,7 @@
     "eyebrow": "Candidatura",
     "rateLimited": "Limite di oggi raggiunto. Torna domani.",
     "openCap": "You have too many open nominations. Wait for one to close, or check Nominations.",
-    "joinToNominate": "Join to nominate",
+    "joinToNominate": "Unisciti per nominare",
     "bureauxRequired": "Diventa membro per candidare una storia."
   },
   "Partner": {
@@ -1231,6 +1231,7 @@
     "proposeHeadline": "Nomina",
     "proposePill": "Nomina una storia",
     "proposeLead": "Conosci una storia che merita un cortometraggio su Fjorr? Nominala. Se la realizziamo, il tuo nome va sul film.",
+    "memberNote": "Le nomination sono riservate ai membri. Iscriversi è gratis.",
     "titleLabel": "Titolo",
     "titlePlaceholder": "Dai un nome alla storia",
     "titleCounter": "{n}/50",
