@@ -3,9 +3,12 @@
 import { useEffect, useRef, useState, useTransition } from 'react';
 import { ArrowRight, X } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
+import SheetEnter from '@/components/house/SheetEnter';
 import { Link } from '@/i18n/navigation';
 import { submitSlatePrompt } from '@/lib/slate-actions';
 import { PROMPT_MAX, PROMPT_MIN, TITLE_MAX, promptLength } from '@/lib/slate-text';
+
+const POSTER = '/nominate-mask.jpg';
 
 const MORPH =
   '[transition:height_700ms_cubic-bezier(0.22,1,0.36,1),border-radius_700ms_cubic-bezier(0.22,1,0.36,1),background-color_480ms_cubic-bezier(0.22,1,0.36,1)]';
@@ -47,6 +50,7 @@ export default function SlatePropose({
   const [sending, startSend] = useTransition();
   const [fieldOpen, setFieldOpen] = useState(false);
   const [reduced, setReduced] = useState(false);
+  const [view, setView] = useState<'wait' | 'open' | 'done'>('wait');
   const shellRef = useRef<HTMLDivElement>(null);
   const titleRef = useRef<HTMLInputElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -59,6 +63,24 @@ export default function SlatePropose({
 
   useEffect(() => {
     setReduced(window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }, []);
+
+  // Open the picture once there is one to see, or after a moment on a slow connection.
+  useEffect(() => {
+    let started = false;
+    const start = () => {
+      if (started) return;
+      started = true;
+      setView('open');
+    };
+    const poster = new window.Image();
+    poster.src = POSTER;
+    poster.decode().then(start, start);
+    const limit = window.setTimeout(start, 1500);
+    return () => {
+      started = true;
+      window.clearTimeout(limit);
+    };
   }, []);
 
   useEffect(() => {
@@ -186,12 +208,16 @@ export default function SlatePropose({
         </>
       ) : (
         <>
-      <h1 className="m-0 font-[family-name:var(--font-circular-black)] text-[clamp(2rem,4vw,2.75rem)] font-[900] leading-[1.02] tracking-[-0.03em] text-[#0B0B0C]">
-        {t('proposeHeadline')}
-      </h1>
-      <p className="m-0 mt-4 text-balance font-sans text-[16px] font-medium leading-relaxed text-black/55 md:text-[17px]">
-        {t('proposeLead')}
-      </p>
+          <SheetEnter>
+            <h1 className="m-0 font-[family-name:var(--font-circular-black)] text-[clamp(2rem,4vw,2.75rem)] font-[900] leading-[1.02] tracking-[-0.03em] text-[#0B0B0C]">
+              {t('proposeHeadline')}
+            </h1>
+          </SheetEnter>
+          <SheetEnter delay={120}>
+            <p className="m-0 mt-4 text-balance font-sans text-[16px] font-medium leading-relaxed text-black/55 md:text-[17px]">
+              {t('proposeLead')}
+            </p>
+          </SheetEnter>
 
           <form
             className="mt-10 w-full text-left"
@@ -202,7 +228,12 @@ export default function SlatePropose({
           >
             <div
               ref={shellRef}
+              onAnimationEnd={(event) => {
+                if (event.animationName === 'nominateSettle') setView('done');
+              }}
               className={`relative w-full overflow-hidden motion-reduce:transition-none ${
+                fieldOpen || view === 'done' ? '' : view === 'open' ? 'nominate-open' : 'nominate-wait'
+              } ${
                 fieldOpen
                   ? 'h-12 rounded-full bg-[#F5F5F7]'
                   : 'aspect-square rounded-[22px] bg-black'
@@ -220,7 +251,7 @@ export default function SlatePropose({
                 <video
                   ref={videoRef}
                   src="/nominate-mask.mp4"
-                  poster="/nominate-mask.jpg"
+                  poster={POSTER}
                   muted
                   loop
                   playsInline
