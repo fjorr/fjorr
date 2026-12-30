@@ -83,11 +83,11 @@ export default function HouseFooter({
   const iconStatic = onDark ? 'text-white/45' : 'text-black/55';
 
   const textLinkClass = (active: boolean) =>
-    `inline-flex shrink-0 items-center bg-transparent p-0 font-sans text-[14px] font-medium leading-tight tracking-normal transition-colors ${
+    `inline-flex shrink-0 items-center bg-transparent p-0 font-sans text-[12px] font-medium leading-tight tracking-normal transition-colors ${
       active ? activeText : idleText
     }`;
 
-  const languageClass = `inline-flex shrink-0 items-center bg-transparent p-0 font-sans text-[14px] font-medium leading-tight tracking-normal transition-colors ${
+  const languageClass = `inline-flex shrink-0 items-center bg-transparent p-0 font-sans text-[12px] font-medium leading-tight tracking-normal transition-colors ${
     langOpen ? activeText : idleText
   }`;
 
@@ -98,7 +98,7 @@ export default function HouseFooter({
 
   const languageControl = staticLanguage ? (
     <span
-      className={`inline-flex shrink-0 items-center whitespace-nowrap font-sans text-[14px] font-medium leading-tight ${mutedStatic}`}
+      className={`inline-flex shrink-0 items-center whitespace-nowrap font-sans text-[12px] font-medium leading-tight ${mutedStatic}`}
       aria-hidden
     >
       {label}
@@ -115,7 +115,7 @@ export default function HouseFooter({
     </button>
   ) : null;
 
-  const wordClass = `inline-flex shrink-0 items-center whitespace-nowrap font-sans text-[14px] font-medium leading-tight ${mutedStatic}`;
+  const wordClass = `inline-flex shrink-0 items-center whitespace-nowrap font-sans text-[12px] font-medium leading-tight ${mutedStatic}`;
 
   const paperIcon = <Icon name="doc" className="!h-3.5 !w-3.5" />;
 
