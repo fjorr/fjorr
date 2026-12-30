@@ -66,7 +66,7 @@ const es: EssayBlock[] = [
   p('Imagina un lugar hecho solo para el cine breve. Historias con la fuerza de los largometrajes, sin feeds, sin algoritmos y sin ruido desechable. Las más grandes historias del mundo como cortometrajes, de reyes caídos a boxeadores y a Prometeo robando el fuego, con la escala, el estándar y la casa permanente que merecen.'),
   p('El cine breve no tiene que competir con TikTok por el tiempo ocioso del teléfono, ni meterse en un modelo de entrada de los años cincuenta, ni convertirse en un experimento técnico. Necesita una casa.'),
   p('La tesis de Fjorr es simple: el formato no falló. Perdió su casa.'),
-  p('Fjorr trata los cortometrajes como el acto principal, no como aperitivos ni trucos. No hay muros de pago ni anuncios. Fjorr lo financian sus patronos, los Bureaux, y sus socios. Está construyendo un archivo permanente de cortometrajes de nivel mundial, siempre de 20 minutos o menos, gratis para cualquier persona en el mundo.'),
+  p('Fjorr trata los cortometrajes como el acto principal, no como aperitivos ni trucos. No hay anuncios. Los miembros de pago y los socios financian la misión. Los miembros de pago ven cada película nueva antes de que sea pública, y después es gratis para cualquier persona en el mundo. Fjorr está construyendo un archivo permanente de cortometrajes de nivel mundial, siempre de 20 minutos o menos.'),
   p('Lo breve nunca fue un compromiso. Solo perdió su casa, y ahora tiene una.'),
 ];
 
@@ -110,7 +110,7 @@ const fr: EssayBlock[] = [
   p('Imaginez un lieu construit pour le seul cinéma court. Des histoires avec la force des longs métrages, sans fils, sans algorithmes et sans bruit jetable. Les plus grandes histoires du monde en courts métrages, des rois déchus aux boxeurs, jusqu’à Prométhée volant le feu, avec l’échelle, l’exigence et la maison permanente qu’elles méritent.'),
   p('Le cinéma court n’a pas à concurrencer TikTok pour le temps mort du téléphone, à se glisser dans un modèle de billet des années 1950, ni à devenir une expérience technique. Il lui faut une maison.'),
   p('La thèse de Fjorr est simple : le format n’a pas échoué. Il a perdu sa maison.'),
-  p('Fjorr traite les courts métrages comme l’événement principal, pas comme des amuse-bouches ou des gadgets. Il n’y a pas de péage ni de publicité. Fjorr est financé par ses mécènes, les Bureaux, et par des partenaires. Il construit une archive permanente de courts métrages de niveau mondial, toujours de 20 minutes ou moins, gratuite pour toute personne dans le monde.'),
+  p('Fjorr traite les courts métrages comme l’événement principal, pas comme des amuse-bouches ou des gadgets. Il n’y a pas de publicité. Les membres payants et des partenaires financent la mission. Les membres payants regardent chaque nouveau film avant sa sortie publique, puis il devient gratuit pour toute personne dans le monde. Fjorr construit une archive permanente de courts métrages de niveau mondial, toujours de 20 minutes ou moins.'),
   p('Le court n’a jamais été un compromis. Il avait seulement perdu sa maison, et maintenant il en a une.'),
 ];
 
@@ -154,7 +154,7 @@ const it: EssayBlock[] = [
   p('Immagina un luogo costruito solo per il cinema breve. Storie con la forza dei lungometraggi, senza feed, senza algoritmi e senza rumore usa e getta. Le più grandi storie del mondo come cortometraggi, dai re caduti ai pugili fino a Prometeo che ruba il fuoco, con la scala, lo standard e la casa permanente che meritano.'),
   p('Il cinema breve non deve competere con TikTok per il tempo morto del telefono, né infilarsi in un modello di biglietto degli anni Cinquanta, né diventare un esperimento tecnico. Ha bisogno di una casa.'),
   p('La tesi di Fjorr è semplice: il formato non è fallito. Ha perso la sua casa.'),
-  p('Fjorr tratta i cortometraggi come l’evento principale, non come antipasti o trucchi. Non ci sono paywall né pubblicità. Fjorr è finanziato dai suoi patroni, i Bureaux, e dai partner. Sta costruendo un archivio permanente di cortometraggi di livello mondiale, sempre di 20 minuti o meno, gratis per chiunque nel mondo.'),
+  p('Fjorr tratta i cortometraggi come l’evento principale, non come antipasti o trucchi. Non c’è pubblicità. I membri paganti e i partner finanziano la missione. I membri paganti guardano ogni nuovo film prima che sia pubblico, poi è gratis per chiunque nel mondo. Fjorr sta costruendo un archivio permanente di cortometraggi di livello mondiale, sempre di 20 minuti o meno.'),
   p('Il breve non è mai stato un compromesso. Aveva solo perso la sua casa, e ora ne ha una.'),
 ];
 
@@ -198,7 +198,7 @@ const de: EssayBlock[] = [
   p('Stell dir einen Ort vor, der allein für das kurze Kino gebaut ist. Geschichten mit der Kraft von Langfilmen, ohne Feeds, ohne Algorithmen und ohne Wegwerfrauschen. Die größten Geschichten der Welt als Kurzfilme, von gestürzten Königen über Preisboxer bis zu Prometheus, der das Feuer stiehlt, mit dem Maßstab, dem Standard und dem dauerhaften Haus, das sie verdienen.'),
   p('Das kurze Kino muss nicht mit TikTok um müßige Zeit am Telefon konkurrieren, sich in ein Kartenmodell der 1950er zwängen oder ein Technikexperiment werden. Es braucht ein Haus.'),
   p('Fjorr hat eine einfache These: Das Format ist nicht gescheitert. Es hat sein Haus verloren.'),
-  p('Fjorr behandelt Kurzfilme als Hauptfilm, nicht als Vorspeise oder Gag. Es gibt keine Bezahlschranken und keine Werbung. Fjorr wird von seinen Patronen finanziert, den Bureaux, und von Partnern. Es baut ein dauerhaftes Archiv von Kurzfilmen auf Weltniveau, immer 20 Minuten oder weniger, kostenlos für jeden Menschen auf der Welt.'),
+  p('Fjorr behandelt Kurzfilme als Hauptfilm, nicht als Vorspeise oder Gag. Es gibt keine Werbung. Zahlende Mitglieder und Partner finanzieren die Mission. Zahlende Mitglieder sehen jeden neuen Film, bevor er öffentlich ist, danach ist er kostenlos für jeden Menschen auf der Welt. Fjorr baut ein dauerhaftes Archiv von Kurzfilmen auf Weltniveau, immer 20 Minuten oder weniger.'),
   p('Kurz war nie ein Kompromiss. Es hatte nur sein Haus verloren, und jetzt hat es eins.'),
 ];
 
@@ -242,7 +242,7 @@ const pt: EssayBlock[] = [
   p('Imagine um lugar feito só para o cinema curto. Histórias com a força dos longas, sem feeds, sem algoritmos e sem ruído descartável. As maiores histórias do mundo como curtas, de reis caídos a pugilistas e a Prometeu roubando o fogo, com a escala, o padrão e a casa permanente que merecem.'),
   p('O cinema curto não precisa competir com o TikTok pelo tempo ocioso do telefone, nem se espremer num modelo de ingresso dos anos 1950, nem virar um experimento técnico. Precisa de uma casa.'),
   p('A tese da Fjorr é simples: o formato não falhou. Perdeu a casa.'),
-  p('A Fjorr trata os curtas como o evento principal, não como aperitivos ou truques. Não há paywall nem anúncios. A Fjorr é financiada pelos seus patronos, os Bureaux, e por parceiros. Está construindo um arquivo permanente de curtas de nível mundial, sempre de 20 minutos ou menos, grátis para qualquer pessoa no mundo.'),
+  p('A Fjorr trata os curtas como o evento principal, não como aperitivos ou truques. Não há anúncios. Os membros pagantes e os parceiros financiam a missão. Os membros pagantes assistem a cada filme novo antes de ser público, e depois ele é grátis para qualquer pessoa no mundo. A Fjorr está construindo um arquivo permanente de curtas de nível mundial, sempre de 20 minutos ou menos.'),
   p('O curto nunca foi um meio-termo. Só perdeu a casa, e agora tem uma.'),
 ];
 
@@ -286,7 +286,7 @@ const sv: EssayBlock[] = [
   p('Föreställ dig en plats byggd bara för den korta filmen. Berättelser med långfilmens kraft, utan flöden, utan algoritmer och utan engångsbrus. Världens största berättelser som kortfilmer, från fallna kungar till prisboxare och Prometheus som stjäl elden, med den skala, den standard och det bestående hem de förtjänar.'),
   p('Den korta filmen behöver inte tävla med TikTok om sysslolös telefontid, trängas in i en biljettmodell från 1950-talet eller bli ett teknikexperiment. Den behöver ett hem.'),
   p('Fjorr har en enkel tes: formatet misslyckades inte. Det förlorade sitt hem.'),
-  p('Fjorr behandlar kortfilmer som huvudnumret, inte som förrätter eller trick. Det finns inga betalväggar och ingen reklam. Fjorr finansieras av sina patroner, Bureaux, och av partner. Det bygger ett bestående arkiv av kortfilmer i världsklass, alltid 20 minuter eller mindre, gratis för vem som helst i världen.'),
+  p('Fjorr behandlar kortfilmer som huvudnumret, inte som förrätter eller trick. Det finns ingen reklam. Betalande medlemmar och partner finansierar uppdraget. Betalande medlemmar ser varje ny film innan den är offentlig, och sedan är den gratis för vem som helst i världen. Fjorr bygger ett bestående arkiv av kortfilmer i världsklass, alltid 20 minuter eller mindre.'),
   p('Kort var aldrig en kompromiss. Det hade bara förlorat sitt hem, och nu har det ett.'),
 ];
 
@@ -330,7 +330,7 @@ const hi: EssayBlock[] = [
   p('एक ऐसी जगह की कल्पना करें जो सिर्फ़ लघु सिनेमा के लिए बनी हो। फीचर फ़िल्मों जितनी ताकत वाली कहानियाँ, बिना फ़ीड, बिना एल्गोरिदम और बिना फेंके जाने वाले शोर के। दुनिया की सबसे बड़ी कहानियाँ लघु फ़िल्मों के रूप में, गिरे राजाओं से लेकर मुक्केबाज़ों तक, आग चुराते Prometheus तक, उस पैमाने, उस मानक और उस स्थायी घर के साथ जिसके वे हक़दार हैं।'),
   p('लघु सिनेमा को TikTok से फ़ोन के खाली समय के लिए मुकाबला नहीं करना, 1950 के दशक के टिकट मॉडल में नहीं घुसना, और तकनीकी प्रयोग नहीं बनना। उसे एक घर चाहिए।'),
   p('Fjorr की थीसिस सरल है: प्रारूप असफल नहीं हुआ। उसका घर छूट गया।'),
-  p('Fjorr लघु फ़िल्मों को मुख्य कार्यक्रम मानता है, ऐपेटाइज़र या चाल नहीं। कोई पेवॉल नहीं और कोई विज्ञापन नहीं। Fjorr को उसके संरक्षक, Bureaux, और साझेदार धन देते हैं। यह विश्व-स्तर की लघु फ़िल्मों का एक स्थायी संग्रह बना रहा है, हमेशा 20 मिनट या उससे कम, दुनिया में किसी के भी देखने के लिए मुफ़्त।'),
+  p('Fjorr लघु फ़िल्मों को मुख्य कार्यक्रम मानता है, ऐपेटाइज़र या चाल नहीं। कोई विज्ञापन नहीं। भुगतान करने वाले सदस्य और साझेदार मिशन को धन देते हैं। भुगतान करने वाले सदस्य हर नई फ़िल्म सार्वजनिक होने से पहले देखते हैं, और फिर वह दुनिया में किसी के भी देखने के लिए मुफ़्त होती है। Fjorr विश्व-स्तर की लघु फ़िल्मों का एक स्थायी संग्रह बना रहा है, हमेशा 20 मिनट या उससे कम।'),
   p('लघु कभी समझौता नहीं था। उसका बस घर छूट गया था, और अब एक है।'),
 ];
 
@@ -374,7 +374,7 @@ const ko: EssayBlock[] = [
   p('단편 영화만을 위해 지은 곳을 상상해 보라. 장편의 힘을 가진 이야기, 피드도 알고리즘도 버리고 마는 소음도 없이. 세계의 가장 큰 이야기가 단편으로, 쓰러진 왕에서 프라이즈파이터까지, 불을 훔친 Prometheus까지, 그들이 마땅히 가질 규모와 기준과 영구적인 집과 함께.'),
   p('단편 영화는 빈 전화 시간을 두고 TikTok과 겨룰 필요도, 1950년대 티켓 모델에 끼어들 필요도, 기술 실험이 될 필요도 없다. 집이 필요하다.'),
   p('Fjorr의 명제는 단순하다. 형식이 실패한 것이 아니다. 집을 잃었다.'),
-  p('Fjorr는 단편을 애피타이저나 장치가 아니라 본행사로 대한다. 유료 장벽도 광고도 없다. Fjorr는 후원자인 Bureaux와 파트너가 자금을 댄다. 세계 수준의 단편을 모은 영구 아카이브를 짓고 있다. 언제나 20분 이하, 세상 누구나 무료로 본다.'),
+  p('Fjorr는 단편을 애피타이저나 장치가 아니라 본행사로 대한다. 광고는 없다. 유료 멤버와 파트너가 미션의 자금을 댄다. 유료 멤버는 모든 새 영화를 공개 전에 보고, 그다음에는 세상 누구나 무료로 본다. Fjorr는 세계 수준의 단편을 모은 영구 아카이브를 짓고 있다. 언제나 20분 이하다.'),
   p('짧음은 한 번도 타협이 아니었다. 집을 잃었을 뿐이고, 이제 집이 있다.'),
 ];
 
@@ -418,7 +418,7 @@ const ja: EssayBlock[] = [
   p('短い映画のためだけに建てられた場所を想像してほしい。長編の力を持つ物語。フィードもなく、アルゴリズムもなく、捨てるための雑音もない。世界でいちばん大きな物語が、短編としてある。落ちた王から拳闘士まで、火を盗むPrometheusまで。彼らにふさわしい規模と基準と、恒久の家とともに。'),
   p('短い映画は、空いた電話の時間をめぐってTikTokと争う必要もない。1950年代のチケットの型に押し込む必要もない。技術の実験になる必要もない。必要なのは家だ。'),
   p('Fjorrの命題は単純だ。失敗したのは形式ではない。家を失った。'),
-  p('Fjorrは短編を前菜や仕掛けではなく、本番として扱う。有料の壁もなく、広告もない。Fjorrを支えるのはパトロンであるBureauxと、パートナーだ。世界水準の短編を集めた恒久のアーカイブを建てている。いつも20分以内。世界の誰でも、無料で見られる。'),
+  p('Fjorrは短編を前菜や仕掛けではなく、本番として扱う。広告はない。有料メンバーとパートナーがミッションを支える。有料メンバーはすべての新作を公開前に見られ、その後は世界の誰でも無料で見られる。Fjorrは世界水準の短編を集めた恒久のアーカイブを建てている。いつも20分以内。'),
   p('短さは、一度も妥協ではなかった。家を失っていただけで、今はある。'),
 ];
 
@@ -462,7 +462,7 @@ const zhTw: EssayBlock[] = [
   p('想像一個只為短片電影而建的地方。和長片一樣有力的故事，沒有動態、沒有演算法、沒有用過即丟的噪音。世界上最偉大的故事，作為短片，從隕落的國王到拳擊手，到偷火的 Prometheus，配上它們應得的規模、標準，和永久的家。'),
   p('短片電影不必和 TikTok 爭手機上的空閒時間，不必擠進 1950 年代的戲票模型，也不必變成科技實驗。它需要一座家。'),
   p('Fjorr 的命題很簡單：失敗的不是形式。它失去了家。'),
-  p('Fjorr 把短片當成主場，不是開胃菜，也不是噱頭。沒有付費牆，也沒有廣告。Fjorr 由它的資助者 Bureaux，以及夥伴出資。它正在建造一座永久的檔案，收世界級短片，永遠 20 分鐘以內，世界上任何人都免費可看。'),
+  p('Fjorr 把短片當成主場，不是開胃菜，也不是噱頭。沒有廣告。付費會員與夥伴出資支持這項使命。付費會員能在公開前觀看每一部新片，之後世界上任何人都免費可看。Fjorr 正在建造一座永久的檔案，收世界級短片，永遠 20 分鐘以內。'),
   p('短，從來不是妥協。它只是失去了家，現在有一座。'),
 ];
 

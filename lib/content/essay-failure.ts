@@ -108,7 +108,7 @@ export const ESSAY_FAILURE_BODY: EssayBlock[] = [
   },
   {
     type: 'p',
-    text: 'Fjorr treats short films as the main event, not appetizers or gimmicks. There are no paywalls and no ads. Fjorr is funded by its patrons, the Bureaux, and by partners. It’s building a permanent archive of world-class short films, always 20 minutes or less, free for anyone in the world to watch.',
+    text: 'Fjorr treats short films as the main event, not appetizers or gimmicks. There are no ads. Paid members and partners fund the mission. Every new film opens to paid members first, and then it’s free for anyone in the world. Fjorr is building a permanent archive of world-class short films, always 20 minutes or less.',
   },
   {
     type: 'p',
