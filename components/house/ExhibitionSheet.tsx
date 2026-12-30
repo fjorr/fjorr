@@ -9,6 +9,7 @@ import { storySettingDisplay } from '@/lib/story-year';
 import RatingBadge from '@/components/house/RatingBadge';
 import { languageName } from '@/lib/language-name';
 import FilmCopy from '@/components/house/FilmCopy';
+import ArtifactCaption from '@/components/house/ArtifactCaption';
 import {
   FILM_FRAME_CLASS,
 } from '@/components/house/house-stage-margins';
@@ -118,7 +119,7 @@ export function FilmArtifactRail({ film }: { film: ExhibitionFilm }) {
             <Link
               key={artifact.slug}
               href={`/artifact/${artifact.slug}`}
-              aria-label={artifact.meta ? `${artifact.name}, ${artifact.meta}` : artifact.name}
+              aria-label={artifact.meta ? `${artifact.name}, ${artifact.meta.replace(' · ', ', ')}` : artifact.name}
               className={`group ${ARTIFACT_CARD_CLASS}`}
             >
               <div className="aspect-[2/3] w-full overflow-hidden rounded-[8px] bg-[#F3F3F4]">
@@ -134,9 +135,7 @@ export function FilmArtifactRail({ film }: { film: ExhibitionFilm }) {
                 ) : null}
               </div>
               {artifact.meta ? (
-                <p className="mt-2 truncate font-sans text-[12px] font-medium leading-snug tracking-tight text-black/55">
-                  {artifact.meta}
-                </p>
+                <ArtifactCaption meta={artifact.meta} />
               ) : null}
             </Link>
           ))}

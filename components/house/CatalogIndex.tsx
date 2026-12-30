@@ -150,7 +150,7 @@ export default function CatalogIndex({
           comingSoon: item.kind !== 'artifact' && item.comingSoon,
           playable: item.kind !== 'artifact' && !item.comingSoon,
         }))}
-        highlightYear={showControls && sortKey === 'year'}
+        sortedByYear={showControls && sortKey === 'year'}
         onPlay={onPlay}
         onScrollOffset={scrollable ? onResultsScroll : undefined}
         scrollable={scrollable}

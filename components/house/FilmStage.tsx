@@ -219,7 +219,9 @@ function FilmEndRail({
                   </span>
                   {caption ? (
                     <span className="mt-2 flex min-w-0 items-center gap-2 font-sans text-[12px] font-medium leading-snug tracking-tight text-black/55">
-                      {year ? <span className="truncate">{year}</span> : null}
+                      {year ? (
+                        <span className="truncate font-semibold text-[#0B0B0C]">{year}</span>
+                      ) : null}
                       {comingSoon ? (
                         <span className="shrink-0 rounded-full border border-black/15 px-1.5 py-[3px] text-[10px] font-semibold leading-none text-black/60">
                           {comingSoon}

@@ -252,7 +252,7 @@ export default function ArtifactSheet({
                     <span
                       className={`mt-2 flex min-w-0 items-center gap-2 text-left font-sans text-[12px] font-medium leading-snug tracking-tight ${inkSoft}`}
                     >
-                      {year ? <span className="truncate">{year}</span> : null}
+                      {year ? <span className={`truncate font-semibold ${ink}`}>{year}</span> : null}
                       {comingSoon ? (
                         <span
                           className={`shrink-0 rounded-full border px-1.5 py-[3px] text-[10px] font-semibold leading-none ${

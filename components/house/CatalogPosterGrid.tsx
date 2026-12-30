@@ -23,6 +23,9 @@ export type CatalogPosterItem = {
   playable?: boolean;
 };
 
+/** The first part of a caption: a film's year, or an artifact's label. */
+const LEAD = 'font-semibold text-[#0B0B0C]';
+
 /**
  * Poster-only catalog / search grid — tap plays / opens.
  */
@@ -31,11 +34,11 @@ export default function CatalogPosterGrid({
   onPlay,
   onScrollOffset,
   scrollable = true,
-  highlightYear = false,
+  sortedByYear = false,
 }: {
   items: CatalogPosterItem[];
-  /** Sorted by year: lead every caption with a dark, semibold year. */
-  highlightYear?: boolean;
+  /** Sorted by year: every caption leads with the year. */
+  sortedByYear?: boolean;
   onPlay: (slug: string) => void;
   /** Fires with scrollTop as the results list moves (mobile search compact). */
   onScrollOffset?: (scrollTop: number) => void;
@@ -68,7 +71,7 @@ export default function CatalogPosterGrid({
         {items.map((item, position) => {
           const year = item.captionYear || null;
           const detail = item.captionDetail || null;
-          const yearLeads = highlightYear || item.yearFirst !== false;
+          const yearLeads = sortedByYear || item.yearFirst !== false;
           const parts = (yearLeads ? [year, detail] : [detail, year]).filter(Boolean);
           const caption = parts.join(', ');
           return (
@@ -107,11 +110,7 @@ export default function CatalogPosterGrid({
                     const node =
                       part === 'year' ? (
                         year ? (
-                          <span
-                            className={`truncate ${highlightYear ? 'font-semibold text-[#0B0B0C]' : ''}`}
-                          >
-                            {year}
-                          </span>
+                          <span className={`truncate ${yearLeads ? LEAD : ''}`}>{year}</span>
                         ) : null
                       ) : !detail ? null : item.comingSoon ? (
                         <span className="shrink-0 rounded-full border border-black/15 px-1.5 py-[3px] text-[10px] font-semibold leading-none text-black/60">
@@ -120,7 +119,7 @@ export default function CatalogPosterGrid({
                       ) : item.playable ? (
                         <RuntimeTag runtime={detail} />
                       ) : (
-                        <span className="truncate">{detail}</span>
+                        <span className={`truncate ${yearLeads ? '' : LEAD}`}>{detail}</span>
                       );
                     if (!node) return null;
                     return <React.Fragment key={part}>{node}</React.Fragment>;

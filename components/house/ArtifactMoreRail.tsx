@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { Icon } from '@/components/ui/Icons';
 import type { MoreArtifact } from '@/lib/content/artifact';
+import ArtifactCaption from '@/components/house/ArtifactCaption';
 
 export default function ArtifactMoreRail({
   artifacts,
@@ -19,7 +20,6 @@ export default function ArtifactMoreRail({
   const [edges, setEdges] = useState({ start: true, end: true });
 
   const ink = isDarkBg ? 'text-white' : 'text-[#0B0B0C]';
-  const inkSoft = isDarkBg ? 'text-white/55' : 'text-black/55';
   const well = isDarkBg ? 'bg-white/[0.06]' : 'bg-black/[0.06]';
 
   const sync = () => {
@@ -73,7 +73,7 @@ export default function ArtifactMoreRail({
               <Link
                 key={artifact.slug}
                 href={`/artifact/${artifact.slug}`}
-                aria-label={artifact.meta ? `${artifact.name}, ${artifact.meta}` : artifact.name}
+                aria-label={artifact.meta ? `${artifact.name}, ${artifact.meta.replace(' · ', ', ')}` : artifact.name}
                 className="group w-[clamp(160px,17vw,220px)] shrink-0 text-left"
               >
                 <span className={`block aspect-[2/3] w-full overflow-hidden rounded-[8px] ${well}`}>
@@ -90,9 +90,7 @@ export default function ArtifactMoreRail({
                   ) : null}
                 </span>
                 {artifact.meta ? (
-                  <span className={`mt-2 block truncate font-sans text-[12px] font-medium leading-snug tracking-tight ${inkSoft}`}>
-                    {artifact.meta}
-                  </span>
+                  <ArtifactCaption meta={artifact.meta} onDark={isDarkBg} />
                 ) : null}
               </Link>
             ))}
