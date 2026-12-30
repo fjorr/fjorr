@@ -1232,6 +1232,8 @@
     "proposePill": "Indicar uma história",
     "proposeLead": "Conhece uma história que mereça um curta na Fjorr? Indique-a. Se a fizermos, o seu nome entra no filme.",
     "memberNote": "As indicações são para membros. Participar é grátis.",
+    "bannerHeadline": "Conhece uma grande história?",
+    "bannerBody": "Se a fizermos, o seu nome entra no filme.",
     "titleLabel": "Título",
     "titlePlaceholder": "Dê um nome à história",
     "titleCounter": "{n}/50",

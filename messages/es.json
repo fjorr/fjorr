@@ -1232,6 +1232,8 @@
     "proposePill": "Nominar una historia",
     "proposeLead": "¿Conoces una historia que merezca un cortometraje en Fjorr? Nomínala. Si la hacemos, tu nombre va en la película.",
     "memberNote": "Las nominaciones son para miembros. Unirse es gratis.",
+    "bannerHeadline": "¿Conoces una gran historia?",
+    "bannerBody": "Si la hacemos, tu nombre va en la película.",
     "titleLabel": "Título",
     "titlePlaceholder": "Ponle nombre a la historia",
     "titleCounter": "{n}/50",

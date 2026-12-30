@@ -1232,6 +1232,8 @@
     "proposePill": "提名一個故事",
     "proposeLead": "知道一個值得在 Fjorr 拍成短片的故事嗎？提名它。如果我們拍了，你的名字會出現在影片上。",
     "memberNote": "只有會員可以提名。加入是免費的。",
+    "bannerHeadline": "知道一個偉大的故事嗎？",
+    "bannerBody": "如果我們拍了，你的名字會出現在影片上。",
     "titleLabel": "標題",
     "titlePlaceholder": "為故事取個名字",
     "titleCounter": "{n}/50",

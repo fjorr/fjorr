@@ -1232,6 +1232,8 @@
     "proposePill": "Nominera en berättelse",
     "proposeLead": "Känner du till en berättelse som förtjänar en kortfilm på Fjorr? Nominera den. Om vi gör den står ditt namn på filmen.",
     "memberNote": "Nomineringar är för medlemmar. Det är gratis att gå med.",
+    "bannerHeadline": "Känner du till en stor berättelse?",
+    "bannerBody": "Om vi gör den står ditt namn på filmen.",
     "titleLabel": "Titel",
     "titlePlaceholder": "Namnge berättelsen",
     "titleCounter": "{n}/50",

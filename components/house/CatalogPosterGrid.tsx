@@ -34,10 +34,13 @@ export default function CatalogPosterGrid({
   onScrollOffset,
   scrollable = true,
   sortedByYear = false,
+  banner,
 }: {
   items: CatalogPosterItem[];
   /** Sorted by year: every caption leads with the year. */
   sortedByYear?: boolean;
+  /** Full-width strip under the last row of posters. */
+  banner?: React.ReactNode;
   onPlay: (slug: string) => void;
   /** Fires with scrollTop as the results list moves (mobile search compact). */
   onScrollOffset?: (scrollTop: number) => void;
@@ -129,6 +132,7 @@ export default function CatalogPosterGrid({
           </li>
           );
         })}
+        {banner ? <li className="col-span-full">{banner}</li> : null}
       </ul>
     </div>
   );

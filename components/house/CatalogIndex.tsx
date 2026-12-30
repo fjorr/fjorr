@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import CatalogPosterGrid from '@/components/house/CatalogPosterGrid';
 import { parseStoryYear } from '@/lib/story-year';
@@ -44,6 +44,8 @@ type Props = {
   scrollable?: boolean;
   /** Slide the toggles away (search chrome hide-on-scroll). */
   controlsHidden?: boolean;
+  /** Full-width strip under the last row of posters. */
+  banner?: ReactNode;
 };
 
 type SortKey = 'catalog' | 'year';
@@ -73,6 +75,7 @@ export default function CatalogIndex({
   onResultsScroll,
   scrollable = true,
   controlsHidden = false,
+  banner,
 }: Props) {
   const t = useTranslations('Film');
   const [sortKey, setSortKey] = useState<SortKey>('catalog');
@@ -151,6 +154,7 @@ export default function CatalogIndex({
           playable: item.kind !== 'artifact' && !item.comingSoon,
         }))}
         sortedByYear={showControls && sortKey === 'year'}
+        banner={banner}
         onPlay={onPlay}
         onScrollOffset={scrollable ? onResultsScroll : undefined}
         scrollable={scrollable}

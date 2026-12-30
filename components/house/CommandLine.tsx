@@ -11,6 +11,7 @@ import { storySettingDisplay } from '@/lib/story-year';
 import { setSearchReturn } from '@/lib/house-search-return';
 import { pathWithSearchQuery } from '@/lib/house-search-query';
 import { hitSnippet, scoreSearchFields } from '@/lib/search-match';
+import NominateBanner from '@/components/house/NominateBanner';
 import CatalogIndex, { type CatalogKind } from '@/components/house/CatalogIndex';
 import SearchEmpty from '@/components/house/SearchEmpty';
 
@@ -1024,6 +1025,7 @@ export default function CommandLine({
         ) : (
           <CatalogIndex
             items={browseItems.map(toIndexItem)}
+            banner={embedded ? <NominateBanner /> : undefined}
             scrollable={false}
             controlsHidden={chromeHidden}
             onPlay={playFromCatalog}
