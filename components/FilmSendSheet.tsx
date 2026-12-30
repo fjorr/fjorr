@@ -49,7 +49,11 @@ function formatLocation(
 }
 
 const LINK_CLASS =
-  'flex w-full items-center gap-3.5 border-0 bg-transparent px-0 py-2.5 text-left font-sans text-[15px] font-semibold leading-none tracking-tight text-[#0B0B0C] no-underline transition-opacity hover:opacity-55';
+  'flex w-full items-center gap-3.5 border-0 bg-transparent px-0 py-2.5 text-left font-sans text-[15px] font-semibold leading-none tracking-tight no-underline transition-[color,opacity] duration-200 active:text-[#0071E3] active:opacity-100';
+
+/** Blue while it says "Copied", so the click is easy to see. */
+const lineClass = (done = false) =>
+  `${LINK_CLASS} ${done ? 'text-[#0071E3]' : 'text-[#0B0B0C] hover:opacity-55'}`;
 
 function LineIcon({ name }: { name: IconName }) {
   return (
@@ -223,7 +227,7 @@ export default function FilmSendSheet({
           <button
             type="button"
             onClick={() => handleCopy('moment', momentPayload)}
-            className={`${LINK_CLASS} mt-6`}
+            className={`${lineClass(copied === 'moment')} mt-6`}
           >
             <LineIcon name="copy" />
             {copied === 'moment'
@@ -238,23 +242,23 @@ export default function FilmSendSheet({
           <button
             type="button"
             onClick={() => handleCopy('link', filmUrl)}
-            className={LINK_CLASS}
+            className={lineClass(copied === 'link')}
           >
             <LineIcon name="copy" />
             {copied === 'link' ? t('sendCopied') : t('sendCopyLink')}
           </button>
-          <a href={emailHref} onClick={onClose} className={LINK_CLASS}>
+          <a href={emailHref} onClick={onClose} className={lineClass()}>
             <LineIcon name="email" />
             {t('sendEmail')}
           </a>
-          <a href={smsHref} onClick={onClose} className={LINK_CLASS}>
+          <a href={smsHref} onClick={onClose} className={lineClass()}>
             <LineIcon name="message" />
             {t('sendMessages')}
           </a>
           <button
             type="button"
             onClick={() => handleCopy('embed', embedSnippet)}
-            className={LINK_CLASS}
+            className={lineClass(copied === 'embed')}
           >
             <LineIcon name="code" />
             {copied === 'embed' ? t('sendCopied') : t('sendCopyEmbed')}
