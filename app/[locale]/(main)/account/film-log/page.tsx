@@ -81,7 +81,6 @@ function previewFilmLogs(): FilmLogEntry[] {
       .replace(/[^a-z0-9]+/g, '-')
       .replace(/^-|-$/g, ''),
     film_poster: null,
-    voyage_poster: null,
     film_runtime: 3600 + i * 240,
     film_release_date: null,
     film_theme: PREVIEW_THEMES[i] ?? null,
@@ -93,12 +92,12 @@ export default async function AccountFilmLogPage({
 }: {
   searchParams?: Promise<{ preview?: string }>;
 }) {
-  const { user, profile } = await requireOwnAccount('/account/film-log');
   const params = (await searchParams) || {};
-  const logs =
-    params.preview === 'rail'
-      ? previewFilmLogs()
-      : await getOwnFilmLogs(user.id);
+  // Side by side, so the films don't wait for the account check. Redirects still win.
+  const [{ profile }, logs] = await Promise.all([
+    requireOwnAccount('/account/film-log'),
+    params.preview === 'rail' ? previewFilmLogs() : getOwnFilmLogs(),
+  ]);
   const t = await getTranslations('Account');
 
   return (

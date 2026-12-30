@@ -6,6 +6,7 @@
 'use server';
 
 import { createClient } from '@/lib/supabase/server';
+import { watchCode } from '@/lib/watch-code';
 
 export type FilmLogEntry = {
   film_id: string;
@@ -22,8 +23,8 @@ export type FilmLogEntry = {
   film_name: string;
   film_slug: string;
   film_poster: string | null;
-  /** Square cutout for the film log. */
-  voyage_poster: string | null;
+  /** Secret code for this watch, e.g. "K7F-29Q". Own film log only. */
+  watch_code?: string;
   /** Runtime in seconds (film table). */
   film_runtime: number | null;
   /** ISO date or null. */
@@ -59,7 +60,6 @@ function mapFilmLogRow(
     // Only films with a page to link to.
     film_slug: ['live', 'early'].includes(film?.status) ? String(film.slug || '') : '',
     film_poster: film?.blok_tall ? String(film.blok_tall) : null,
-    voyage_poster: film?.voyage_poster ? String(film.voyage_poster) : null,
     film_runtime: Number.isFinite(runtime) && runtime > 0 ? runtime : null,
     film_release_date: film?.release_date ? String(film.release_date) : null,
     film_theme: theme?.name ? String(theme.name) : null,
@@ -72,27 +72,18 @@ async function loadFilmLogRows(
   limit: number
 ) {
   const supabase = await createClient();
-  const run = (columns: string) =>
-    supabase
-      .from('film_view_record')
-      .select(columns)
-      .eq('user_id', userId)
-      .order('recorded_at', { ascending: false })
-      .limit(limit);
+  const { data, error } = await supabase
+    .from('film_view_record')
+    .select(select)
+    .eq('user_id', userId)
+    .order('recorded_at', { ascending: false })
+    .limit(limit);
 
-  const first = await run(select);
-  if (!first.error) return first.data.filter(hasFilm);
-  if (!/voyage_poster/i.test(first.error.message)) {
-    console.error('film logs failed:', first.error.message);
+  if (error) {
+    console.error('film logs failed:', error.message);
     return [];
   }
-
-  const second = await run(select.replace(/,?\s*voyage_poster/g, ''));
-  if (second.error) {
-    console.error('film logs failed:', second.error.message);
-    return [];
-  }
-  return second.data.filter(hasFilm);
+  return data.filter(hasFilm);
 }
 
 /** The reader can't see a film that isn't public to them, so its entry is left out. */
@@ -108,8 +99,7 @@ const ACCOUNT_FILM_LOG_SELECT = `
     name,
     slug,
     status,
-    blok_tall,
-    voyage_poster
+    blok_tall
   )
 `;
 
@@ -130,7 +120,6 @@ const FILM_LOG_SELECT = `
     slug,
     status,
     blok_tall,
-    voyage_poster,
     runtime,
     release_date,
     theme ( name, slug )
@@ -181,8 +170,12 @@ export async function getOwnFilmLogs(
     uid = user.id;
   }
 
-  const data = await loadFilmLogRows(uid, ACCOUNT_FILM_LOG_SELECT, OWN_LOG_LIMIT);
-  return data.map((row) => mapFilmLogRow(row));
+  const owner = uid;
+  const data = await loadFilmLogRows(owner, ACCOUNT_FILM_LOG_SELECT, OWN_LOG_LIMIT);
+  return data.map((row) => {
+    const entry = mapFilmLogRow(row);
+    return { ...entry, watch_code: watchCode(owner, entry.film_id) };
+  });
 }
 
 /** Public film log for a member (RLS requires profile.is_public). */

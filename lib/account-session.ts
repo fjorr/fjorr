@@ -22,12 +22,15 @@ export async function requireOwnAccount(
     redirect(`/signin?next=${encodeURIComponent(nextPath)}`);
   }
 
-  const profile = await ensureOwnProfile(user.id);
+  const [profile, member] = await Promise.all([
+    ensureOwnProfile(user.id),
+    isOwnMember(user.id),
+  ]);
   if (!profile) {
     redirect(`/signin?next=${encodeURIComponent('/membership')}`);
   }
 
-  if (!(await isOwnMember(user.id))) {
+  if (!member) {
     redirect('/membership');
   }
 

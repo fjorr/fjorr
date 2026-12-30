@@ -1,6 +1,7 @@
 'use client';
 
 import { useLocale, useTranslations } from 'next-intl';
+import { Check } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import SheetEnter from '@/components/house/SheetEnter';
 import type { FilmLogEntry } from '@/lib/film-record-actions';
@@ -17,46 +18,54 @@ function formatStampDate(iso: string, locale: string) {
   }
 }
 
-function LogPoster({ entry }: { entry: FilmLogEntry }) {
+/** The film's own poster with a small check on it, and the day and secret code of the watch below. */
+function LogPoster({ entry, position }: { entry: FilmLogEntry; position: number }) {
   const locale = useLocale();
+  const t = useTranslations('Film');
   const date = formatStampDate(entry.recorded_at, locale);
-  const href = entry.film_slug ? `/film/${entry.film_slug}` : undefined;
 
-  const className =
-    'relative z-0 flex h-full flex-col overflow-hidden rounded-[18px] bg-white text-left text-[#0B0B0C] shadow-[3px_5px_30px_rgba(0,0,0,0.12)] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:z-10 hover:scale-[1.03] motion-reduce:transition-none motion-reduce:hover:scale-100';
+  const code = entry.watch_code ? `№ ${entry.watch_code}` : null;
 
   const body = (
     <>
-      <div className="flex flex-col gap-1 px-6 pt-5 pb-4">
-        <p className="m-0 line-clamp-2 font-sans text-[15px] font-semibold leading-snug tracking-tight">
-          {entry.film_name}
-        </p>
-        <p className="m-0 font-sans text-[12px] font-medium text-black/55">
-          {date || '\u00a0'}
-        </p>
-      </div>
-      <div
-        className={`relative mt-auto aspect-square w-full ${
-          entry.voyage_poster ? 'bg-white' : 'bg-[#F5F5F7]'
-        }`}
-      >
-        {entry.voyage_poster ? (
+      <span className="relative block aspect-[2/3] w-full overflow-hidden rounded-[8px] bg-black/[0.06]">
+        {entry.film_poster ? (
+          // eslint-disable-next-line @next/next/no-img-element
           <img
-            src={entry.voyage_poster}
+            src={entry.film_poster}
             alt=""
-            className="absolute inset-0 h-full w-full object-cover object-bottom"
+            loading={position < 6 ? 'eager' : 'lazy'}
+            decoding="async"
+            draggable={false}
+            className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.02] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
           />
-        ) : null}
-      </div>
+        ) : (
+          <span className="flex h-full items-center justify-center px-3 text-center font-sans text-[12px] font-semibold text-black/55">
+            {entry.film_name}
+          </span>
+        )}
+        <span className="absolute right-2 top-2 flex h-5 w-5 items-center justify-center rounded-full bg-white text-[#0B0B0C] shadow-[0_1px_6px_rgba(0,0,0,0.18)]">
+          <Check className="h-3 w-3" strokeWidth={3} aria-hidden />
+        </span>
+      </span>
+      <span className="mt-2 flex flex-wrap items-center gap-x-2 font-sans text-[12px] font-medium leading-snug tracking-tight text-black/55">
+        {date ? <span className="font-semibold text-[#0B0B0C]">{date}</span> : null}
+        {code ? <span className="whitespace-nowrap">{code}</span> : null}
+      </span>
     </>
   );
 
-  if (!href) {
-    return <div className={className}>{body}</div>;
+  const label = [entry.film_name, date && t('watchedOn', { date }), code].filter(Boolean).join(', ');
+  if (!entry.film_slug) {
+    return (
+      <div role="img" aria-label={label} className="group block">
+        {body}
+      </div>
+    );
   }
 
   return (
-    <Link href={href} className={className}>
+    <Link href={`/film/${entry.film_slug}`} aria-label={label} className="group block">
       {body}
     </Link>
   );
@@ -108,12 +117,12 @@ export default function FilmLogBoard({
       {pageHeader}
       <SheetEnter className="w-full">
         <ul
-          className="m-0 grid w-full list-none grid-cols-2 gap-3 p-0 md:grid-cols-4 md:gap-4 xl:grid-cols-6"
+          className="m-0 grid w-full list-none grid-cols-2 gap-x-3 gap-y-5 p-0 md:grid-cols-4 md:gap-x-4 md:gap-y-6 xl:grid-cols-6"
           aria-label={title}
         >
-          {logs.map((entry) => (
-            <li key={entry.film_id} className="relative hover:z-10">
-              <LogPoster entry={entry} />
+          {logs.map((entry, position) => (
+            <li key={entry.film_id}>
+              <LogPoster entry={entry} position={position} />
             </li>
           ))}
         </ul>

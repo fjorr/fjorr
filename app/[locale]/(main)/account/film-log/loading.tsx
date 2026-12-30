@@ -1,4 +1,4 @@
-/** Film log loading — title, subhead, then a grid of poster cards. */
+/** Film log loading — title, subhead, then a grid of posters. */
 export default function FilmLogLoading() {
   return (
     <div className="flex min-h-[calc(100dvh-56px)] w-full flex-col bg-[#F5F5F7] text-[#0B0B0C]">
@@ -9,17 +9,11 @@ export default function FilmLogLoading() {
             <div className="h-5 w-72 max-w-full rounded bg-black/[0.05]" />
           </header>
 
-          <ul className="m-0 grid w-full list-none grid-cols-2 gap-3 p-0 md:grid-cols-4 md:gap-4 xl:grid-cols-6">
+          <ul className="m-0 grid w-full list-none grid-cols-2 gap-x-3 gap-y-5 p-0 md:grid-cols-4 md:gap-x-4 md:gap-y-6 xl:grid-cols-6">
             {Array.from({ length: 8 }).map((_, i) => (
               <li key={i} aria-hidden>
-                <div className="overflow-hidden rounded-[18px] bg-white shadow-[3px_5px_30px_rgba(0,0,0,0.12)]">
-                  <div className="flex flex-col gap-1 px-6 pt-5 pb-4">
-                    <div className="h-5 w-10 rounded bg-black/[0.06]" />
-                    <div className="h-8 w-full rounded bg-black/[0.05]" />
-                    <div className="h-3 w-16 rounded bg-black/[0.05]" />
-                  </div>
-                  <div className="aspect-square w-full bg-[#F5F5F7]" />
-                </div>
+                <div className="aspect-[2/3] w-full rounded-[8px] bg-black/[0.06]" />
+                <div className="mt-2 h-[17px] w-20 rounded bg-black/[0.05]" />
               </li>
             ))}
           </ul>
