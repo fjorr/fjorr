@@ -77,6 +77,7 @@ export default async function AccountBureauxPage({
   const tj = await getTranslations('Join');
   const tb = await getTranslations('Bureaux');
   const justJoined = joined === '1';
+  const price = formatPrice(getBureauxMonthlyAmountCents(), locale);
 
   let membership = await getOwnBureauxMembership(user.id);
   const active = isBureauxMembershipActive(membership);
@@ -185,13 +186,11 @@ export default async function AccountBureauxPage({
                 {tj('becomeSupporter')}
               </h2>
               <p className="m-0 mt-2 font-sans text-[17px] font-bold leading-snug text-[#0B0B0C]">
-                {tb('joinPriceAside', {
-                  price: formatPrice(getBureauxMonthlyAmountCents(), locale),
-                })}
+                {tb('joinPriceAside', { price })}
               </p>
             </div>
             <p className="m-0 text-balance font-sans text-[15px] font-medium leading-relaxed text-black/55">
-              {tj('supportLead')}
+              {tj('supportLead', { price })}
             </p>
             <Link
               href="/membership"
