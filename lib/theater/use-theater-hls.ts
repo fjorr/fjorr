@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import type Hls from 'hls.js';
+import { startEstimate } from '@/lib/theater/start-estimate';
 
 type Args = {
   /** Live video node (from callback ref) — do not rely on ref.current alone in effects. */
@@ -57,41 +58,59 @@ export function useTheaterHls({
       }
     };
 
-    if (mediaElement.canPlayType('application/vnd.apple.mpegurl')) {
+    const canPlayNatively = Boolean(mediaElement.canPlayType('application/vnd.apple.mpegurl'));
+
+    const playNatively = () => {
+      mediaElement.addEventListener('loadedmetadata', markReady, { once: true });
       mediaElement.src = hlsUrl;
       mediaElement.load();
-      const onMeta = () => markReady();
-      if (mediaElement.readyState >= 1) markReady();
-      else mediaElement.addEventListener('loadedmetadata', onMeta, { once: true });
+    };
+
+    const detachNative = () => {
+      mediaElement.removeEventListener('loadedmetadata', markReady);
+      mediaElement.removeAttribute('src');
+      mediaElement.load();
+    };
+
+    // Apple's own player is best on Apple browsers. Chrome also says it can play these
+    // films itself, but it starts them blurry, so everything else uses hls.js.
+    const isAppleBrowser = 'WebKitPlaybackTargetAvailabilityEvent' in window;
+    if (isAppleBrowser && canPlayNatively) {
+      playNatively();
       return () => {
         cancelled = true;
-        mediaElement.removeEventListener('loadedmetadata', onMeta);
-        if (hlsRef.current) {
-          hlsRef.current.destroy();
-          hlsRef.current = null;
-        }
-        mediaElement.removeAttribute('src');
-        mediaElement.load();
+        detachNative();
       };
     }
 
+    let usedNative = false;
     let hls: Hls | null = null;
 
     import('hls.js')
       .then(({ default: Hls }) => {
         if (cancelled) return;
         if (!Hls.isSupported()) {
+          if (canPlayNatively) {
+            usedNative = true;
+            playNatively();
+            return;
+          }
           mediaElement.src = `https://stream.mux.com/${playbackId}/high.mp4`;
           mediaElement.load();
           markReady();
           return;
         }
 
+        const estimate = startEstimate(
+          (navigator as Navigator & { connection?: { downlink?: number } }).connection?.downlink
+        );
         hls = new Hls({
           enableWorker: true,
           lowLatencyMode: false,
           backBufferLength: 30,
           startLevel: -1,
+          // With a known speed, start at the version that fits it instead of testing first.
+          ...(estimate ? { abrEwmaDefaultEstimate: estimate, testBandwidth: false } : {}),
         });
         hlsRef.current = hls;
         hls.loadSource(hlsUrl);
@@ -113,6 +132,7 @@ export function useTheaterHls({
 
     return () => {
       cancelled = true;
+      if (usedNative) detachNative();
       if (hls) {
         hls.destroy();
       }
