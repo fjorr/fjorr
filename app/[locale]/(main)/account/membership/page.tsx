@@ -11,11 +11,13 @@ import { isFoundingMember } from '@/lib/bureaux-status';
 import { requireOwnAccount } from '@/lib/account-session';
 import {
   ensureBureauxNumber,
+  getBureauxMonthlyAmountCents,
   getOwnBureauxLineage,
   getOwnBureauxMembership,
   isBureauxMembershipActive,
 } from '@/lib/bureaux';
 import { getOwnBureauxCardOnFile } from '@/lib/bureaux-actions';
+import { formatPrice } from '@/lib/format-price';
 
 function formatDate(iso: string | null, locale: string) {
   if (!iso) return null;
@@ -73,6 +75,7 @@ export default async function AccountBureauxPage({
   const locale = await getLocale();
   const t = await getTranslations('Account');
   const tj = await getTranslations('Join');
+  const tb = await getTranslations('Bureaux');
   const justJoined = joined === '1';
 
   let membership = await getOwnBureauxMembership(user.id);
@@ -177,6 +180,16 @@ export default async function AccountBureauxPage({
 
         {!active ? (
           <div className="flex w-full flex-col items-center gap-4">
+            <div>
+              <h2 className="m-0 text-balance font-[family-name:var(--font-circular-black)] text-[1.5rem] font-[900] leading-[1.05] tracking-[-0.03em] text-[#0B0B0C]">
+                {tj('becomeSupporter')}
+              </h2>
+              <p className="m-0 mt-2 font-sans text-[17px] font-bold leading-snug text-[#0B0B0C]">
+                {tb('joinPriceAside', {
+                  price: formatPrice(getBureauxMonthlyAmountCents(), locale),
+                })}
+              </p>
+            </div>
             <p className="m-0 text-balance font-sans text-[15px] font-medium leading-relaxed text-black/55">
               {tj('supportLead')}
             </p>

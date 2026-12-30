@@ -16,20 +16,9 @@ import {
   isBureauxMembershipActive,
   isMember,
 } from '@/lib/bureaux';
+import { formatPrice } from '@/lib/format-price';
 import { safeInternalPath } from '@/lib/site-gate';
 import { syncBureauxGiftFromCheckoutSession } from '@/lib/bureaux-gift';
-
-function formatPrice(cents: number, locale: string) {
-  try {
-    return new Intl.NumberFormat(locale, {
-      style: 'currency',
-      currency: 'USD',
-      maximumFractionDigits: 0,
-    }).format(cents / 100);
-  } catch {
-    return `$${Math.round(cents / 100)}`;
-  }
-}
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = (await getLocale()) as AppLocale;

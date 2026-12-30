@@ -1278,6 +1278,7 @@
     "joinError": "잘 되지 않았습니다. 잠시 후 다시 시도해 주세요.",
     "checkEmail": "이메일을 확인하세요.",
     "sendError": "링크를 보내지 못했습니다. 1분 후 다시 시도해 주세요.",
+    "becomeSupporter": "후원 멤버 되기",
     "supportHeadline": "Fjorr를 후원하세요.",
     "supportCta": "Fjorr 후원하기",
     "freeMember": "무료 멤버",
