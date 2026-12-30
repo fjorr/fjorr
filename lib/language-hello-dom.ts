@@ -18,6 +18,13 @@ export const LANGUAGE_HELLO: Record<AppLocale, string> = {
 const ROOT_ID = 'fjorr-lang-hello';
 const STORAGE_KEY = 'fjorr-lang-hello';
 
+/** Until the cover is solid white. Matches .lang-hello in globals.css. */
+export const HELLO_COVER_MS = 220;
+/** How long the greeting stays up in all, counted from the choice. */
+export const HELLO_HOLD_MS = 1250;
+/** Matches the full .lang-hello-exit sequence in globals.css. */
+const HELLO_EXIT_MS = 680;
+
 export type LanguageHelloPending = {
   locale: AppLocale;
   at: number;
@@ -56,10 +63,11 @@ export function showLanguageHello(locale: AppLocale) {
     /* private mode */
   }
 
-  paintHello(locale);
+  paintHello(locale, 0);
 }
 
-function paintHello(locale: AppLocale) {
+/** `elapsed` keeps a repainted cover in step instead of starting its entrance again. */
+function paintHello(locale: AppLocale, elapsed: number) {
   let root = document.getElementById(ROOT_ID);
   if (!root) {
     root = document.createElement('div');
@@ -70,22 +78,38 @@ function paintHello(locale: AppLocale) {
   root.setAttribute('role', 'status');
   root.setAttribute('aria-live', 'polite');
   root.setAttribute('aria-label', LANGUAGE_HELLO[locale]);
-  root.className = [
-    'fixed inset-0 z-[80] flex items-center justify-center',
-    'bg-white text-[#0B0B0C]',
-  ].join(' ');
+  // Styled in globals.css: Tailwind does not read lib/, so utility classes here can go missing.
+  root.className = 'lang-hello';
   root.style.cssText = '';
-  root.classList.remove('lang-hello-exit');
+  root.style.setProperty('--lang-hello-elapsed', `${-elapsed}ms`);
 
   root.innerHTML = '';
   const word = document.createElement('span');
-  word.className = 'px-6 text-center font-futura leading-[1.05] text-[#0B0B0C]';
-  word.style.fontSize = 'clamp(3rem, 8vw, 4.5rem)';
+  word.className = 'lang-hello-word font-futura';
   word.textContent = LANGUAGE_HELLO[locale];
   root.appendChild(word);
 }
 
-/** Opacity-only exit, then remove. Resolves when the cover is gone. */
+/** Resolves once the pictures on screen have loaded, or after `limit` ms. */
+export function whenPageSettles(limit = 900): Promise<void> {
+  const waiting = Array.from(document.images).filter((img) => {
+    if (img.complete) return false;
+    const box = img.getBoundingClientRect();
+    return (
+      box.width > 0 &&
+      box.bottom > 0 &&
+      box.top < window.innerHeight &&
+      box.right > 0 &&
+      box.left < window.innerWidth
+    );
+  });
+  if (!waiting.length) return Promise.resolve();
+  const loaded = Promise.all(waiting.map((img) => img.decode().catch(() => {})));
+  const timeout = new Promise<void>((resolve) => window.setTimeout(resolve, limit));
+  return Promise.race([loaded.then(() => {}), timeout]);
+}
+
+/** The word lifts away, the cover fades, then it is removed. Resolves when it is gone. */
 export function fadeLanguageHello(): Promise<void> {
   return new Promise((resolve) => {
     if (typeof document === 'undefined') {
@@ -136,7 +160,7 @@ export function fadeLanguageHello(): Promise<void> {
     }
 
     root.addEventListener('animationend', onEnd);
-    window.setTimeout(finish, 500);
+    window.setTimeout(finish, HELLO_EXIT_MS + 100);
   });
 }
 
@@ -155,7 +179,7 @@ export function resumeLanguageHello(): AppLocale | null {
   const pending = peekLanguageHello();
   if (!pending) return null;
   if (!document.getElementById(ROOT_ID)) {
-    paintHello(pending.locale);
+    paintHello(pending.locale, Date.now() - pending.at);
   }
   return pending.locale;
 }

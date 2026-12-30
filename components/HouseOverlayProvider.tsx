@@ -21,9 +21,12 @@ import { stripLocalePrefix, type AppLocale } from '@/i18n/config';
 import {
   clearLanguageHello,
   fadeLanguageHello,
+  HELLO_COVER_MS,
+  HELLO_HOLD_MS,
   peekLanguageHello,
   resumeLanguageHello,
   showLanguageHello,
+  whenPageSettles,
 } from '@/lib/language-hello-dom';
 import {
   peekSearchReturn,
@@ -178,18 +181,18 @@ export function HouseOverlayProvider({ children }: { children: ReactNode }) {
       // locale is live (see locale effect) — never reveal the old language.
       setLangHelloLock(true);
       showLanguageHello(code);
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-          setActive(null);
-          router.replace(href, { locale: code });
-        });
-      });
+      const startedAt = peekLanguageHello()?.at;
+      window.setTimeout(() => {
+        setActive(null);
+        router.replace(href, { locale: code });
+      }, HELLO_COVER_MS);
 
       // Safety net if locale never flips (should be rare).
       window.setTimeout(() => {
-        if (!peekLanguageHello()) return;
+        const pending = peekLanguageHello();
+        if (!pending || pending.at !== startedAt) return;
         void fadeLanguageHello().then(() => setLangHelloLock(false));
-      }, 2800);
+      }, 4500);
     },
     [router]
   );
@@ -215,11 +218,18 @@ export function HouseOverlayProvider({ children }: { children: ReactNode }) {
 
     resumeLanguageHello();
     setLangHelloLock(true);
-    const hold = Math.max(350, 1000 - (Date.now() - pending.at));
+    let cancelled = false;
+    const hold = Math.max(350, HELLO_HOLD_MS - (Date.now() - pending.at));
     const fadeTimer = window.setTimeout(() => {
-      void fadeLanguageHello().then(() => setLangHelloLock(false));
+      void whenPageSettles().then(() => {
+        if (cancelled) return;
+        void fadeLanguageHello().then(() => setLangHelloLock(false));
+      });
     }, hold);
-    return () => window.clearTimeout(fadeTimer);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(fadeTimer);
+    };
   }, [locale]);
 
   useEffect(() => {
