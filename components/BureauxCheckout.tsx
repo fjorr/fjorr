@@ -712,14 +712,8 @@ export default function BureauxCheckout({
       </div>
       </SheetEnter>
 
-      <SheetEnter delay={260}>
-        <p className="m-0 mt-4 max-w-[22rem] text-balance font-sans text-[13px] font-medium leading-relaxed text-black/55">
-          {supporting ? t('cancelAnytime') : tj('freeNote')}
-        </p>
-      </SheetEnter>
-
       {(options && checkoutEmail) || loading || (error && !fieldError) ? (
-      <div className="mt-4 flex w-full flex-col gap-4">
+      <div className="mt-4 flex w-full max-w-[22rem] flex-col gap-4">
         {options && checkoutEmail ? (
           <div className="w-full text-left">
             <Elements
@@ -750,6 +744,12 @@ export default function BureauxCheckout({
         ) : null}
       </div>
       ) : null}
+
+      <SheetEnter delay={260}>
+        <p className="m-0 mt-4 max-w-[22rem] text-balance font-sans text-[13px] font-medium leading-relaxed text-black/55">
+          {supporting ? t('cancelAnytime') : tj('freeNote')}
+        </p>
+      </SheetEnter>
 
       {!signedIn ? (
       <SheetEnter delay={320}>
