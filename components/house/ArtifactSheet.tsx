@@ -3,7 +3,6 @@
 import { useTranslations } from 'next-intl';
 import { Link, useRouter } from '@/i18n/navigation';
 import { storySettingDisplay } from '@/lib/story-year';
-import RuntimeTag from '@/components/house/RuntimeTag';
 
 export type ArtifactSheetFilm = {
   id?: string | null;
@@ -262,7 +261,7 @@ export default function ArtifactSheet({
                           {tFilm('comingSoon')}
                         </span>
                       ) : runtime ? (
-                        <RuntimeTag runtime={runtime} />
+                        <span className="shrink-0">{runtime}</span>
                       ) : null}
                     </span>
                   ) : null}

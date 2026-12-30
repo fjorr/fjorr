@@ -46,7 +46,6 @@ import {
 } from '@/components/house/house-stage-margins';
 import { useHouseStageBleed } from '@/components/house/use-house-stage-bleed';
 import { storySettingDisplay } from '@/lib/story-year';
-import RuntimeTag from '@/components/house/RuntimeTag';
 
 const CinemaTheater = dynamic(() => import('@/components/CinemaTheater'), {
   ssr: false,
@@ -227,7 +226,7 @@ function FilmEndRail({
                           {comingSoon}
                         </span>
                       ) : runtime ? (
-                        <RuntimeTag runtime={runtime} />
+                        <span className="shrink-0">{runtime}</span>
                       ) : null}
                     </span>
                   ) : null}

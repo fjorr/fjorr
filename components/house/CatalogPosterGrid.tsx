@@ -2,7 +2,6 @@
 
 import React from 'react';
 import { useTranslations } from 'next-intl';
-import RuntimeTag from '@/components/house/RuntimeTag';
 
 export type CatalogPosterItem = {
   id: string;
@@ -19,7 +18,7 @@ export type CatalogPosterItem = {
   yearFirst?: boolean;
   /** Shows captionDetail as a small outlined chip. */
   comingSoon?: boolean;
-  /** Released film: captionDetail is a runtime shown with a play mark. */
+  /** Released film: captionDetail is a runtime. */
   playable?: boolean;
 };
 
@@ -117,7 +116,7 @@ export default function CatalogPosterGrid({
                           {detail}
                         </span>
                       ) : item.playable ? (
-                        <RuntimeTag runtime={detail} />
+                        <span className="shrink-0">{detail}</span>
                       ) : (
                         <span className={`truncate ${yearLeads ? '' : LEAD}`}>{detail}</span>
                       );
