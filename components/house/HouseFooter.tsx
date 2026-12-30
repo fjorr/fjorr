@@ -58,6 +58,11 @@ export default function HouseFooter({
   const label = localeLabels[locale];
   const onDark = variant === 'light';
 
+  // A link to the page you're already on goes nowhere, so close the open sheet to show it.
+  const closeSheetIfHere = (href: string) => () => {
+    if (pathname === href && overlay?.active) overlay.close();
+  };
+
   const handleSubscribeClick = (
     event: React.MouseEvent<HTMLAnchorElement>
   ) => {
@@ -148,6 +153,7 @@ export default function HouseFooter({
         <>
           <Link
             href="/about"
+            onClick={closeSheetIfHere('/about')}
             aria-current={onAbout ? 'page' : undefined}
             className={textLinkClass(onAbout)}
           >
@@ -155,6 +161,7 @@ export default function HouseFooter({
           </Link>
           <Link
             href="/nominate"
+            onClick={closeSheetIfHere('/nominate')}
             aria-current={onNominate ? 'page' : undefined}
             className={textLinkClass(onNominate)}
           >
@@ -184,6 +191,7 @@ export default function HouseFooter({
           ) : null}
           <Link
             href="/legal"
+            onClick={closeSheetIfHere('/legal')}
             aria-label={tFooter('legalAria')}
             aria-current={onLegalPages ? 'page' : undefined}
             className={iconBtn(onLegalPages)}
