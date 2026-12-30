@@ -413,19 +413,9 @@ export default function ExhibitionSheet({
             <h2 className={`mb-4 ${type.section}`}>{t('overviewLabel')}</h2>
             <FilmCopy text={overview} className={type.body} />
             {metaNodes.length > 0 ? (
-              <div className="mt-3 flex flex-wrap items-center justify-start gap-x-2 gap-y-1.5">
+              <div className="mt-3 flex flex-wrap items-center justify-start gap-x-3 gap-y-1.5">
                 {metaNodes.map((node, index) => (
-                  <React.Fragment key={index}>
-                    {index > 0 ? (
-                      <span
-                        className="select-none text-[13px] font-medium text-black/25"
-                        aria-hidden
-                      >
-                        ·
-                      </span>
-                    ) : null}
-                    {node}
-                  </React.Fragment>
+                  <React.Fragment key={index}>{node}</React.Fragment>
                 ))}
               </div>
             ) : null}

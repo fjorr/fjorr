@@ -192,7 +192,7 @@ function FilmEndRail({
               const year = railYear(item);
               const runtime = item.comingSoon ? null : railRuntime(item);
               const comingSoon = item.comingSoon ? t('comingSoon') : null;
-              const caption = [year, comingSoon || runtime].filter(Boolean).join(' · ');
+              const caption = [year, comingSoon || runtime].filter(Boolean).join(', ');
               return (
                 <button
                   key={item.id}
@@ -218,17 +218,14 @@ function FilmEndRail({
                     ) : null}
                   </span>
                   {caption ? (
-                    <span className="mt-2 flex min-w-0 items-center gap-1 font-sans text-[12px] font-medium leading-snug tracking-tight text-black/55">
+                    <span className="mt-2 flex min-w-0 items-center gap-2 font-sans text-[12px] font-medium leading-snug tracking-tight text-black/55">
                       {year ? <span className="truncate">{year}</span> : null}
                       {comingSoon ? (
-                        <span className="ml-0.5 shrink-0 rounded-full border border-black/15 px-1.5 py-[3px] text-[10px] font-semibold leading-none text-black/60">
+                        <span className="shrink-0 rounded-full border border-black/15 px-1.5 py-[3px] text-[10px] font-semibold leading-none text-black/60">
                           {comingSoon}
                         </span>
                       ) : runtime ? (
-                        <>
-                          {year ? <span aria-hidden>·</span> : null}
-                          <RuntimeTag runtime={runtime} />
-                        </>
+                        <RuntimeTag runtime={runtime} />
                       ) : null}
                     </span>
                   ) : null}

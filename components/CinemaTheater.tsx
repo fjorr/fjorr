@@ -1084,7 +1084,7 @@ function CinemaTheater({
         : Array.isArray(rawLoc)
           ? rawLoc.map((v) => String(v).trim()).filter(Boolean).join(', ') || null
           : null;
-    if (setting && place) return `${setting} · ${place}`;
+    if (setting && place) return `${setting} ${place}`;
     return setting || place || undefined;
   })();
 

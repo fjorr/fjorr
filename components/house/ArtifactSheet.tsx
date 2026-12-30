@@ -223,7 +223,7 @@ export default function ArtifactSheet({
                 const runtime = comingSoon ? null : runtimeLabel(movie.runtime);
                 const caption = [year, comingSoon ? tFilm('comingSoon') : runtime]
                   .filter(Boolean)
-                  .join(' · ');
+                  .join(', ');
 
                 const card = (
                   <span className="block">
@@ -250,22 +250,19 @@ export default function ArtifactSheet({
                   </span>
                   {caption ? (
                     <span
-                      className={`mt-2 flex min-w-0 items-center gap-1 text-left font-sans text-[12px] font-medium leading-snug tracking-tight ${inkSoft}`}
+                      className={`mt-2 flex min-w-0 items-center gap-2 text-left font-sans text-[12px] font-medium leading-snug tracking-tight ${inkSoft}`}
                     >
                       {year ? <span className="truncate">{year}</span> : null}
                       {comingSoon ? (
                         <span
-                          className={`ml-0.5 shrink-0 rounded-full border px-1.5 py-[3px] text-[10px] font-semibold leading-none ${
+                          className={`shrink-0 rounded-full border px-1.5 py-[3px] text-[10px] font-semibold leading-none ${
                             isDarkBg ? 'border-white/25 text-white/70' : 'border-black/15 text-black/60'
                           }`}
                         >
                           {tFilm('comingSoon')}
                         </span>
                       ) : runtime ? (
-                        <>
-                          {year ? <span aria-hidden>·</span> : null}
-                          <RuntimeTag runtime={runtime} />
-                        </>
+                        <RuntimeTag runtime={runtime} />
                       ) : null}
                     </span>
                   ) : null}

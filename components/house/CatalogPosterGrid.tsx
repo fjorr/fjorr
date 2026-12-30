@@ -15,7 +15,7 @@ export type CatalogPosterItem = {
   captionYear?: string | null;
   /** Rest of the caption, e.g. "3m", "Coming Soon", or "Book". */
   captionDetail?: string | null;
-  /** Films read "1972 · 3m"; artifacts read "Book · 2016". */
+  /** Films read "1972 3m"; artifacts read "Book 2016". */
   yearFirst?: boolean;
   /** Shows captionDetail as a small outlined chip. */
   comingSoon?: boolean;
@@ -70,7 +70,7 @@ export default function CatalogPosterGrid({
           const detail = item.captionDetail || null;
           const yearLeads = highlightYear || item.yearFirst !== false;
           const parts = (yearLeads ? [year, detail] : [detail, year]).filter(Boolean);
-          const caption = parts.join(' · ');
+          const caption = parts.join(', ');
           return (
           <li key={item.id}>
             <button
@@ -102,8 +102,8 @@ export default function CatalogPosterGrid({
                 )}
               </span>
               {caption ? (
-                <span className="mt-2 flex min-w-0 items-center gap-1 font-sans text-[12px] font-medium leading-snug tracking-tight text-black/55">
-                  {(yearLeads ? ['year', 'detail'] : ['detail', 'year']).map((part, i, order) => {
+                <span className="mt-2 flex min-w-0 items-center gap-2 font-sans text-[12px] font-medium leading-snug tracking-tight text-black/55">
+                  {(yearLeads ? ['year', 'detail'] : ['detail', 'year']).map((part) => {
                     const node =
                       part === 'year' ? (
                         year ? (
@@ -114,7 +114,7 @@ export default function CatalogPosterGrid({
                           </span>
                         ) : null
                       ) : !detail ? null : item.comingSoon ? (
-                        <span className="ml-0.5 shrink-0 rounded-full border border-black/15 px-1.5 py-[3px] text-[10px] font-semibold leading-none text-black/60">
+                        <span className="shrink-0 rounded-full border border-black/15 px-1.5 py-[3px] text-[10px] font-semibold leading-none text-black/60">
                           {detail}
                         </span>
                       ) : item.playable ? (
@@ -123,15 +123,7 @@ export default function CatalogPosterGrid({
                         <span className="truncate">{detail}</span>
                       );
                     if (!node) return null;
-                    const prev = order[i - 1];
-                    const prevShown = prev === 'year' ? Boolean(year) : prev === 'detail' ? Boolean(detail) : false;
-                    const dot = i > 0 && prevShown && !(part === 'detail' && item.comingSoon);
-                    return (
-                      <React.Fragment key={part}>
-                        {dot ? <span aria-hidden>·</span> : null}
-                        {node}
-                      </React.Fragment>
-                    );
+                    return <React.Fragment key={part}>{node}</React.Fragment>;
                   })}
                 </span>
               ) : null}
