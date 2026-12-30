@@ -74,6 +74,9 @@ export default async function EmbedFilmPage({
           hero_wide: filmData.hero_wide,
           hero_clsx: filmData.hero_clsx,
           release_date: filmData.release_date,
+          runtime: filmData.runtime,
+          title_art_code: filmData.title_art_code,
+          title_art_hex: filmData.title_art_hex,
           language_subtitle: subtitleTracks,
         }}
         startAt={startAt}

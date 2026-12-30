@@ -164,10 +164,10 @@ export function useTheaterChrome({
       setControlsVisible(false);
       return;
     }
-    if (wasLogo && !isPlayingLogo && chassisMode && !isEmbed) {
+    if (wasLogo && !isPlayingLogo && chassisMode) {
       beginChromeSettle();
     }
-  }, [isPlayingLogo, chassisMode, isEmbed, beginChromeSettle]);
+  }, [isPlayingLogo, chassisMode, beginChromeSettle]);
 
   // Idle hide whenever chrome is up — playing or paused (plaque grows back on mobile).
   useEffect(() => {

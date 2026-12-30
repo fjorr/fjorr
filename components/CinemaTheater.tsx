@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import EmbedBar from '@/components/EmbedBar';
 import { createPortal } from 'react-dom';
 import dynamic from 'next/dynamic';
 import { getPathname, usePathname, useRouter } from '@/i18n/navigation';
@@ -152,7 +153,6 @@ function CinemaTheater({
   const plusMode = !isEmbed && theaterMode === 'plus';
 
   const skipBumper =
-    isEmbed ||
     (typeof navigator !== 'undefined' &&
       (() => {
         const conn = (
@@ -584,8 +584,10 @@ function CinemaTheater({
   );
 
   /** Rams chrome visible — identity above + tools below; frame size stays put. */
-  const ramsChromeUp = (controlsVisible || plusMode) && !isPlayingLogo && !isEmbed;
+  const ramsChromeUp = (controlsVisible || plusMode) && !isPlayingLogo;
   const captionsOn = selectedLangCode !== 'none';
+  /** On someone else's page the frame is the screen, so the film fills it. */
+  const fillsFrame = isFullscreen || isEmbed;
 
   // Plaque chrome stays mounted — repaint playhead when it becomes visible.
   useLayoutEffect(() => {
@@ -1251,22 +1253,29 @@ function CinemaTheater({
             ×
           </span>
         </button>
-      ) : null}
+      ) : (
+        <EmbedBar
+          href={watchOnFjorrUrl}
+          label={t('watchOnFjorr')}
+          title={film?.name}
+          visible={ramsChromeUp && !isEnded}
+        />
+      )}
 
       <div
         data-rams-layout="plaque"
         className={`absolute inset-0 z-10 flex items-center justify-center pointer-events-none ${
-          isFullscreen ? 'px-0' : 'px-4 pb-16 sm:pb-20'
+          fillsFrame ? 'px-0' : 'px-4 pb-16 sm:pb-20'
         }`}
       >
         <div
           className={`relative w-full pointer-events-auto ${
-            isFullscreen ? 'h-full max-w-none' : 'max-w-[1200px]'
+            fillsFrame ? 'h-full max-w-none' : 'max-w-[1200px]'
           }`}
         >
           <div
             className={`relative isolate w-full transition-[border-radius,box-shadow] duration-500 ease-out transform-gpu ${
-              isFullscreen
+              fillsFrame
                 ? 'h-full max-w-none rounded-none shadow-none'
                 : plusMode
                   ? 'aspect-video max-h-[calc(100dvh-11rem)] rounded-none shadow-none min-[1201px]:rounded-[12px]'
@@ -1282,7 +1291,7 @@ function CinemaTheater({
             </div>
             {ramsControlChip}
           </div>
-          {!isFullscreen ? ramsIdentity : null}
+          {!fillsFrame ? ramsIdentity : null}
         </div>
       </div>
 
@@ -1298,7 +1307,9 @@ function CinemaTheater({
         }}
       >
         <div
-          className={`max-w-2xl text-center flex flex-col items-center gap-8 px-6 relative ${
+          className={`max-w-2xl text-center flex flex-col items-center px-6 relative ${
+            isEmbed ? 'gap-4 sm:gap-8' : 'gap-8'
+          } ${
             isLight ? 'text-[#0B0B0C]' : 'text-[#F5F5F7]'
           }`}
         >
@@ -1306,7 +1317,9 @@ function CinemaTheater({
             <div className="flex max-w-lg flex-col items-center gap-3">
               {film?.last_line ? (
                 <p
-                  className={`font-[family-name:var(--font-circular)] text-[clamp(1.375rem,2.8vw,1.75rem)] font-[700] leading-[1.3] tracking-[-0.03em] text-balance ${
+                  className={`font-[family-name:var(--font-circular)] ${
+                    isEmbed ? 'text-[clamp(1rem,2.8vw,1.75rem)]' : 'text-[clamp(1.375rem,2.8vw,1.75rem)]'
+                  } font-[700] leading-[1.3] tracking-[-0.03em] text-balance ${
                     isLight ? 'text-[#0B0B0C]' : 'text-[#F5F5F7]'
                   }`}
                 >
@@ -1327,11 +1340,15 @@ function CinemaTheater({
 
           {(film?.name || film?.story_date || film?.location) && (
             <div
-              className={`font-sans text-[12px] font-normal tracking-normal leading-snug ${
+              className={`flex flex-wrap justify-center gap-x-2 font-sans text-[12px] font-normal tracking-normal leading-snug ${
                 isLight ? 'text-[#0B0B0C]/40' : 'text-[#F5F5F7]/40'
               }`}
             >
-              {[film?.name, film?.story_date, film?.location].filter(Boolean).join(' · ')}
+              {[film?.name, film?.story_date, film?.location]
+                .filter(Boolean)
+                .map((part, i) => (
+                  <span key={i}>{String(part)}</span>
+                ))}
             </div>
           )}
 

@@ -143,7 +143,7 @@ export default function FilmSendSheet({
   const place = formatLocation(film.location);
   const metaLine = [setting, place].filter(Boolean).join(' ') || null;
 
-  const embedSnippet = `<iframe src="${embedUrl}" title="${(film.name || 'Fjorr').replace(/"/g, '&quot;')} — Fjorr" width="100%" height="100%" style="aspect-ratio:16/9;width:100%;border:0;border-radius:12px;overflow:hidden" allow="accelerometer; autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe>`;
+  const embedSnippet = `<iframe src="${embedUrl}" title="${(film.name || 'Fjorr').replace(/"/g, '&quot;')} — Fjorr" width="640" height="360" style="aspect-ratio:16/9;width:100%;height:auto;border:0;border-radius:12px" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe>`;
 
   useEffect(() => {
     if (!open) return;
