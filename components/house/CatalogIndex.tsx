@@ -46,6 +46,8 @@ type Props = {
   controlsHidden?: boolean;
   /** Full-width strip under the last row of posters. */
   banner?: ReactNode;
+  /** Fade posters in as they scroll into view. */
+  reveal?: boolean;
 };
 
 type SortKey = 'catalog' | 'year';
@@ -76,6 +78,7 @@ export default function CatalogIndex({
   scrollable = true,
   controlsHidden = false,
   banner,
+  reveal = false,
 }: Props) {
   const t = useTranslations('Film');
   const [sortKey, setSortKey] = useState<SortKey>('catalog');
@@ -155,6 +158,7 @@ export default function CatalogIndex({
         }))}
         sortedByYear={showControls && sortKey === 'year'}
         banner={banner}
+        reveal={reveal}
         onPlay={onPlay}
         onScrollOffset={scrollable ? onResultsScroll : undefined}
         scrollable={scrollable}

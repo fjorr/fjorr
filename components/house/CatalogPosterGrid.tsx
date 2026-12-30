@@ -1,7 +1,8 @@
 'use client';
 
-import React from 'react';
+import React, { useRef } from 'react';
 import { useTranslations } from 'next-intl';
+import { usePosterReveal } from '@/components/house/usePosterReveal';
 
 export type CatalogPosterItem = {
   id: string;
@@ -35,12 +36,15 @@ export default function CatalogPosterGrid({
   scrollable = true,
   sortedByYear = false,
   banner,
+  reveal = false,
 }: {
   items: CatalogPosterItem[];
   /** Sorted by year: every caption leads with the year. */
   sortedByYear?: boolean;
   /** Full-width strip under the last row of posters. */
   banner?: React.ReactNode;
+  /** Fade posters in as they scroll into view. Off for search results, which must be instant. */
+  reveal?: boolean;
   onPlay: (slug: string) => void;
   /** Fires with scrollTop as the results list moves (mobile search compact). */
   onScrollOffset?: (scrollTop: number) => void;
@@ -48,6 +52,8 @@ export default function CatalogPosterGrid({
   scrollable?: boolean;
 }) {
   const t = useTranslations('Film');
+  const listRef = useRef<HTMLUListElement>(null);
+  usePosterReveal(listRef, items.map((item) => item.id).join(' '), reveal && items.length > 0);
 
   if (items.length === 0) {
     return (
@@ -67,6 +73,7 @@ export default function CatalogPosterGrid({
       }
     >
       <ul
+        ref={listRef}
         className="m-0 grid list-none grid-cols-2 gap-x-3 gap-y-5 p-0 sm:grid-cols-3 sm:gap-x-3.5 md:grid-cols-4 md:gap-x-4 md:gap-y-6 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-7"
         aria-label={t('browseHeadline')}
       >
@@ -77,7 +84,7 @@ export default function CatalogPosterGrid({
           const parts = (yearLeads ? [year, detail] : [detail, year]).filter(Boolean);
           const caption = parts.join(', ');
           return (
-          <li key={item.id}>
+          <li key={item.id} data-reveal-id={item.id}>
             <button
               type="button"
               onClick={() => onPlay(item.slug)}
@@ -132,7 +139,7 @@ export default function CatalogPosterGrid({
           </li>
           );
         })}
-        {banner ? <li className="col-span-full">{banner}</li> : null}
+        {banner ? <li className="col-span-full" data-reveal-id="banner">{banner}</li> : null}
       </ul>
     </div>
   );

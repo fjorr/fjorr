@@ -1025,6 +1025,7 @@ export default function CommandLine({
         ) : (
           <CatalogIndex
             items={browseItems.map(toIndexItem)}
+            reveal
             banner={embedded ? <NominateBanner /> : undefined}
             scrollable={false}
             controlsHidden={chromeHidden}
