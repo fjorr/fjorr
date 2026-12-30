@@ -360,13 +360,21 @@ export default function SignInForm({
       </div>
       </SheetEnter>
 
-      {fieldOpen ? (
-        <SheetEnter className="w-full">
-          <p className="m-0 mt-4 max-w-[22rem] text-pretty font-sans text-[13px] font-medium leading-relaxed text-black/55">
-            {t('enterClipCaption')}
-          </p>
-        </SheetEnter>
-      ) : null}
+      {/* Captions the clip, so it leaves with it. */}
+      <SheetEnter className="w-full" delay={80}>
+        <div
+          className={`grid w-full transition-[grid-template-rows,opacity] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+            fieldOpen ? 'grid-rows-[0fr] opacity-0' : 'grid-rows-[1fr] opacity-100'
+          }`}
+          inert={fieldOpen ? true : undefined}
+        >
+          <div className="overflow-hidden">
+            <p className="m-0 pt-4 text-pretty font-sans text-[13px] font-medium leading-relaxed text-black/55">
+              {t('enterClipCaption')}
+            </p>
+          </div>
+        </div>
+      </SheetEnter>
 
       <SheetEnter delay={140}>
         <p className={`m-0 font-sans text-[15px] font-medium text-black/55 ${fieldOpen ? 'mt-6' : 'mt-8'}`}>
