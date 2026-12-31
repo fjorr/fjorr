@@ -10,6 +10,7 @@ import RatingBadge from '@/components/house/RatingBadge';
 import { Icon } from '@/components/ui/Icons';
 import { getOwnWatchedAt } from '@/lib/film-record-actions';
 import FilmSendSheet from '@/components/FilmSendSheet';
+import { filmLength } from '@/lib/film-length';
 
 export type HouseHeroCopyFilm = {
   id?: string | null;
@@ -33,11 +34,6 @@ export type HouseHeroCopyFilm = {
   /** House intro slide — black frame, custom copy + CTA. */
   kind?: 'intro';
 };
-
-function runtimeLabel(seconds?: number | null) {
-  const minutes = Math.ceil((seconds || 0) / 60);
-  return minutes === 0 ? '1m' : `${minutes}m`;
-}
 
 function usePrefersReducedMotion() {
   const [reduced, setReduced] = useState(false);
@@ -342,10 +338,10 @@ export default function HouseHeroCopy({
                 tabIndex={visible ? 0 : -1}
                 className="inline-flex h-10 items-center rounded-full bg-white px-5 font-sans text-[14px] font-semibold tracking-tight text-[#0B0B0C] transition-opacity hover:opacity-90"
               >
-                {runtimeLabel(film.runtime) ? (
+                {filmLength(film.runtime) ? (
                   <>
                     <span className="font-bold">{t('watchPlain')}</span>
-                    <span className="ml-1">{runtimeLabel(film.runtime)}</span>
+                    <span className="ml-1">{filmLength(film.runtime)}</span>
                   </>
                 ) : (
                   <span className="font-bold">{t('watchPlain')}</span>

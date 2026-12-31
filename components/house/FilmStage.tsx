@@ -46,6 +46,7 @@ import {
 } from '@/components/house/house-stage-margins';
 import { useHouseStageBleed } from '@/components/house/use-house-stage-bleed';
 import { storySettingDisplay } from '@/lib/story-year';
+import { filmLength } from '@/lib/film-length';
 
 const CinemaTheater = dynamic(() => import('@/components/CinemaTheater'), {
   ssr: false,
@@ -95,10 +96,6 @@ function tallPoster(item: FilmStageRailItem) {
 /** Same rule as the Browse cards: story year, then runtime. */
 function railYear(item: FilmStageRailItem) {
   return storySettingDisplay(item.storyDate) || null;
-}
-
-function railRuntime(item: FilmStageRailItem) {
-  return item.runtime ? `${Math.max(1, Math.ceil(item.runtime / 60))}m` : null;
 }
 
 function shuffleRail(items: FilmStageRailItem[]) {
@@ -189,7 +186,7 @@ function FilmEndRail({
               const src = tallPoster(item);
               const original = rail.findIndex((entry) => entry.slug === item.slug);
               const year = railYear(item);
-              const runtime = item.comingSoon ? null : railRuntime(item);
+              const runtime = item.comingSoon ? null : filmLength(item.runtime);
               const comingSoon = item.comingSoon ? t('comingSoon') : null;
               const caption = [year, comingSoon || runtime].filter(Boolean).join(', ');
               return (

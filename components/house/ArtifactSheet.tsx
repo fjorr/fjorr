@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { Link, useRouter } from '@/i18n/navigation';
 import { storySettingDisplay } from '@/lib/story-year';
+import { filmLength } from '@/lib/film-length';
 
 export type ArtifactSheetFilm = {
   id?: string | null;
@@ -54,12 +55,6 @@ function pickPoster(film: ArtifactSheetFilm): string | null {
     film.blok_wide?.trim() ||
     null
   );
-}
-
-function runtimeLabel(value: ArtifactSheetFilm['runtime']) {
-  const seconds = Number(value);
-  if (!Number.isFinite(seconds) || seconds <= 0) return null;
-  return `${Math.max(1, Math.ceil(seconds / 60))}m`;
 }
 
 function formatExternalUrl(url: string | null | undefined): string {
@@ -219,7 +214,7 @@ export default function ArtifactSheet({
                 const key =
                   movie.id || movie.slug || `${displayTitle}-${idx}`;
                 const year = storySettingDisplay(movie.story_date ?? movie.storyDate ?? null) || null;
-                const runtime = comingSoon ? null : runtimeLabel(movie.runtime);
+                const runtime = comingSoon ? null : filmLength(movie.runtime);
                 const caption = [year, comingSoon ? tFilm('comingSoon') : runtime]
                   .filter(Boolean)
                   .join(', ');

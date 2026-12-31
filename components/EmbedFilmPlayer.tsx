@@ -7,6 +7,7 @@ import CinemaTheater from '@/components/CinemaTheater';
 import EmbedBar from '@/components/EmbedBar';
 import { resolveTitleArtColor, sanitizeTitleArtSvg } from '@/lib/sanitize-svg';
 import { absoluteUrl } from '@/lib/site';
+import { filmLength } from '@/lib/film-length';
 
 type EmbedFilmPlayerProps = {
   film: {
@@ -110,8 +111,8 @@ export default function EmbedFilmPlayer({ film, startAt = 0 }: EmbedFilmPlayerPr
             className="pointer-events-auto inline-flex h-9 items-center rounded-full bg-white px-4 text-[14px] font-semibold tracking-tight text-[#0B0B0C] transition-opacity hover:opacity-90 sm:h-10 sm:px-5"
           >
             <span className="font-bold">{t('watchPlain')}</span>
-            {film.runtime ? (
-              <span className="ml-1">{`${Math.ceil(film.runtime / 60)}m`}</span>
+            {filmLength(film.runtime) ? (
+              <span className="ml-1">{filmLength(film.runtime)}</span>
             ) : null}
           </button>
         ) : (

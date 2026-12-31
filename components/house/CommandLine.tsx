@@ -14,6 +14,7 @@ import { hitSnippet, scoreSearchFields } from '@/lib/search-match';
 import NominateBanner from '@/components/house/NominateBanner';
 import CatalogIndex, { type CatalogKind } from '@/components/house/CatalogIndex';
 import SearchEmpty from '@/components/house/SearchEmpty';
+import { filmLength } from '@/lib/film-length';
 
 type SeedFilm = {
   id: string;
@@ -851,7 +852,7 @@ export default function CommandLine({
   const captionDetail = (film: CommandFilm) => {
     if (film.kind === 'artifact') return film.label || tFilm('browseArtifact');
     if (film.comingSoon) return tFilm('comingSoon');
-    return film.runtime ? `${Math.max(1, Math.ceil(film.runtime / 60))}m` : null;
+    return filmLength(film.runtime);
   };
 
   const toIndexItem = (film: CommandFilm) => ({

@@ -13,6 +13,7 @@ import ArtifactCaption from '@/components/house/ArtifactCaption';
 import {
   FILM_FRAME_CLASS,
 } from '@/components/house/house-stage-margins';
+import { filmLength } from '@/lib/film-length';
 
 export type SheetCredit = {
   name: string;
@@ -60,12 +61,6 @@ function clock(seconds: number) {
   const m = Math.floor(total / 60).toString().padStart(2, '0');
   const s = (total % 60).toString().padStart(2, '0');
   return `${m}:${s}`;
-}
-
-function runtimeLabel(seconds?: number | null) {
-  if (!seconds) return null;
-  const minutes = Math.ceil(seconds / 60);
-  return minutes === 0 ? '1m' : `${minutes}m`;
 }
 
 function formatLocation(raw: unknown): string | null {
@@ -322,7 +317,7 @@ export default function ExhibitionSheet({
   }, [film.tracks, locale, transcriptSource]);
 
   const setting = storySettingDisplay(film.storyDate);
-  const duration = runtimeLabel(film.runtime);
+  const duration = filmLength(film.runtime);
   const place = formatLocation(film.location);
 
   /** Locked type scale — eyebrow / section / subhead / body / caption. */
