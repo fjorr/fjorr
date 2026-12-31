@@ -84,30 +84,13 @@ function captionLangLabel(code: string, fallbackName?: string) {
   return localeLabels[c] || fallbackName?.trim() || code.toUpperCase();
 }
 
-/**
- * Always list every site locale for caption UI testing.
- * Real VTT rows win when present; missing ones still appear as selectable chips.
- */
+/** The languages this film has captions in, in the site's order. */
 function captionMenuItems(
   tracks: { code: string; name: string; vtt_url: string }[]
-): { code: string; name: string; available: boolean }[] {
-  const byCode = new Map(
-    tracks
-      .map((t) => {
-        const code = (t.code || '').trim().toLowerCase();
-        if (!code) return null;
-        return [code, t] as const;
-      })
-      .filter(Boolean) as [string, { code: string; name: string; vtt_url: string }][]
-  );
-
-  return locales.map((code) => {
-    const track = byCode.get(code);
-    return {
-      code,
-      name: captionLangLabel(code, track?.name),
-      available: Boolean(track?.vtt_url),
-    };
+): { code: string; name: string }[] {
+  return locales.flatMap((code) => {
+    const track = tracks.find((t) => (t.code || '').trim().toLowerCase() === code);
+    return track?.vtt_url ? [{ code, name: captionLangLabel(code, track.name) }] : [];
   });
 }
 
@@ -280,7 +263,7 @@ function CinemaTheater({
       }
     }
     const elapsedText = formatTimecode(time);
-    const durationText = formatTimecode(dur || 0);
+    const durationText = formatTimecode(Math.round(dur || 0));
     if (elapsedTimeRef.current) elapsedTimeRef.current.textContent = elapsedText;
     if (durationTimeRef.current) durationTimeRef.current.textContent = durationText;
   }, []);
@@ -564,7 +547,10 @@ function CinemaTheater({
       setShowCCMenu((v) => !v);
     },
     onSeekBy: seekBy,
-    onClose: handleTheaterEscape,
+    onClose: () => {
+      if (showCCMenu) setShowCCMenu(false);
+      else handleTheaterEscape();
+    },
   });
   prepareFullscreenEnterRef.current = prepareFullscreenEnter;
 
@@ -924,15 +910,11 @@ function CinemaTheater({
 
   const pickCaptionLanguage = useCallback(
     (code: string) => {
-      if (code !== 'none') {
-        const item = captionMenuItems(tracks).find((row) => row.code === code);
-        if (item && !item.available) return;
-      }
       void selectLanguage(code);
       setShowCCMenu(false);
       showUIControls();
     },
-    [tracks, selectLanguage, showUIControls]
+    [selectLanguage, showUIControls]
   );
 
   const toolBtn =
@@ -981,7 +963,7 @@ function CinemaTheater({
   const ramsToolsTrailing = (
     <>
       {tracks.length > 0 ? (
-        <div className="relative" data-cc-menu-root="true">
+        <div data-cc-menu-root="true">
           <button
             type="button"
             onClick={() => {
@@ -999,45 +981,28 @@ function CinemaTheater({
           >
             <TheaterCaptionsIcon size={iconSize} />
           </button>
+          {/* As wide as the control pill it opens from; three columns, so every language shows at once. */}
           {showCCMenu && !isPlayingLogo ? (
             <div
               data-ui-control="true"
-              data-cc-pop="true"
               role="listbox"
               aria-label={t('captions')}
-              className="absolute bottom-full right-0 z-50 mb-2 max-h-[min(50dvh,18rem)] min-w-[10rem] overflow-y-auto overscroll-contain rounded-[10px] bg-[#1C1C1E] py-1.5 text-[#F5F5F7] shadow-[0_8px_28px_rgba(0,0,0,0.35)] ring-1 ring-white/10 sm:left-1/2 sm:right-auto sm:-translate-x-1/2"
+              className="manual-scroll absolute inset-x-0 bottom-full z-50 mb-2 grid max-h-[calc(50dvh-2.25rem)] grid-cols-3 gap-1 overflow-y-auto overscroll-contain rounded-[20px] bg-[#1C1C1E] p-2 text-[#F5F5F7] shadow-[0_10px_36px_rgba(0,0,0,0.35)] animate-in fade-in-0 slide-in-from-bottom-1 duration-200 motion-reduce:animate-none [@media(max-height:480px)]:grid-cols-4 [@media(max-height:480px)]:gap-0.5 [@media(max-height:480px)]:p-1.5"
             >
-              <button
-                type="button"
-                role="option"
-                aria-selected={selectedLangCode === 'none'}
-                onClick={() => pickCaptionLanguage('none')}
-                className={`flex w-full items-center px-3 py-1.5 text-left font-sans text-[13px] leading-none tracking-normal border-0 bg-transparent outline-none cursor-pointer ${
-                  selectedLangCode === 'none'
-                    ? 'font-semibold opacity-100'
-                    : 'font-medium opacity-60 hover:opacity-100'
-                }`}
-              >
-                {t('ccOff')}
-              </button>
-              {captionMenuItems(tracks).map((item) => {
-                const active =
-                  selectedLangCode?.toLowerCase().trim() ===
-                  item.code.toLowerCase();
+              {[{ code: 'none', name: t('ccOff') }, ...captionMenuItems(tracks)].map((item) => {
+                const active = selectedLangCode.toLowerCase().trim() === item.code;
                 return (
                   <button
                     key={item.code}
                     type="button"
                     role="option"
                     aria-selected={active}
-                    disabled={!item.available}
+                    lang={item.code === 'none' ? undefined : item.code}
                     onClick={() => pickCaptionLanguage(item.code)}
-                    className={`flex w-full items-center px-3 py-1.5 text-left font-sans text-[13px] leading-none tracking-normal border-0 bg-transparent outline-none ${
-                      !item.available
-                        ? 'cursor-default opacity-25'
-                        : active
-                          ? 'cursor-pointer font-semibold opacity-100'
-                          : 'cursor-pointer font-medium opacity-60 hover:opacity-100'
+                    className={`h-9 min-w-0 cursor-pointer truncate rounded-full border-0 px-2 text-center font-sans text-[13px] leading-normal tracking-normal outline-none transition-colors focus-visible:ring-2 focus-visible:ring-white/60 [@media(max-height:480px)]:h-[26px] [@media(max-height:480px)]:px-1 [@media(max-height:480px)]:text-[12px] ${
+                      active
+                        ? 'bg-[#F5F5F7] font-semibold text-[#0B0B0C]'
+                        : 'bg-transparent font-medium text-[#F5F5F7]/75 hover:bg-white/10 hover:text-[#F5F5F7]'
                     }`}
                   >
                     {item.name}
@@ -1258,7 +1223,7 @@ function CinemaTheater({
           href={watchOnFjorrUrl}
           label={t('watchOnFjorr')}
           title={film?.name}
-          visible={ramsChromeUp && !isEnded}
+          visible={ramsChromeUp && !isEnded && !showCCMenu}
         />
       )}
 

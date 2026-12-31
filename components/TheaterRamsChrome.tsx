@@ -434,7 +434,7 @@ export function TheaterControlChip({
         ) : (
           <div
             ref={collapsedPillRef}
-            className={`flex items-center justify-center gap-0.5 px-1.5 py-1.5 sm:gap-1 sm:px-2 sm:py-2 ${pillShell}`}
+            className={`relative flex items-center justify-center gap-0.5 px-1.5 py-1.5 sm:gap-1 sm:px-2 sm:py-2 ${pillShell}`}
           >
             {toolsLeading}
             <button
