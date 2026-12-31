@@ -3,6 +3,7 @@ import { getTranslations } from 'next-intl/server';
 import FilmStage, { type FilmStageRailItem } from '@/components/house/FilmStage';
 import FilmSeoCopy from '@/components/house/FilmSeoCopy';
 import type { Metadata } from 'next';
+import { pickForReader } from '@/lib/reader-language';
 import { buildAlternates, absoluteLocalizedUrl } from '@/lib/seo/alternates';
 import { clean, searchDescription } from '@/lib/seo/description';
 import { resolveSocialOgImage, socialOgImageUrl } from '@/lib/og';
@@ -253,10 +254,11 @@ async function FilmTranscriptSeo({
   locale: string;
 }) {
   const transcripts = await getFilmTranscripts(filmId);
-  const preferred =
-    (transcripts || []).find((row: { language_code?: string | null }) =>
-      /^en/i.test(String(row.language_code || ''))
-    ) || transcripts?.[0];
+  const preferred = pickForReader(
+    transcripts,
+    (row: { language_code?: string | null }) => row.language_code,
+    locale
+  );
   const transcriptText = preferred?.content
     ? vttToPlainText(String(preferred.content))
     : '';

@@ -4,6 +4,7 @@ import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 're
 import { useLocale, useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { parseLocale } from '@/i18n/config';
+import { pickForReader } from '@/lib/reader-language';
 import { parseVttCues, type VttCue } from '@/lib/vtt';
 import { storySettingDisplay } from '@/lib/story-year';
 import RatingBadge from '@/components/house/RatingBadge';
@@ -256,11 +257,11 @@ export default function ExhibitionSheet({
   const overview = film.description?.trim() || film.teaser?.trim() || '';
 
   const transcriptSource = useMemo(() => {
-    const rows = film.transcripts || [];
-    const match =
-      rows.find((row) => row.language_code?.toLowerCase() === locale) ||
-      rows.find((row) => row.language_code?.toLowerCase() === 'en') ||
-      rows[0];
+    const match = pickForReader(
+      film.transcripts,
+      (row) => row.language_code,
+      locale
+    );
     return match?.content || '';
   }, [film.transcripts, locale]);
 
@@ -299,10 +300,11 @@ export default function ExhibitionSheet({
       return;
     }
     setCues([]);
-    const track =
-      film.tracks.find(
-        (track) => track.code?.toLowerCase() === locale && track.vtt_url
-      ) || film.tracks.find((track) => track.vtt_url);
+    const track = pickForReader(
+      film.tracks.filter((row) => row.vtt_url),
+      (row) => row.code,
+      locale
+    );
     if (!track?.vtt_url) return;
     let cancelled = false;
     void fetch(track.vtt_url)
