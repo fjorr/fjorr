@@ -18,6 +18,8 @@ const STORAGE_KEY = 'fjorr:watch-progress';
 const MIN_SECONDS = 20;
 /** Treat as finished — clear progress so Play starts fresh. */
 const COMPLETE_RATIO = 0.92;
+/** Shorter films always play from the beginning. */
+const MIN_RESUME_DURATION = 10 * 60;
 const THROTTLE_MS = 4000;
 const CHANGE_EVENT = 'fjorr-watch-progress';
 
@@ -80,6 +82,7 @@ export function isWatchableProgress(
 ): progress is WatchProgress {
   if (!progress || progress.seconds < MIN_SECONDS) return false;
   const duration = progress.duration ?? durationHint ?? 0;
+  if (duration > 0 && duration < MIN_RESUME_DURATION) return false;
   if (duration > 0 && progress.seconds / duration >= COMPLETE_RATIO) return false;
   return true;
 }
