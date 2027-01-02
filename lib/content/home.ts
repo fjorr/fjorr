@@ -37,6 +37,7 @@ export const getFeaturedFilms = unstable_cache(
         title_art_hex,
         title_art_scale,
         runtime,
+        release_date,
         rating ( name ),
         theme ( id, name, slug ),
         sponsor_id,
@@ -65,7 +66,7 @@ export const getFeaturedFilms = unstable_cache(
 
     return localizeFilmsWithThemes(supabase, films, locale);
   },
-  ['home-featured-i18n-v6'],
+  ['home-featured-i18n-v7'],
   { revalidate: HOME_FILM_REVALIDATE_SECONDS, tags: ['film', 'home'] }
 );
 
@@ -162,13 +163,14 @@ export const getHouseCarouselFilms = unstable_cache(
     };
 
     const films: any[] = [];
-    take(featured, films);
+    // A featured film can still be unreleased: say so, or its slide offers to play it.
+    take(featured.map((film) => (isFuture(film) ? { ...film, comingSoon: true } : film)), films);
     take(early, films);
     take(coming, films);
     take(released, films);
     return films.slice(0, CAROUSEL_SIZE);
   },
-  ['house-carousel-i18n-v3'],
+  ['house-carousel-i18n-v4'],
   { revalidate: HOME_FILM_REVALIDATE_SECONDS, tags: ['film', 'home'] }
 );
 
