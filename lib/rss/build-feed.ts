@@ -1,6 +1,7 @@
 import { createPublicClient } from '@/lib/supabase/public';
 import { absoluteUrl, SITE_ORIGIN } from '@/lib/site';
 import { socialOgImageUrl } from '@/lib/og';
+import { escapeXml } from '@/lib/escape-xml';
 
 /** Canonical machine URL for readers (rewritten to /api/feed). */
 export const RSS_FEED_PATH = '/feed.xml';
@@ -21,15 +22,6 @@ type ArtifactRow = {
   updated_at: string | null;
   blok_ogrf: string | null;
 };
-
-function escapeXml(value: string): string {
-  return value
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&apos;');
-}
 
 function cdata(value: string): string {
   return `<![CDATA[${value.replace(/]]>/g, ']]]]><![CDATA[>')}]]>`;

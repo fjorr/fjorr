@@ -1,5 +1,6 @@
 import { absoluteUrl } from '@/lib/site';
 import { socialOgImageUrl } from '@/lib/og';
+import { escapeXml } from '@/lib/escape-xml';
 
 /** Runtime in the CMS is seconds. */
 export function iso8601Duration(runtimeSeconds?: number | null): string | null {
@@ -85,6 +86,7 @@ export function buildFilmVideoObject(input: FilmVideoObjectInput) {
   return json;
 }
 
+/** Next writes these into the sitemap as they are, so one plain “&” makes Google reject the whole file. */
 export function filmVideoSitemapFields(input: {
   name: string;
   description?: string | null;
@@ -102,11 +104,12 @@ export function filmVideoSitemapFields(input: {
       : undefined;
 
   return {
-    title: input.name,
-    thumbnail_loc: thumbnail,
-    description:
+    title: escapeXml(input.name),
+    thumbnail_loc: escapeXml(thumbnail),
+    description: escapeXml(
       input.description?.trim() ||
-      `Watch ${input.name} — a short film on Fjorr.`,
+        `Watch ${input.name} — a short film on Fjorr.`
+    ),
     player_loc: absoluteUrl(`/embed/film/${input.slug}`),
     ...(duration ? { duration } : {}),
     ...(input.publicationDate
